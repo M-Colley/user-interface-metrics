@@ -1,0 +1,58 @@
+{
+  "id": "m26",
+  "name": "Mirror symmetry (contour pixel)",
+  "description": "Share of contour key pixels with a counterpart at the mirrored position across the central vertical axis and across the central horizontal axis, and their mean relative to the share expected by chance.",
+  "category": "Perceptual Fluency",
+  "evidence": 3,
+  "relevance": 2,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",
+      "url": "https://doi.org/10.1145/2639189.2641219",
+      "doi": "10.1145/2639189.2641219"
+    },
+    {
+      "citation": "Canny, J. (1986). A Computational Approach to Edge Detection. IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679-698.",
+      "url": "https://doi.org/10.1109/TPAMI.1986.4767851",
+      "doi": "10.1109/TPAMI.1986.4767851"
+    }
+  ],
+  "results": [
+    {
+      "id": "m26_0",
+      "index": 0,
+      "type": "float",
+      "name": "Normalized contour symmetry",
+      "description": "Mean of the left-right and top-bottom shares divided by the share expected for key pixels at random positions (1 = chance level).",
+      "scores": []
+    },
+    {
+      "id": "m26_1",
+      "index": 1,
+      "type": "float",
+      "name": "Left-right contour symmetry",
+      "description": "Share of contour key pixels with a counterpart within 4 px of their mirrored position across the central vertical axis.",
+      "scores": []
+    },
+    {
+      "id": "m26_2",
+      "index": 2,
+      "type": "float",
+      "name": "Top-bottom contour symmetry",
+      "description": "Share of contour key pixels with a counterpart within 4 px of their mirrored position across the central horizontal axis.",
+      "scores": []
+    }
+  ]
+}

@@ -9,14 +9,13 @@ Tests for the 'AIM legacy segmentation' metric (m24).
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import pathlib
 from typing import Any
 
 # Third-party modules
 import pytest
 
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
-from tests.common.utils import load_expected_result
+from tests.common.constants import IDIFF_TOLERANCE
+from tests.common.utils import load_expected_result, load_input
 
 # First-party modules
 from uim.common import image_utils
@@ -27,10 +26,10 @@ from uim.metrics.m24.m24_aim_legacy_segmentation import Metric
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -39,65 +38,41 @@ __version__ = "1.0"
 
 
 @pytest.mark.parametrize(
-    ["input_value", "expected_results"],
+    ["input_value", "gui_type", "expected_results"],
     [
-        (
-            "interfacemetrics_aalto.png",
-            [load_expected_result("m24_0_interfacemetrics_aalto.png")],
-        ),
+        # Expected images from AIM 2
+        ("interfacemetrics_aalto.png", GUI_TYPE_DESKTOP, ["m24_0_interfacemetrics_aalto.png"]),
+        ("uied_mobile.png", GUI_TYPE_MOBILE, ["m24_0_uied_mobile.png"]),
     ],
 )
-def test_aim_legacy_segmentation_desktop(input_value: str, expected_results: list[Any]) -> None:
+def test_aim_legacy_segmentation(
+    input_value: str, gui_type: int, expected_results: list[Any]
+) -> None:
     """
-    Test AIM legacy segmentation (desktop GUIs).
+    Test AIM legacy segmentation (desktop and mobile GUIs).
 
     Args:
         input_value: GUI image file name
-        expected_results: Expected results (list of measures)
+        gui_type: GUI type
+        expected_results: Expected results (list of image file names)
     """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
-
-    # Execute metric
     result: list[int | float | str] | None = Metric.execute_metric(
-        gui_image_png_base64,
-        gui_type=GUI_TYPE_DESKTOP,
+        load_input(input_value),
+        gui_type=gui_type,
     )
 
-    # Test result
-    if result is not None and isinstance(result[0], str):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
-
-
-@pytest.mark.parametrize(
-    ["input_value", "expected_results"],
-    [
-        ("uied_mobile.png", [load_expected_result("m24_0_uied_mobile.png")]),
-    ],
-)
-def test_aim_legacy_segmentation_mobile(input_value: str, expected_results: list[Any]) -> None:
-    """
-    Test AIM legacy segmentation (mobile GUIs).
-
-    Args:
-        input_value: GUI image file name
-        expected_results: Expected results (list of measures)
-    """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
-
-    # Execute metric
-    result: list[int | float | str] | None = Metric.execute_metric(
-        gui_image_png_base64,
-        gui_type=GUI_TYPE_MOBILE,
+    assert result is not None
+    assert isinstance(result[0], str)
+    assert (
+        image_utils.idiff(result[0], load_expected_result(expected_results[0])) <= IDIFF_TOLERANCE
     )
 
-    # Test result
-    if result is not None and isinstance(result[0], str):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
+
+def test_aim_legacy_segmentation_blank() -> None:
+    """Test that a blank GUI gives the unchanged image."""
+    gui_image: str = load_input("white.png")
+
+    result: list[int | float | str] | None = Metric.execute_metric(gui_image)
+
+    assert result is not None
+    assert image_utils.idiff(result[0], gui_image) == 0.0

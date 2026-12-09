@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {

@@ -31,11 +31,27 @@ References:
        doi: https://doi.org/10.1145/2702123.2702575
 
     2. Balinsky, H. (2006). Evaluating Interface Aesthetics: Measure of
-       Symmetry. In Digital publishing (Vol. 6076, pp. 52-63). SPIE.
+       Symmetry. In Digital Publishing (Proc. SPIE Vol. 6076, 607608). SPIE.
        doi: https://doi.org/10.1117/12.642120
 
 
+Implementation notes:
+    The visual blocks are the UIED segments (text and non-text elements,
+    see uim.segmentation), so the block detection differs from the one
+    used in [1]. The pixel tolerances below and the variants without child
+    elements are choices of the AIM implementation. Two blocks have the
+    same size if their widths and heights each differ by at most twice the
+    tolerance (4 px); block sizes are grouped transitively (connected
+    components of this relation).
+
+
 Change log:
+    v1.1 (2026-12-09), modified for UIM by Mark Colley, 2026
+      * GUI coverage is 0 for a GUI without segments (raised
+        UnboundLocalError before)
+      * Same-size relation computed with NumPy instead of set intersections
+        of all tolerated shapes (same result)
+
     v1.0 (2022-08-05)
       * Initial implementation
 """
@@ -60,10 +76,10 @@ from uim.metrics.interfaces import UIMMetricInterface
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "1.1"
 
 
 # ----------------------------------------------------------------------------
@@ -88,6 +104,19 @@ class Metric(UIMMetricInterface):
 
     _G5_PIXEL_TOLERANCE_VERTICAL: int = 2  # 0 or positive
 
+    @staticmethod
+    def blocks_without_children(segments: list) -> list:
+        """
+        Filter the elements that are not contained in another element.
+
+        Args:
+            segments: List of GUI elements
+
+        Returns:
+            Elements without a 'parent' key
+        """
+        return [element for element in segments if "parent" not in element]
+
     @classmethod
     def g1_num_visual_blocks(cls, gui_type, segments: list) -> tuple[int, int]:
         """
@@ -105,11 +134,8 @@ class Metric(UIMMetricInterface):
         if gui_type == GUI_TYPE_MOBILE:
             raise ValueError("The value of 'gui_type' cannot be 1 (mobile).")
 
-        # Count the number of all elements
-        num_blocks: int = int(len(segments))
-
-        # Count the number of elements - without children (filter elements that do not have 'parent' as a key)
-        num_blocks_woch: int = len(list(filter(lambda element: "parent" not in element, segments)))
+        num_blocks: int = len(segments)
+        num_blocks_woch: int = len(cls.blocks_without_children(segments))
 
         return num_blocks, num_blocks_woch
 
@@ -125,23 +151,17 @@ class Metric(UIMMetricInterface):
         Returns:
             - Number of points with tolerance
         """
-        points_tol: list[int]
-
         if len(points) == 0:
-            points_tol = points
-        else:
-            # Sort alignment points
-            points = sorted(points)
+            return 0
 
-            # Alignment points with at least tolerance + 1 distance are added
-            points_tol = [points[0]]
-            for p in points:
-                if p - points_tol[-1] > tolerance:
-                    points_tol.append(p)
+        # Alignment points with at least tolerance + 1 distance are added
+        points = sorted(points)
+        points_tol: list[int] = [points[0]]
+        for p in points:
+            if p - points_tol[-1] > tolerance:
+                points_tol.append(p)
 
-        # Count the number of points
-        n_points: int = len(points_tol)
-        return n_points
+        return len(points_tol)
 
     @classmethod
     def g2_num_alignment_points(cls, gui_type, segments: list) -> tuple[int, int]:
@@ -162,141 +182,48 @@ class Metric(UIMMetricInterface):
         if gui_type == GUI_TYPE_MOBILE:
             raise ValueError("The value of 'gui_type' cannot be 1 (mobile).")
 
-        # Compute the alignment points based on columns and rows
-        columns: list = []
-        rows: list = []
-        columns_woch: list = []
-        rows_woch: list = []
-        for element in segments:
-            position = element["position"]
-            columns = columns + [
-                position["column_min"],
-                position["column_max"],
-            ]
-            rows = rows + [position["row_min"], position["row_max"]]
-            # - without children (filter elements that do not have 'parent' as a key)
-            if "parent" not in element:
-                columns_woch = columns_woch + [
-                    position["column_min"],
-                    position["column_max"],
-                ]
-                rows_woch = rows_woch + [
-                    position["row_min"],
-                    position["row_max"],
-                ]
+        def num_align_points(elements: list) -> int:
+            columns: list[int] = []
+            rows: list[int] = []
+            for element in elements:
+                position = element["position"]
+                columns.extend((position["column_min"], position["column_max"]))
+                rows.extend((position["row_min"], position["row_max"]))
+            return cls.count_points(
+                points=rows, tolerance=cls._G2_PIXEL_TOLERANCE_ROW
+            ) + cls.count_points(points=columns, tolerance=cls._G2_PIXEL_TOLERANCE_COLUMN)
 
-        # Compute the number of all alignment points
-        num_align_points: int = cls.count_points(
-            points=rows, tolerance=cls._G2_PIXEL_TOLERANCE_ROW
-        ) + cls.count_points(points=columns, tolerance=cls._G2_PIXEL_TOLERANCE_COLUMN)
-
-        # Compute the number of all alignment points - without children (filter elements that do not have 'parent' as a key)
-        num_align_points_woch = cls.count_points(
-            points=rows_woch, tolerance=cls._G2_PIXEL_TOLERANCE_ROW
-        ) + cls.count_points(points=columns_woch, tolerance=cls._G2_PIXEL_TOLERANCE_COLUMN)
-
-        return num_align_points, num_align_points_woch
+        return num_align_points(segments), num_align_points(cls.blocks_without_children(segments))
 
     @staticmethod
-    def intersection_list(blocks_list: list) -> np.ndarray:
+    def same_size_relation(
+        blocks: list, pixel_tolerance_width: int, pixel_tolerance_height: int
+    ) -> np.ndarray:
         """
-        Compute array of intersection-relation of list elements.
+        Compute which blocks have the same size (considering the tolerance).
+
+        Each block stands for all shapes (width + dw, height + dh) with
+        |dw| <= pixel_tolerance_width and |dh| <= pixel_tolerance_height. Two
+        blocks have the same size if these shape sets intersect.
 
         Args:
-            blocks_list: List of differrent shapes of each element with tolerance
-
-        Returns:
-            - intersection-realtion array of input list
-        """
-
-        # Compute len of input list
-        blocks_list_len: int = len(blocks_list)
-
-        # Output intersection  array
-        blocks_intersection: np.ndarray = np.zeros((blocks_list_len, blocks_list_len), dtype=int)
-
-        # Compute intersections
-        for i_block in range(blocks_list_len):
-            for j_block in range(blocks_list_len):
-                if j_block > i_block:
-                    # check if there is an intersection
-                    if bool(set(blocks_list[i_block]) & set(blocks_list[j_block])):
-                        blocks_intersection[i_block, j_block] = 1
-                        blocks_intersection[j_block, i_block] = 1
-
-        return blocks_intersection
-
-    @classmethod
-    def block_size_relation(
-        cls, segments: list, pixel_tolerance_width, pixel_tolerance_height
-    ) -> tuple[np.ndarray, np.ndarray, list[int], list[int]]:
-        """
-        Compute the relation of elements in terms of shape (considering the
-        tolerance).
-
-        Args:
-            segments: List of GUI elements
+            blocks: List of GUI elements
             pixel_tolerance_width: Width pixel tolerance threshold
             pixel_tolerance_height: Height pixel tolerance threshold
 
         Returns:
-            - Relation of elements (blocks) shapes (np.ndarray)
-            - Relation of elements (blocks) shapes - without children (np.ndarray)
-            - List of ids of elements in relation matrix (blocks) (List)
-            - List of ids of elements in relation matrix - without children (List)
+            - Same-size relation of the blocks (np.ndarray, bool, (n, n)),
+              False on the diagonal
         """
-        # Compute blocks shapes
-        blocks_shapes: list[list[tuple[int, int]]] = []
-        blocks_shapes_woch: list[list[tuple[int, int]]] = []
-        blocks_ids: list[int] = []
-        blocks_ids_woch: list[int] = []
-
-        # For each element we also add the shape with tolerances
-        for element in segments:
-            # Store different shapes with tolerances of each shape
-            temp_shapes: list[tuple[int, int]] = []
-            temp_shapes_woch: list[tuple[int, int]] = []
-
-            # Save the order of ids of elements
-            blocks_ids.append(element["id"])
-            # Save the order of ids of elements - without considering children
-            if "parent" not in element:
-                blocks_ids_woch.append(element["id"])
-
-            for w_tol in range(
-                pixel_tolerance_width,
-                -1 * pixel_tolerance_width - 1,
-                -1,
-            ):
-                for h_tol in range(
-                    pixel_tolerance_height,
-                    -1 * pixel_tolerance_height - 1,
-                    -1,
-                ):
-                    shape = (
-                        element["width"] + w_tol,
-                        element["height"] + h_tol,
-                    )
-                    temp_shapes.append(shape)
-                    # Without considering children
-                    if "parent" not in element:
-                        temp_shapes_woch.append(shape)
-
-            blocks_shapes.append(temp_shapes)
-            # If element is not a child
-            if len(temp_shapes_woch) > 0:
-                blocks_shapes_woch.append(temp_shapes_woch)
-
-        # Find relation between shapes, if they are the same
-        blocks_relation = cls.intersection_list(blocks_shapes)
-        blocks_relation_woch = cls.intersection_list(blocks_shapes_woch)
-
-        return (
-            blocks_relation,
-            blocks_relation_woch,
-            blocks_ids,
-            blocks_ids_woch,
+        sizes = np.array(
+            [(element["width"], element["height"]) for element in blocks], dtype=np.int64
+        ).reshape(-1, 2)
+        difference = np.abs(sizes[:, None, :] - sizes[None, :, :])
+        relation = (difference[..., 0] <= 2 * pixel_tolerance_width) & (
+            difference[..., 1] <= 2 * pixel_tolerance_height
         )
+        np.fill_diagonal(relation, False)
+        return relation
 
     @classmethod
     def g3_num_block_sizes(cls, segments: list) -> tuple[int, int]:
@@ -312,74 +239,45 @@ class Metric(UIMMetricInterface):
             - Number of block sizes (int, [0, +inf))
             - Number of block sizes - without children (int, [0, +inf))
         """
-        # Number of unique block sizes
-        num_block_size: int = 0
-        num_block_size_woch: int = 0
 
-        if len(segments) != 0:
-            # Compute block size relation
-            blocks_relation: np.ndarray
-            blocks_relation_woch: np.ndarray
-            (
-                blocks_relation,
-                blocks_relation_woch,
-                _,
-                _,
-            ) = cls.block_size_relation(
-                segments,
+        def num_block_sizes(blocks: list) -> int:
+            if len(blocks) == 0:
+                return 0
+            relation = cls.same_size_relation(
+                blocks,
                 pixel_tolerance_width=cls._G3_PIXEL_TOLERANCE_WIDTH,
                 pixel_tolerance_height=cls._G3_PIXEL_TOLERANCE_HEIGHT,
             )
-
             # Compute the number of different block sizes the GUI has
-            num_block_size = connected_components(blocks_relation)[0]
-            num_block_size_woch = connected_components(blocks_relation_woch)[0]
+            return int(connected_components(relation)[0])
 
-        return num_block_size, num_block_size_woch
+        return num_block_sizes(segments), num_block_sizes(cls.blocks_without_children(segments))
 
     @staticmethod
-    def coverage_mask(
-        segments: list,
-        blocks_ids: list[int],
-        mask_blocks_zeroes: np.ndarray,
-        height: int,
-        width: int,
-    ) -> float:
+    def coverage_mask(blocks: list, relation: np.ndarray, height: int, width: int) -> float:
         """
         Compute the GUI coverage of same size elements.
 
         Args:
-            segments: List of GUI elements
-            blocks_ids: List of GUI elements (blocks) ids
-            mask_blocks_zeroes: Mask blocks with no same size pair
+            blocks: List of GUI elements
+            relation: Same-size relation of the blocks
             height: Height of input GUI
             width: Width of input GUI
 
         Returns:
-            - Relation of elements (blocks) shapes (np.ndarray)
-            - Relation of elements (blocks) shapes - without children (np.ndarray)
-            - List of ids of elements in relation matrix (blocks) (List)
-            - List of ids of elements in relation matrix - without children (List)
+            - Proportion of the GUI covered by blocks that have at least one
+              block of the same size (float, [0, 1])
         """
-        coverage_array = np.zeros((height, width), dtype=int)
+        covered = np.zeros((height, width), dtype=bool)
+        for block, has_same_size in zip(blocks, relation.any(axis=1), strict=True):
+            if has_same_size:
+                position = block["position"]
+                covered[
+                    max(0, position["row_min"]) : max(0, position["row_max"]),
+                    max(0, position["column_min"]) : max(0, position["column_max"]),
+                ] = True
 
-        for mask_index in range(len(mask_blocks_zeroes)):
-            # If it has a same size pair, then:
-            if not mask_blocks_zeroes[mask_index]:
-                ele = list(
-                    filter(
-                        (lambda element: blocks_ids[mask_index] == element["id"]),
-                        segments,
-                    )
-                )[0]
-                position = ele["position"]
-                coverage_array[
-                    position["row_min"] : position["row_max"],
-                    position["column_min"] : position["column_max"],
-                ] = 1
-
-        gui_coverage = float(np.mean(coverage_array))
-        return gui_coverage
+        return float(np.mean(covered))
 
     @classmethod
     def g4_gui_coverage(cls, segments: list, height, width) -> tuple[float, float]:
@@ -398,68 +296,18 @@ class Metric(UIMMetricInterface):
             - GUI coverage (float, [0, 1])
             - GUI coverage - without children (float, [0, 1])
         """
-        if len(segments) != 0:
-            # Compute block size relation
-            blocks_relation: np.ndarray
-            blocks_relation_woch: np.ndarray
-            (
-                blocks_relation,
-                blocks_relation_woch,
-                blocks_ids,
-                blocks_ids_woch,
-            ) = cls.block_size_relation(
-                segments,
+
+        def gui_coverage(blocks: list) -> float:
+            if len(blocks) == 0:
+                return 0.0
+            relation = cls.same_size_relation(
+                blocks,
                 pixel_tolerance_width=cls._G4_PIXEL_TOLERANCE_WIDTH,
                 pixel_tolerance_height=cls._G4_PIXEL_TOLERANCE_HEIGHT,
             )
+            return cls.coverage_mask(blocks, relation, height, width)
 
-            # Find blocks with no same size pair (reverse: find block with at least one same size pair)
-            mask_blocks_zeroes = np.all(blocks_relation == 0, axis=1)
-            mask_block_woch_zeroes = np.all(blocks_relation_woch == 0, axis=1)
-
-            # Compute the GUI coverage percentage with the same size blocks
-            gui_coverage: float = cls.coverage_mask(
-                segments, blocks_ids, mask_blocks_zeroes, height, width
-            )
-            gui_coverage_woch: float = cls.coverage_mask(
-                segments,
-                blocks_ids_woch,
-                mask_block_woch_zeroes,
-                height,
-                width,
-            )
-
-        return gui_coverage, gui_coverage_woch
-
-    @classmethod
-    def count_vertical_sizes(cls, vertical_sizes: list[int]) -> int:
-        """
-        Count the number of vertical sizes with tolerance distance from each
-        other.
-
-        Args:
-            vertical_sizes: List of alignment points
-
-        Returns:
-            Number of vertical sizes with tolerance
-        """
-        vertical_sizes_tol: list[int]
-
-        if len(vertical_sizes) == 0:
-            vertical_sizes_tol = vertical_sizes
-        else:
-            # Sort vertical sizes
-            vertical_sizes = sorted(vertical_sizes)
-
-            # Vertical sizes with at least tolerance + 1 distance are added
-            vertical_sizes_tol = [vertical_sizes[0]]
-            for p in vertical_sizes:
-                if p - vertical_sizes_tol[-1] > cls._G5_PIXEL_TOLERANCE_VERTICAL:
-                    vertical_sizes_tol.append(p)
-
-        # Count the number of vertical sizes
-        n_vertical_sizes: int = len(vertical_sizes_tol)
-        return n_vertical_sizes
+        return gui_coverage(segments), gui_coverage(cls.blocks_without_children(segments))
 
     @classmethod
     def g5_num_vertical_block_sizes(cls, segments: list) -> tuple[int, int]:
@@ -475,26 +323,16 @@ class Metric(UIMMetricInterface):
             - Number of vertical block sizes (int, [0, +inf))
             - Number of vertical block sizes - without children (int, [0, +inf))
         """
-        # Number of unique vertical sizes
-        num_vertical_sizes: int = 0
-        num_vertical_sizes_woch: int = 0
 
-        # Compute vertical sizes (height of elements)
-        if len(segments) != 0:
-            vertical_sizes: list[int] = []
-            vertical_sizes_woch: list[int] = []
-            for element in segments:
-                height = element["height"]
-                vertical_sizes.append(height)
-                # Without considering children
-                if "parent" not in element:
-                    vertical_sizes_woch.append(height)
+        def num_vertical_sizes(blocks: list) -> int:
+            return cls.count_points(
+                [element["height"] for element in blocks],
+                tolerance=cls._G5_PIXEL_TOLERANCE_VERTICAL,
+            )
 
-            # Compute unique vertical sizes
-            num_vertical_sizes = cls.count_vertical_sizes(vertical_sizes)
-            num_vertical_sizes_woch = cls.count_vertical_sizes(vertical_sizes_woch)
-
-        return num_vertical_sizes, num_vertical_sizes_woch
+        return num_vertical_sizes(segments), num_vertical_sizes(
+            cls.blocks_without_children(segments)
+        )
 
     # Public methods
     @classmethod
@@ -532,7 +370,7 @@ class Metric(UIMMetricInterface):
         # Get all elements
         if gui_segments is not None:
             segments: list = gui_segments["segments"]
-            height, width, _ = gui_segments["img_shape"]
+            height, width = gui_segments["img_shape"][:2]
         else:
             raise ValueError("The value of 'gui_segments' cannot be 'None'.")
 
@@ -541,7 +379,7 @@ class Metric(UIMMetricInterface):
         g1: tuple[int, int] = cls.g1_num_visual_blocks(gui_type, segments)
         g2: tuple[int, int] = cls.g2_num_alignment_points(gui_type, segments)
 
-        # Comptute the rest of grid quality metrics
+        # Compute the rest of grid quality metrics
         g3: tuple[int, int] = cls.g3_num_block_sizes(segments)
         g4: tuple[float, float] = cls.g4_gui_coverage(segments, height, width)
         g5: tuple[int, int] = cls.g5_num_vertical_block_sizes(segments)

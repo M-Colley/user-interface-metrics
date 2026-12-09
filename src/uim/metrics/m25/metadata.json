@@ -1,7 +1,7 @@
 {
   "id": "m25",
   "name": "UIED segmentation",
-  "description": "A GUI element detection toolkit that leverages old-fashioned computer vision algorithms for non-text region extraction, and deep learning models to perform classifications and text detection.",
+  "description": "A GUI element detection toolkit that leverages old-fashioned computer vision algorithms for non-text region extraction, and deep learning models to perform text detection and recognition.",
   "category": "Perceptual Fluency",
   "evidence": 3,
   "relevance": 3,
@@ -9,7 +9,8 @@
   "segmentation_required": true,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {

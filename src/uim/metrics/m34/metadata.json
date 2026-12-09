@@ -1,0 +1,133 @@
+{
+  "id": "m34",
+  "name": "Mobile viewport and reflow",
+  "description": "Whether the page declares a device-width viewport, scrolls horizontally at 390 CSS px, or disables zoom (WCAG 2.2 SC 1.4.10 Reflow and SC 1.4.4 Resize Text).",
+  "category": "Accessibility",
+  "evidence": 3,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    },
+    {
+      "citation": "W3C (2023). Understanding Success Criterion 1.4.10: Reflow.",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m34_0",
+      "index": 0,
+      "type": "int",
+      "name": "Viewport set to device width",
+      "description": "1 if a viewport meta element declares width=device-width.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "Missing",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            1
+          ],
+          "description": "Present",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m34_1",
+      "index": 1,
+      "type": "int",
+      "name": "Horizontal overflow",
+      "description": "Document width beyond the viewport width, in CSS px.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No horizontal scrolling",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Horizontal scrolling",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m34_2",
+      "index": 2,
+      "type": "int",
+      "name": "Zoom disabled",
+      "description": "1 if user-scalable=no or maximum-scale below 2.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "Zoom allowed",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            1
+          ],
+          "description": "Zoom disabled",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    }
+  ]
+}

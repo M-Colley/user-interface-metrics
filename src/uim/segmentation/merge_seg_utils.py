@@ -1,15 +1,21 @@
 #!/usr/bin/env python
 
 """
-Merge (Image and Text) segmentation utility functions.
+Merge (Image and Text) segmentation utility functions of the UIED pipeline.
+
+Based on Xie et al.'s Python implementation available at
+https://github.com/MulongXie/UIED (Apache-2.0, see LICENSE).
+
+Modified for UIM by Mark Colley, 2026: the pairwise intersections in
+``refine_elements``, ``merge_text_line_to_paragraph``, and
+``check_containment`` are computed with NumPy, and the OpenCV debug windows
+were removed. The merged elements are unchanged.
 """
 
 
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
-
-# Standard library modules
 
 # Third-party modules
 import cv2
@@ -19,10 +25,10 @@ import numpy as np
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2021-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "2.0"
 
 
 # ----------------------------------------------------------------------------
@@ -106,19 +112,14 @@ class Element:
             self.init_bound()
 
     def calc_intersection_area(self, element_b, bias=(0, 0)):
-        a = self.put_bbox()
-        b = element_b.put_bbox()
-        col_min_s = max(a[0], b[0]) - bias[0]
-        row_min_s = max(a[1], b[1]) - bias[1]
-        col_max_s = min(a[2], b[2])
-        row_max_s = min(a[3], b[3])
-        w = np.maximum(0, col_max_s - col_min_s)
-        h = np.maximum(0, row_max_s - row_min_s)
-        inter = w * h
-
-        iou = inter / (self.area + element_b.area - inter)
-        ioa = inter / self.area
-        iob = inter / element_b.area
+        boxes_a = np.array([self.put_bbox()], dtype=np.int64)
+        boxes_b = np.array([element_b.put_bbox()], dtype=np.int64)
+        inter = intersection_areas(boxes_a, boxes_b, bias)[0, 0]
+        # Zero areas give inf or nan, as in the scalar upstream code
+        with np.errstate(divide="ignore", invalid="ignore"):
+            iou = inter / np.int64(self.area + element_b.area - inter)
+            ioa = inter / np.int64(self.area)
+            iob = inter / np.int64(element_b.area)
 
         return inter, iou, ioa, iob
 
@@ -130,29 +131,62 @@ class Element:
                  1  : b in a
                  2  : a, b are identical or intersected
         """
-        inter, iou, ioa, iob = self.calc_intersection_area(element_b, bias)
+        return int(element_relations([self, element_b], bias)[0, 1])
 
-        # area of intersection is 0
-        if ioa == 0:
-            return 0
-        # a in b
-        if ioa >= 1:
-            return -1
-        # b in a
-        if iob >= 1:
-            return 1
-        return 2
-
-    def visualize_element(self, img, color, line, show=False):
+    def visualize_element(self, img, color, line):
         loc = self.put_bbox()
         cv2.rectangle(img, loc[:2], loc[2:], color, line)
-        if show:
-            cv2.imshow("Element", img)
-            cv2.waitKey(0)
-            cv2.destroyWindow("Element")
 
 
-def show_elements(org_img, eles, show=False, win_name="Element", line=1, write_path=None):
+def intersection_areas(boxes_a, boxes_b, bias=(0, 0)):
+    """
+    Intersection areas of all pairs of boxes as in upstream
+    ``Element.calc_intersection_area``: the bias extends the intersection
+    towards the top-left only.
+
+    Args:
+        boxes_a: Boxes (n, 4) as (column_min, row_min, column_max, row_max)
+        boxes_b: Boxes (m, 4) as (column_min, row_min, column_max, row_max)
+        bias: (horizontal bias, vertical bias)
+
+    Returns:
+        Intersection areas (n, m)
+    """
+    a = np.asarray(boxes_a, dtype=np.int64)[:, None, :]
+    b = np.asarray(boxes_b, dtype=np.int64)[None, :, :]
+    col_min_s = np.maximum(a[..., 0], b[..., 0]) - bias[0]
+    row_min_s = np.maximum(a[..., 1], b[..., 1]) - bias[1]
+    col_max_s = np.minimum(a[..., 2], b[..., 2])
+    row_max_s = np.minimum(a[..., 3], b[..., 3])
+    return np.maximum(0, col_max_s - col_min_s) * np.maximum(0, row_max_s - row_min_s)
+
+
+def _boxes_and_areas(elements):
+    boxes = np.array([ele.put_bbox() for ele in elements], dtype=np.int64).reshape(-1, 4)
+    areas = np.array([ele.area for ele in elements], dtype=np.int64)
+    return boxes, areas
+
+
+def element_relations(elements, bias=(0, 0)):
+    """
+    Vectorized ``Element.element_relation`` between all pairs of elements.
+
+    Returns:
+        Relations (n, n) of element i to element j: -1 = i in j,
+        0 = not intersected, 1 = j in i, 2 = intersected
+    """
+    boxes, areas = _boxes_and_areas(elements)
+    inter = intersection_areas(boxes, boxes, bias)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ioa = inter / areas[:, None]
+        iob = inter / areas[None, :]
+    relation = np.where(iob >= 1, 1, 2)
+    relation = np.where(ioa >= 1, -1, relation)
+    relation = np.where(ioa == 0, 0, relation)
+    return relation
+
+
+def show_elements(org_img, eles, line=1):
     color_map = {
         "Text": (0, 0, 255),
         "Component": (0, 255, 0),
@@ -163,20 +197,12 @@ def show_elements(org_img, eles, show=False, win_name="Element", line=1, write_p
     for ele in eles:
         color = color_map[ele.category]
         ele.visualize_element(img, color, line)
-
-    if show:
-        cv2.imshow(win_name, img)
-        cv2.waitKey(0)
-        cv2.destroyWindow(win_name)
-
-    if write_path is not None:
-        cv2.imwrite(write_path, img)
     return img
 
 
 def save_elements(elements, img_shape):
     components = {"segments": [], "img_shape": img_shape}
-    for i, ele in enumerate(elements):
+    for ele in elements:
         c = ele.wrap_info()
         components["segments"].append(c)
     return components
@@ -211,17 +237,24 @@ def merge_text_line_to_paragraph(elements, max_line_gap):
     while changed:
         changed = False
         temp_set = []
+        temp_boxes = np.empty((len(texts), 4), dtype=np.int64)
         for text_a in texts:
-            merged = False
-            for text_b in temp_set:
-                inter_area, _, _, _ = text_a.calc_intersection_area(text_b, bias=(0, max_line_gap))
-                if inter_area > 0:
-                    text_b.element_merge(text_a)
-                    merged = True
+            if temp_set:
+                inter = intersection_areas(
+                    np.array([text_a.put_bbox()]),
+                    temp_boxes[: len(temp_set)],
+                    bias=(0, max_line_gap),
+                )[0]
+                intersected = np.flatnonzero(inter > 0)
+                if intersected.size > 0:
+                    # Merge into the first intersected line, as upstream
+                    k = int(intersected[0])
+                    temp_set[k].element_merge(text_a)
+                    temp_boxes[k] = temp_set[k].put_bbox()
                     changed = True
-                    break
-            if not merged:
-                temp_set.append(text_a)
+                    continue
+            temp_boxes[len(temp_set)] = text_a.put_bbox()
+            temp_set.append(text_a)
         texts = temp_set.copy()
     return non_texts + texts
 
@@ -234,44 +267,49 @@ def refine_elements(compos, texts, intersection_bias=(2, 2), containment_ratio=0
     """
     elements = []
     contained_texts = []
-    for compo in compos:
-        is_valid = True
-        text_area = 0
-        for text in texts:
-            inter, iou, ioa, iob = compo.calc_intersection_area(text, bias=intersection_bias)
-            if inter > 0:
-                # the non-text is contained in the text compo
-                if ioa >= containment_ratio:
-                    is_valid = False
-                    break
-                text_area += inter
-                # the text is contained in the non-text compo
-                if iob >= containment_ratio and compo.category != "Block":
-                    contained_texts.append(text)
-        if is_valid and text_area / compo.area < containment_ratio:
-            # for t in contained_texts:
-            #     t.parent_id = compo.id
-            # compo.children += contained_texts
+    compo_boxes, compo_areas = _boxes_and_areas(compos)
+    text_boxes, text_areas = _boxes_and_areas(texts)
+    inter = intersection_areas(compo_boxes, text_boxes, intersection_bias)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ioa = inter / compo_areas[:, None]
+        iob = inter / text_areas[None, :]
+
+    for k, compo in enumerate(compos):
+        intersected = inter[k] > 0
+        # the non-text is contained in a text compo: upstream stops at the first such text
+        contained_in_text = np.flatnonzero(intersected & (ioa[k] >= containment_ratio))
+        n_checked = int(contained_in_text[0]) if contained_in_text.size > 0 else len(texts)
+        is_valid = contained_in_text.size == 0
+        text_area = int(inter[k, :n_checked].sum())
+        # the text is contained in the non-text compo
+        if compo.category != "Block":
+            contains_text = intersected[:n_checked] & (iob[k, :n_checked] >= containment_ratio)
+            contained_texts.extend(texts[t] for t in np.flatnonzero(contains_text))
+        # A compo without area is dropped (upstream divides by zero)
+        if is_valid and compo.area > 0 and text_area / compo.area < containment_ratio:
             elements.append(compo)
 
     # elements += texts
+    contained_ids = {id(text) for text in contained_texts}
     for text in texts:
-        if text not in contained_texts:
+        if id(text) not in contained_ids:
             elements.append(text)
     return elements
 
 
 def check_containment(elements, bias=(2, 2)):
     new_elements = elements.copy()
-    for i in range(len(new_elements) - 1):
-        for j in range(i + 1, len(new_elements)):
-            relation = new_elements[i].element_relation(new_elements[j], bias)
-            if relation == -1:
-                new_elements[j].children.append(new_elements[i])
-                new_elements[i].parent_id = new_elements[j].id
-            if relation == 1:
-                new_elements[i].children.append(new_elements[j])
-                new_elements[j].parent_id = new_elements[i].id
+    if len(new_elements) < 2:
+        return new_elements
+    relation = element_relations(new_elements, bias)
+    # Apply in upstream order: pairs (i, j) with i < j, row by row
+    for i, j in zip(*np.nonzero(np.triu((relation == -1) | (relation == 1), k=1)), strict=True):
+        if relation[i, j] == -1:
+            new_elements[j].children.append(new_elements[i])
+            new_elements[i].parent_id = new_elements[j].id
+        else:
+            new_elements[i].children.append(new_elements[j])
+            new_elements[j].parent_id = new_elements[i].id
 
     return new_elements
 

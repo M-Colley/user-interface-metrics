@@ -57,8 +57,6 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
 # Third-party modules
@@ -134,10 +132,12 @@ class Metric(UIMMetricInterface):
     _ORIENT_COEF: float = 0.0269
     _MINKOWSKI_ORDER: float = 1.0  # a parameter when combining local clutter over space
 
-    # Create the empty luminance (L) and chrominance (a,b) channels
-    _L_pyr: dict = {}
-    _a_pyr: dict = {}
-    _b_pyr: dict = {}
+    # Gaussian pyramids of the luminance (L) and chrominance (a, b) channels.
+    # They live on a fresh instance per call, so concurrent calls (for example
+    # in the web server's worker threads) do not overwrite each other's state.
+    _L_pyr: dict
+    _a_pyr: dict
+    _b_pyr: dict
 
     # Private methods
     @staticmethod
@@ -163,7 +163,7 @@ class Metric(UIMMetricInterface):
         for scale in range(1, len(clutter_levels)):
             clutter_here: np.ndarray = clutter_levels[scale]
 
-            for kk in range(scale, 0, -1):
+            for _kk in range(scale, 0, -1):
                 clutter_here = pt.upConv(
                     image=clutter_here,
                     filt=kernel_2d,
@@ -182,8 +182,7 @@ class Metric(UIMMetricInterface):
 
         return clutter_map
 
-    @classmethod
-    def _color_clutter(cls) -> np.ndarray:
+    def _color_clutter(self) -> np.ndarray:
         """
         Compute the color clutter map of an image.
 
@@ -199,10 +198,10 @@ class Metric(UIMMetricInterface):
         """
         # Initialization
         covMx: dict = {}
-        color_clutter_levels = [0] * cls._NUM_LEVELS
-        DL: list = [0] * cls._NUM_LEVELS
-        Da: list = [0] * cls._NUM_LEVELS
-        Db: list = [0] * cls._NUM_LEVELS
+        color_clutter_levels = [0] * self._NUM_LEVELS
+        DL: list = [0] * self._NUM_LEVELS
+        Da: list = [0] * self._NUM_LEVELS
+        Db: list = [0] * self._NUM_LEVELS
 
         # Sensitivitis to the L, a, and b channels are different, therefore we use
         # deltaL2, deltaa2, and deltab2 to "scale" the L, a, and b axes when computing
@@ -213,15 +212,17 @@ class Metric(UIMMetricInterface):
         deltab2: float = 0.05**2
 
         # Get a Gaussian filter for computing the covariance
-        bigG: np.ndarray = RRgaussfilter1D(round(2 * cls._COLOR_POOL_SIGMA), cls._COLOR_POOL_SIGMA)
+        bigG: np.ndarray = RRgaussfilter1D(
+            round(2 * self._COLOR_POOL_SIGMA), self._COLOR_POOL_SIGMA
+        )
 
-        for i in range(cls._NUM_LEVELS):
+        for i in range(self._NUM_LEVELS):
             # Get E(X) by filtering X with a one-dimensional Gaussian window separably in x and y directions:
-            DL[i] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)])
+            DL[i] = RRoverlapconv(bigG, self._L_pyr[(i, 0)])
             DL[i] = RRoverlapconv(bigG.T, DL[i])  # E(L)
-            Da[i] = RRoverlapconv(bigG, cls._a_pyr[(i, 0)])
+            Da[i] = RRoverlapconv(bigG, self._a_pyr[(i, 0)])
             Da[i] = RRoverlapconv(bigG.T, Da[i])  # E(a)
-            Db[i] = RRoverlapconv(bigG, cls._b_pyr[(i, 0)])
+            Db[i] = RRoverlapconv(bigG, self._b_pyr[(i, 0)])
             Db[i] = RRoverlapconv(bigG.T, Db[i])  # E(b)
 
             # Covariance matrix
@@ -233,21 +234,21 @@ class Metric(UIMMetricInterface):
             #   E(X.^2)-E(X).^2
             # and as cov(X,Y) = cov(Y,X), covMx is symmetric
             # covariance matrix elements:
-            covMx[(i, 0, 0)] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)] ** 2)
+            covMx[(i, 0, 0)] = RRoverlapconv(bigG, self._L_pyr[(i, 0)] ** 2)
             covMx[(i, 0, 0)] = (
                 RRoverlapconv(bigG.T, covMx[(i, 0, 0)]) - DL[i] ** 2 + deltaL2
             )  # cov(L,L) + deltaL2
-            covMx[(i, 0, 1)] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)] * cls._a_pyr[(i, 0)])
+            covMx[(i, 0, 1)] = RRoverlapconv(bigG, self._L_pyr[(i, 0)] * self._a_pyr[(i, 0)])
             covMx[(i, 0, 1)] = RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - DL[i] * Da[i]  # cov(L,a)
-            covMx[(i, 0, 2)] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)] * cls._b_pyr[(i, 0)])
+            covMx[(i, 0, 2)] = RRoverlapconv(bigG, self._L_pyr[(i, 0)] * self._b_pyr[(i, 0)])
             covMx[(i, 0, 2)] = RRoverlapconv(bigG.T, covMx[(i, 0, 2)]) - DL[i] * Db[i]  # cov(L,b)
-            covMx[(i, 1, 1)] = RRoverlapconv(bigG, cls._a_pyr[(i, 0)] ** 2)
+            covMx[(i, 1, 1)] = RRoverlapconv(bigG, self._a_pyr[(i, 0)] ** 2)
             covMx[(i, 1, 1)] = (
                 RRoverlapconv(bigG.T, covMx[(i, 1, 1)]) - Da[i] ** 2 + deltaa2
             )  # cov(a,a) + deltaa2
-            covMx[(i, 1, 2)] = RRoverlapconv(bigG, cls._a_pyr[(i, 0)] * cls._b_pyr[(i, 0)])
+            covMx[(i, 1, 2)] = RRoverlapconv(bigG, self._a_pyr[(i, 0)] * self._b_pyr[(i, 0)])
             covMx[(i, 1, 2)] = RRoverlapconv(bigG.T, covMx[(i, 1, 2)]) - Da[i] * Db[i]  # cov(a,b)
-            covMx[(i, 2, 2)] = RRoverlapconv(bigG, cls._b_pyr[(i, 0)] ** 2)
+            covMx[(i, 2, 2)] = RRoverlapconv(bigG, self._b_pyr[(i, 0)] ** 2)
             covMx[(i, 2, 2)] = RRoverlapconv(bigG.T, covMx[(i, 2, 2)]) - Db[i] ** 2 + deltab2
             # cov(b,b) + deltab2
 
@@ -267,12 +268,11 @@ class Metric(UIMMetricInterface):
             color_clutter_levels[i] = np.sqrt(detIm) ** (1 / 3)
 
         # Compute color clutter map
-        color_clutter_map = cls._collapse(color_clutter_levels)
+        color_clutter_map = self._collapse(color_clutter_levels)
 
         return color_clutter_map
 
-    @classmethod
-    def _contrast_clutter(cls) -> np.ndarray:
+    def _contrast_clutter(self) -> np.ndarray:
         """
         Computes the contrast clutter map of an image.
 
@@ -284,17 +284,17 @@ class Metric(UIMMetricInterface):
         # channel L by a center-surround filter and squaring (or taking the absolute
         # values of) the filter outputs. The center-surround filter is a DoG1 filter
         # with std '_CONTRAST_FILT_SIGMA'.
-        contrast = RRcontrast1channel(cls._L_pyr, 1)
+        contrast = RRcontrast1channel(self._L_pyr, 1)
 
         # Initiate clutter_map and clutter_levels
-        contrast_clutter_levels = [0] * cls._NUM_LEVELS
+        contrast_clutter_levels = [0] * self._NUM_LEVELS
 
         # Get a Gaussian filter for computing the variance of contrast.
         # Since we used a Gaussian pyramid to find contrast features, these filters
         # have the same size regardless of the scale of processing.
         bigG = RRgaussfilter1D(round(6), 3)
 
-        for scale in range(cls._NUM_LEVELS):
+        for scale in range(self._NUM_LEVELS):
             # var(X) = E(X.^2) - E(X).^2
             # Get E(X) by filtering X with a one-dimensional Gaussian window separably in x and y directions
             meanD = RRoverlapconv(bigG, contrast[scale])
@@ -308,27 +308,26 @@ class Metric(UIMMetricInterface):
             stddevD = np.sqrt(abs(meanD2 - meanD**2))
             contrast_clutter_levels[scale] = stddevD
 
-        contrast_clutter_map = cls._collapse(contrast_clutter_levels)
+        contrast_clutter_map = self._collapse(contrast_clutter_levels)
 
         return contrast_clutter_map
 
-    @classmethod
-    def _rr_orientation_opp_energy(cls) -> list:
+    def _rr_orientation_opp_energy(self) -> list:
         """
         OPP_ENERGY: This runs the oriented opponent energy calculation that
         serves as the first stages in Bergen & Landy's (1990) texture segmentor,
         except it uses DOOG filters (which actually don't work as well, but at
         least we can more easily control the scale).
         """
-        hvdd: list = [0] * cls._NUM_LEVELS
-        hv: list = [0] * cls._NUM_LEVELS
-        dd: list = [0] * cls._NUM_LEVELS
-        out: list = [0] * cls._NUM_LEVELS
-        total: list = [0] * cls._NUM_LEVELS
+        hvdd: list = [0] * self._NUM_LEVELS
+        hv: list = [0] * self._NUM_LEVELS
+        dd: list = [0] * self._NUM_LEVELS
+        out: list = [0] * self._NUM_LEVELS
+        total: list = [0] * self._NUM_LEVELS
 
-        for scale in range(cls._NUM_LEVELS):
+        for scale in range(self._NUM_LEVELS):
             # Check this is the right order for Landy/Bergen. RRR
-            hvdd[scale] = orient_filtnew(cls._L_pyr[(scale, 0)], cls._OPP_ENERGY_FILTER_SCALE)
+            hvdd[scale] = orient_filtnew(self._L_pyr[(scale, 0)], self._OPP_ENERGY_FILTER_SCALE)
 
             # Filter with 4 oriented filters 0, 45, 90, 135. Was sigma = 16/14, orient_filtnew,
             # then 16/14*1.75 to match contrast and other scales.
@@ -337,7 +336,7 @@ class Metric(UIMMetricInterface):
             # in the order horizontal, vertical, up-left, and down-right.
             hvdd[scale] = [x**2 for x in hvdd[scale]]  # local energy
             hvdd[scale] = poolnew(
-                hvdd[scale], cls._OPP_ENERGY_POOL_SCALE
+                hvdd[scale], self._OPP_ENERGY_POOL_SCALE
             )  # Pools with a gaussian filter. Was effectively sigma=1, then 1.75 to match 1.75 above.
 
             # RRR Should look at these results and see if this is the right amount of
@@ -355,7 +354,7 @@ class Metric(UIMMetricInterface):
             # it's like that's the orientation. Maybe output the total response
             # and decide what to do later. RRR
             total[scale] = (
-                sumorients(hvdd[scale]) + cls._OPP_ENERGY_NOISE
+                sumorients(hvdd[scale]) + self._OPP_ENERGY_NOISE
             )  # add noise based upon sumorients at visibility threshold
             hv[scale] = hv[scale] / total[scale]  # normalize the hv and dd image
             dd[scale] = dd[scale] / total[scale]
@@ -366,8 +365,7 @@ class Metric(UIMMetricInterface):
 
         return out
 
-    @classmethod
-    def _orientation_clutter(cls) -> np.ndarray:
+    def _orientation_clutter(self) -> np.ndarray:
         """
         Compute the orientation clutter map of an image.
 
@@ -386,23 +384,23 @@ class Metric(UIMMetricInterface):
             Results
             - orientation_clutter_map (ndarray): an array of the same size as inputImage
         """
-        Dc: list = [0] * cls._NUM_LEVELS  # mean "cos 2 theta" at distractor scale
-        Ds: list = [0] * cls._NUM_LEVELS  # mean "sin 2 theta" at distractor scale
+        Dc: list = [0] * self._NUM_LEVELS  # mean "cos 2 theta" at distractor scale
+        Ds: list = [0] * self._NUM_LEVELS  # mean "sin 2 theta" at distractor scale
 
         # Get approximations to cos(2theta) and sin(2theta) from oriented opponent
         # energy, at each of the numlevels of the pyramid
-        angles = cls._rr_orientation_opp_energy()
+        angles = self._rr_orientation_opp_energy()
 
         # Compute the two-vector [meancos, meansin] at each scale, as well as the
         # things we need to compute the mean and covariance of this two-vector at
         # the larger, distractor scale.
-        bigG = RRgaussfilter1D(round(8 * cls._ORIENT_POOL_SIGMA), 4 * cls._ORIENT_POOL_SIGMA)
+        bigG = RRgaussfilter1D(round(8 * self._ORIENT_POOL_SIGMA), 4 * self._ORIENT_POOL_SIGMA)
         # maxbigG = max(bigG) ** 2
 
         covMx: dict = {}
-        orientation_clutter_levels = [0] * cls._NUM_LEVELS
+        orientation_clutter_levels = [0] * self._NUM_LEVELS
 
-        for i in range(cls._NUM_LEVELS):
+        for i in range(self._NUM_LEVELS):
             cmx = angles[i][0]
             smx = angles[i][1]
 
@@ -423,13 +421,13 @@ class Metric(UIMMetricInterface):
             # don't remember the meaning of some of the terms I removed.  XXX
             covMx[(i, 0, 0)] = RRoverlapconv(bigG, cmx**2)
             covMx[(i, 0, 0)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 0, 0)]) - Dc[i] ** 2 + cls._ORIENT_NOISE
+                RRoverlapconv(bigG.T, covMx[(i, 0, 0)]) - Dc[i] ** 2 + self._ORIENT_NOISE
             )
             covMx[(i, 0, 1)] = RRoverlapconv(bigG, cmx * smx)
             covMx[(i, 0, 1)] = RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - Dc[i] * Ds[i]
             covMx[(i, 1, 1)] = RRoverlapconv(bigG, smx**2)
             covMx[(i, 1, 1)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 1, 1)]) - Ds[i] ** 2 + cls._ORIENT_NOISE
+                RRoverlapconv(bigG.T, covMx[(i, 1, 1)]) - Ds[i] ** 2 + self._ORIENT_NOISE
             )
 
             # Get determinant of covariance matrix, which is the volume of the
@@ -440,7 +438,7 @@ class Metric(UIMMetricInterface):
             orientation_clutter_levels[i] = detIm ** (1 / 4)
 
         # Compute orientation clutter map
-        orientation_clutter_map = cls._collapse(orientation_clutter_levels)
+        orientation_clutter_map = self._collapse(orientation_clutter_levels)
         return orientation_clutter_map
 
     # Public methods
@@ -468,11 +466,8 @@ class Metric(UIMMetricInterface):
             - Feature congestion (float, [0, +inf))
             - Feature congestion visualization (str, image (PNG) encoded in Base64)
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
+        # Decode the image; transparent areas are composited on white
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
 
         # Get NumPy array
         img_rgb_nparray: np.ndarray = np.array(img_rgb)
@@ -487,17 +482,18 @@ class Metric(UIMMetricInterface):
         b: np.ndarray = lab_float[:, :, 2]
 
         # Get Gaussian pyramids (one for each of L,a,b)
+        state = cls()
         pyr = pt.pyramids.GaussianPyramid(L, height=cls._NUM_LEVELS)
-        cls._L_pyr = pyr.pyr_coeffs
+        state._L_pyr = pyr.pyr_coeffs
         pyr = pt.pyramids.GaussianPyramid(a, height=cls._NUM_LEVELS)
-        cls._a_pyr = pyr.pyr_coeffs
+        state._a_pyr = pyr.pyr_coeffs
         pyr = pt.pyramids.GaussianPyramid(b, height=cls._NUM_LEVELS)
-        cls._b_pyr = pyr.pyr_coeffs
+        state._b_pyr = pyr.pyr_coeffs
 
         # Compute the local clutters: color, contrast, and orientation clutters
-        color_clutter_map: np.ndarray = cls._color_clutter()
-        contrast_clutter_map: np.ndarray = cls._contrast_clutter()
-        orientation_clutter_map: np.ndarray = cls._orientation_clutter()
+        color_clutter_map: np.ndarray = state._color_clutter()
+        contrast_clutter_map: np.ndarray = state._contrast_clutter()
+        orientation_clutter_map: np.ndarray = state._orientation_clutter()
 
         # Compute the feature congestion measure of visual clutter
         # Combine color, contrast, and orientation clutters

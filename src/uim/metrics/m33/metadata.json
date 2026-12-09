@@ -1,0 +1,131 @@
+{
+  "id": "m33",
+  "name": "Text size",
+  "description": "Computed font size of the visible text in the first viewport, weighted by the number of characters.",
+  "category": "Accessibility",
+  "evidence": 4,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Rello, L., Pielot, M., and Marcos, M.-C. (2016). Make It Big! The Effect of Font Size and Line Spacing on Online Readability. In Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems (CHI '16), pp. 3637-3648. ACM.",
+      "url": "https://doi.org/10.1145/2858036.2858204",
+      "doi": "10.1145/2858036.2858204"
+    },
+    {
+      "citation": "Bernard, M., Liao, C. H., and Mills, M. (2001). The Effects of Font Type and Size on the Legibility and Reading Time of Online Text by Older Adults. In CHI '01 Extended Abstracts on Human Factors in Computing Systems, pp. 175-176. ACM.",
+      "url": "https://doi.org/10.1145/634067.634173",
+      "doi": "10.1145/634067.634173"
+    },
+    {
+      "citation": "Google (2024). Lighthouse: Document doesn't use legible font sizes.",
+      "url": "https://developer.chrome.com/docs/lighthouse/seo/font-size",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m33_0",
+      "index": 0,
+      "type": "float",
+      "name": "Median font size",
+      "description": "Median computed font size in CSS px, weighted by characters.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            11.99
+          ],
+          "description": "Small (below 12 px)",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            12.0,
+            15.99
+          ],
+          "description": "Medium (12 to 16 px)",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            16.0,
+            null
+          ],
+          "description": "16 px or larger",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m33_1",
+      "index": 1,
+      "type": "float",
+      "name": "Text smaller than 12 CSS px",
+      "description": "Share of characters below 12 CSS px. Lighthouse fails pages above 40%.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.4
+          ],
+          "description": "Legible",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.4001,
+            1.0
+          ],
+          "description": "More than 40% of the text is below 12 px",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m33_2",
+      "index": 2,
+      "type": "float",
+      "name": "Text smaller than 16 CSS px",
+      "description": "Share of characters below the default browser font size of 16 CSS px."
+    },
+    {
+      "id": "m33_3",
+      "index": 3,
+      "type": "int",
+      "name": "Visible characters",
+      "description": "Number of visible characters in the first viewport."
+    }
+  ]
+}

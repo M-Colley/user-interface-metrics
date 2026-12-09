@@ -20,7 +20,7 @@ frontend/dist/
 
 # Local configuration and data
 .env
-data/
+/data/
 logs/
 site/
 *.local

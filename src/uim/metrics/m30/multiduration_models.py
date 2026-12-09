@@ -136,7 +136,6 @@ def se_lstm_block_timedist(
     lstm_filters: int = 512,
     return_sequences: bool = True,
 ) -> Layer:
-
     inp_rep: Layer = Lambda(
         lambda y: K.repeat_elements(K.expand_dims(y, axis=1), nb_timestep, axis=1),
         lambda s: (s[0], nb_timestep) + s[1:],

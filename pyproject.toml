@@ -52,7 +52,7 @@ dependencies = [
 # Screenshot and DOM capture of live web pages (run `playwright install chromium` once).
 capture = ["playwright>=1.49"]
 # UI element detection (UIED) with ONNX OCR models.
-segmentation = ["rapidocr>=3.0", "onnxruntime>=1.20"]
+segmentation = ["rapidocr>=3.9.2,<4", "onnxruntime>=1.20"]
 # Deep learning metrics (NIMA, UMSI, MD-EAM). Keras runs on the PyTorch backend.
 ml = ["torch>=2.5", "torchvision>=0.20", "keras>=3.8", "h5py>=3.12"]
 # Readability metrics for captured page text.

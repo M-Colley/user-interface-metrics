@@ -1,4 +1,4 @@
-# Normalise line endings to LF in the repository
+# Normalize line endings to LF in the repository
 * text=auto eol=lf
 *.{cmd,[cC][mM][dD]} text eol=crlf
 *.{bat,[bB][aA][tT]} text eol=crlf
@@ -8,3 +8,13 @@
 *.h5 binary
 *.hdf5 binary
 *.pt binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.npy binary
+*.npz binary
+*.pkl binary
+*.mat binary
+*.pdf binary
+*.woff2 binary

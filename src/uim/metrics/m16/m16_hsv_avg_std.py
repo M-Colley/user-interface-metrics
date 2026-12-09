@@ -26,7 +26,28 @@ References:
         87-95. SPIE. doi: https://doi.org/10.1117/12.477378
 
 
+Implementation notes:
+    HSV values come from PIL's 8-bit conversion: hue, saturation, and value
+    are integers 0-255, truncated (not rounded) from the exact values. Hue
+    code h corresponds to h * 360 / 255 degrees. The hue average is the
+    circular mean, atan2(mean(sin H), mean(cos H)), in [0, 360) degrees;
+    it is None if the mean resultant vector is zero. Achromatic pixels
+    (white, grays, black) have hue code 0 and are included, which pulls the
+    hue average towards red (0 degrees) for GUIs with large achromatic
+    areas.
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Bug fix: hue codes were converted to degrees with a factor of
+        359 / 255 instead of 360 / 255, so pure blue had a hue of 239.33
+        instead of 240 degrees. All hue averages change by a factor of up
+        to 360 / 359.
+      * The circular mean uses a 256-entry sine and cosine table and
+        numpy.arctan2 instead of element-wise Python calls
+        (about 1.2 s -> 0.06 s per 1280 x 800 image).
+
     v2.0 (2022-05-26)
       * Revised implementation
 
@@ -34,34 +55,27 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
-from uim.metrics.m16.utils import atan2d, np_cosd, np_sind
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2022-05-26"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -74,6 +88,32 @@ class Metric(UIMMetricInterface):
     Metric: HSV average and standard deviation.
     """
 
+    # Private constants
+    _HUE_DEGREES_PER_CODE: float = 360.0 / 255.0  # PIL hue code -> degrees
+
+    # Private methods
+    @classmethod
+    def _circular_mean_hue(cls, hue_codes: np.ndarray) -> float | None:
+        """
+        Circular mean of PIL hue codes, in degrees [0, 360).
+
+        Args:
+            hue_codes: PIL hue codes (uint8)
+
+        Returns:
+            Mean hue in degrees, or None if the mean resultant vector is zero
+        """
+        counts: np.ndarray = np.bincount(hue_codes.ravel(), minlength=256)
+        angles: np.ndarray = np.deg2rad(np.arange(256) / 255.0 * 360.0)
+        mean_sin: float = float(np.dot(counts, np.sin(angles)) / hue_codes.size)
+        mean_cos: float = float(np.dot(counts, np.cos(angles)) / hue_codes.size)
+        if mean_sin == 0.0 and mean_cos == 0.0:
+            return None
+        hue_avg: float = float(np.rad2deg(np.arctan2(mean_sin, mean_cos)))
+        if hue_avg < 0.0:
+            hue_avg += 360.0
+        return 0.0 if hue_avg >= 360.0 else hue_avg
+
     # Public methods
     @classmethod
     def execute_metric(
@@ -81,8 +121,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -96,44 +136,31 @@ class Metric(UIMMetricInterface):
 
         Returns:
             Results (list of measures)
-            - Hue average (float, [0, +inf))
-            - Saturation average (float, [0, +inf))
+            - Hue average (float, [0, 360), circular mean in degrees)
+            - Saturation average (float, [0, 1])
             - Saturation standard deviation (float, [0, +inf))
-            - Value average (float, [0, +inf))
+            - Value average (float, [0, 1])
             - Value standard deviation (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to HSV color space
+        # Convert image to HSV color space
         # Note that all three values (Hue, Satuation, and Value) are between
         # (0, 255): https://github.com/python-pillow/Pillow/issues/3650
-        img_hsv: Image.Image = img.convert("HSV")
-
-        # Get NumPy array
-        # Multiplication / division is needed to get proper values for Hue,
-        # Saturation and Value (0 to 359, 0 to 1, 0 to 1, respectively).
-        img_hsv_nparray: np.ndarray = np.array(img_hsv) / 255.0
-        img_hue: np.ndarray = img_hsv_nparray[:, :, 0].copy() * 359.0
-        img_saturation: np.ndarray = img_hsv_nparray[:, :, 1].copy()
-        img_value: np.ndarray = img_hsv_nparray[:, :, 2].copy()
+        img_hsv: np.ndarray = np.asarray(
+            Image.fromarray(image_utils.rgb_array(gui_image)).convert("HSV")
+        )
 
         # Hue is an angle, so cannot simply add and average it
         # Based on: http://mkweb.bcgsc.ca/color-summarizer/?faq#averagehue
-        hue_avg_sin: float = float(np.mean(np_sind(img_hue)))
-        hue_avg_cos: float = float(np.mean(np_cosd(img_hue)))
-        hue_avg: float = float(atan2d(hue_avg_cos, hue_avg_sin))
+        hue_avg: float | None = cls._circular_mean_hue(img_hsv[:, :, 0])
 
-        # Compute average and standard deviation for Saturation and Value
-        saturation_avg: float = float(np.mean(img_saturation))
-        saturation_std: float = float(np.std(img_saturation))
-        value_avg: float = float(np.mean(img_value))
-        value_std: float = float(np.std(img_value))
+        # Saturation and Value in [0, 1]
+        img_saturation: np.ndarray = img_hsv[:, :, 1] / 255.0
+        img_value: np.ndarray = img_hsv[:, :, 2] / 255.0
 
         return [
             hue_avg,
-            saturation_avg,
-            saturation_std,
-            value_avg,
-            value_std,
+            float(np.mean(img_saturation)),
+            float(np.std(img_saturation)),
+            float(np.mean(img_value)),
+            float(np.std(img_value)),
         ]

@@ -34,7 +34,28 @@ References:
         doi: https://doi.org/10.1073/pnas.0906172107
 
 
+Implementation notes:
+    Every pixel is mapped to the nearest of the 32 chromatic colors of [1]
+    by Euclidean distance in sRGB (0-255); ties go to the first color in
+    the table. [1] reports WAVE values only for these chromatic colors, so
+    achromatic pixels are mapped to chromatic colors as well: white maps
+    to Light Green (score 0.461), black to Dark Red (0.848), and mid gray
+    (128, 128, 128) to Muted Purple (0.745). For typical GUIs, which consist
+    mostly of white, gray, and black pixels, these assignments dominate the
+    mean. The scores are the WAVE values of [1, Fig. 1], rescaled so that
+    the lowest value (Dark Yellow) is 0 and the highest (Saturated Blue)
+    is 1.
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Maps each distinct color once and weights the scores by pixel
+        counts, instead of computing 32 distances per pixel in a 786 MB
+        array. The nearest colors are identical; the mean agrees with v2.0
+        within floating-point rounding (about 2.6 s -> 0.19 s per
+        1280 x 800 image).
+
     v2.0 (2022-05-11)
       * Revised implementation
 
@@ -42,33 +63,26 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
-from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Yustynn Panicker"
-__date__ = "2022-05-11"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Yustynn Panicker, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -93,7 +107,7 @@ class Metric(UIMMetricInterface):
     # Related source: https://github.com/SchlossVRL/coloremoblues
     # Related source 2: https://github.com/SchlossVRL/ColorConceptAssociations
 
-    _WAVE_COLORS: dict = {
+    _WAVE_COLORS: dict[tuple[int, int, int], dict[str, str | float]] = {
         (235, 45, 92): {
             "Level": "Saturated",
             "Hue": "Red",
@@ -288,8 +302,8 @@ class Metric(UIMMetricInterface):
         },
     }
 
-    _MATCH_COLORS: list = list(_WAVE_COLORS.keys())
-    _NUM_MATCH_COLORS: int = len(_MATCH_COLORS)
+    _MATCH_COLORS: np.ndarray = np.array(list(_WAVE_COLORS), dtype=np.int64)  # (32, 3)
+    _SCORES: np.ndarray = np.array([color["Score"] for color in _WAVE_COLORS.values()])
 
     # Public methods
     @classmethod
@@ -298,8 +312,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -313,35 +327,30 @@ class Metric(UIMMetricInterface):
 
         Returns:
             Results (list of measures)
-            - Average WAVE score across pixels (float, [0, 1))
+            - Average WAVE score across pixels (float, [0, 1])
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
+        img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
 
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
+        # Distinct colors and their pixel counts
+        flat: np.ndarray = img_rgb.reshape(-1, 3).astype(np.uint32)
+        codes: np.ndarray = (flat[:, 0] << 16) | (flat[:, 1] << 8) | flat[:, 2]
+        unique_codes, counts = np.unique(codes, return_counts=True)
+        colors: np.ndarray = np.stack(
+            [unique_codes >> 16, (unique_codes >> 8) & 0xFF, unique_codes & 0xFF], axis=1
+        ).astype(np.int64)
 
-        # Get NumPy array
-        img_rgb_nparray: np.ndarray = np.array(img_rgb)
+        # Nearest WAVE color (squared Euclidean distance in RGB) per color;
+        # strict comparison keeps the first color on ties, as argmin does
+        best_distances: np.ndarray = np.full(len(colors), np.iinfo(np.int64).max)
+        match_indices: np.ndarray = np.zeros(len(colors), dtype=np.intp)
+        for index, match_color in enumerate(cls._MATCH_COLORS):
+            squared_distances: np.ndarray = ((colors - match_color) ** 2).sum(axis=1)
+            closer: np.ndarray = squared_distances < best_distances
+            best_distances[closer] = squared_distances[closer]
+            match_indices[closer] = index
 
-        ax1, ax2, _ = img_rgb_nparray.shape
-
-        # Repeated values for every possible match color (cls._MATCH_COLORS)
-        repeated_img_nparray: np.ndarray = np.tile(img_rgb_nparray, cls._NUM_MATCH_COLORS).reshape(
-            ax1, ax2, cls._NUM_MATCH_COLORS, 3
-        )
-
-        # Find colors most closely matching cls._MATCH_COLORS across pixels.
-        l2_norms: np.ndarray = ((repeated_img_nparray - np.array(cls._MATCH_COLORS)) ** 2).sum(
-            axis=3
-        )
-        match_indices = l2_norms.argmin(axis=2).flatten()
-
-        # Mean over matched colors (size of the image) weight values. Some
-        # colors are closer to cls._MATCH_COLORS than the others, but when we
-        # compute the average, there is no difference.
-        wave_values: list = [cls._WAVE_COLORS[cls._MATCH_COLORS[i]]["Score"] for i in match_indices]
-        wave_mean: float = float(np.mean(wave_values))
+        # Mean score over pixels
+        wave_mean: float = float(np.dot(counts, cls._SCORES[match_indices]) / counts.sum())
 
         return [
             wave_mean,

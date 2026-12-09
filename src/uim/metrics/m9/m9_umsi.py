@@ -35,13 +35,11 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import base64
 import gc
 import os
 import pathlib
 import sys
 import warnings
-from io import BytesIO
 from typing import Any
 
 # Third-party modules
@@ -371,11 +369,8 @@ class Metric(UIMMetricInterface):
             - UMSI prediction heatmap (str, image (PNG) encoded in Base64)
             - UMSI prediction heatmap overlay (str, image (PNG) encoded in Base64)
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
+        # Decode the image; transparent areas are composited on white
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
 
         # Original images to be predicted
         original_images: list[Image.Image] = []

@@ -1,0 +1,49 @@
+site_name: User Interface Metrics (UIM)
+site_description: Computational evaluation of graphical user interfaces. Successor of Aalto Interface Metrics (AIM).
+site_url: https://m-colley.github.io/user-interface-metrics/
+repo_url: https://github.com/M-Colley/user-interface-metrics
+repo_name: M-Colley/user-interface-metrics
+edit_uri: edit/main/docs/
+copyright: Copyright 2018-present User Interfaces group, Aalto University. Copyright 2026-present Mark Colley.
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Web application and API: web-api.md
+  - Methods and limitations: methods.md
+  - Metrics reference: metrics.md
+  - Migrating from AIM: migration.md
+  - Contributing: contributing.md
+  - Changelog: changelog.md

@@ -144,9 +144,7 @@ def RRoverlapconv(kernel: np.ndarray, in_: np.ndarray) -> np.ndarray:
     return out
 
 
-def RRgaussfilter1D(
-    halfsupport: int, sigma: int | float, center: int | float = 0
-) -> np.ndarray:
+def RRgaussfilter1D(halfsupport: int, sigma: int | float, center: int | float = 0) -> np.ndarray:
     """
     Creates a one-dimensional gaussian filter kernel, centered at center
     (default=0), with pixels from a range -halfsupport:halfsupport+1, and

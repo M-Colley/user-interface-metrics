@@ -50,7 +50,23 @@ References:
         9(1), 45-48. doi: https://doi.org/10.1111/1467-9280.00008
 
 
+Implementation notes:
+    The edge maps use the OpenCV Canny operationalisation of m4 (Gaussian
+    blur with sigma = 2, 3 x 3 Sobel, L1 gradient norm, thresholds scaled by
+    255). [2, 3] specify MATLAB thresholds, which apply to the gradient
+    magnitude normalised by its maximum; values are therefore not directly
+    comparable with [2, 3].
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Bug fix: images whose edge count does not change between the lowest
+        and the highest threshold (for example uniform images) returned NaN
+        under NumPy 2, because np.count_nonzero returns a NumPy integer and
+        the division by zero no longer raised ZeroDivisionError. They return
+        0.0 again, as in v2.0 under NumPy 1.
+
     v2.0 (2021-02-11)
       * Revised implementation
 
@@ -58,34 +74,28 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import cv2
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2021-05-26"
+__author__ = "Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -111,8 +121,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -128,14 +138,10 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Figure-ground contrast (float, [0, 1])
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (should be RGBA) to L (grayscale) color space
-        img_l: Image.Image = img.convert("L")
-
-        # Get NumPy array
-        img_l_nparray: np.ndarray = np.array(img_l)
+        # Grayscale image (PIL "L": ITU-R 601-2 luma) of the RGB image
+        img_l_nparray: np.ndarray = np.asarray(
+            Image.fromarray(image_utils.rgb_array(gui_image)).convert("L")
+        )
 
         # Gaussian filter parameters
         ksize: tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
@@ -158,7 +164,7 @@ class Metric(UIMMetricInterface):
         # Generate levels (with a step of 1) and luminance levels; from 0.1
         # to 0.7 for desktop GUIs and from 0.05 to 0.65 for mobile GUIs with
         # a step of 0.1
-        levels: list[int] = [level for level in range(1, 8, 1)]
+        levels: list[int] = list(range(1, 8, 1))
         luminance_levels: list[float] = (
             [round(0.1 * (level - 0.5), 2) for level in levels]
             if gui_type == GUI_TYPE_MOBILE
@@ -189,16 +195,14 @@ class Metric(UIMMetricInterface):
         # [0, 255], though.
 
         # Count edge pixels per level
-        edge_pixels_per_level: list[int] = []  # Edge strengths
-        for index in range(len(luminance_levels)):
-            # Detect edges
-            img_contours_nparray: np.ndarray = cv2.Canny(
-                image=img_blurred_nparray,
-                threshold1=low_thresholds[index],
-                threshold2=high_thresholds[index],
+        edge_pixels_per_level: list[int] = [
+            int(
+                np.count_nonzero(
+                    cv2.Canny(image=img_blurred_nparray, threshold1=low, threshold2=high)
+                )
             )
-            n_edge_pixels: int = np.count_nonzero(img_contours_nparray)
-            edge_pixels_per_level.append(n_edge_pixels)
+            for low, high in zip(low_thresholds, high_thresholds, strict=True)
+        ]
 
         # Compute the sum of weighted difference in pixels between each
         # successive level
@@ -214,12 +218,10 @@ class Metric(UIMMetricInterface):
 
         # Compute figure-ground contrast
         # (normalized sum of weighted differences)
-        try:
-            figure_ground_contrast: float = sum_of_weighted_differences / (
-                edge_pixels_per_level[0] - edge_pixels_per_level[-1]
-            )
-        except ZeroDivisionError:
-            figure_ground_contrast = 0.0
+        denominator: int = edge_pixels_per_level[0] - edge_pixels_per_level[-1]
+        figure_ground_contrast: float = (
+            sum_of_weighted_differences / denominator if denominator != 0 else 0.0
+        )
         # Note 1: According to the equation in [3], the denominator is
         # supposed to be E1 - E6, but the text description says 0.1 - 0.7
         # (i.e., E1 - E7). The latter should be correct.

@@ -31,6 +31,11 @@ References:
 
 
 Change log:
+    v3.0 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Uses the corrected and vectorised dynamic clusters of m12 v3.0 (each
+        color is counted once; about 40 s -> 0.14 s per 1280 x 800 image).
+
     v2.0 (2022-06-09)
       * Revised implementation
 
@@ -38,33 +43,27 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
-from PIL import Image
-from pydantic import HttpUrl
+import numpy as np
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 from uim.metrics.m12.m12_dynamic_clusters import Metric as m12
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2022-06-09"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "3.0"
 
 
 # ----------------------------------------------------------------------------
@@ -84,8 +83,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -99,29 +98,20 @@ class Metric(UIMMetricInterface):
 
         Returns:
             Results (list of measures)
-            - Ratio of distinct RGB values to the number of dynamic clusters (float, [0, +inf))
+            - Ratio of distinct RGB values to the number of dynamic clusters
+              (float, [0, +inf)); 0.0 if there is no dynamic cluster
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
+        img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
+        center_of_clusters: list[list[int]] = m12.get_dynamic_clusters(img_rgb, gui_type)
 
-        # Convert image from ??? (should be RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Get dynamic clusters of the input image
-        center_of_clusters: list = m12.get_dynamic_clusters(img_rgb, gui_type)
-
-        # Number of dynamic clusters
-        count_dynamic_cluster: int = int(len(center_of_clusters))
-
-        # Count number of distinct RGB values in clusters
-        num_distinct_rgb: int = 0
-        for x in range(len(center_of_clusters)):
-            num_distinct_rgb += center_of_clusters[x][4]
+        # Number of dynamic clusters and of the distinct RGB values in them
+        count_dynamic_cluster: int = len(center_of_clusters)
+        num_distinct_rgb: int = sum(cluster[4] for cluster in center_of_clusters)
 
         # Ratio of distinct RGB values to the number of dynamic clusters
-        ratio_unq_colors_dynamic_cluster: float = float(0)
-        if count_dynamic_cluster != 0:
-            ratio_unq_colors_dynamic_cluster = float(num_distinct_rgb / count_dynamic_cluster)
+        ratio_unq_colors_dynamic_cluster: float = (
+            num_distinct_rgb / count_dynamic_cluster if count_dynamic_cluster > 0 else 0.0
+        )
 
         return [
             ratio_unq_colors_dynamic_cluster,

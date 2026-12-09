@@ -28,7 +28,19 @@ References:
         doi: https://doi.org/10.1145/2598153.2598173
 
 
+Implementation notes:
+    The coefficients are the ITU-R BT.709 luma coefficients. They are
+    applied to the gamma-encoded sRGB values (0-255), so the result is the
+    standard deviation of Rec. 709 luma Y', not of CIE relative luminance
+    Y, which would require linearised RGB values. [1] does not specify the
+    luminance definition. m4 and m5 use a different grayscale conversion
+    (PIL "L", ITU-R 601-2 luma).
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Uses the shared decoded image; no change in results.
+
     v2.0 (2022-05-25)
       * Revised implementation
 
@@ -36,24 +48,17 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
-from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -62,7 +67,7 @@ from uim.metrics.interfaces import UIMMetricInterface
 __author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak"
 __date__ = "2022-05-25"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -89,8 +94,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -106,14 +111,7 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Luminance standard deviation (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Get NumPy array
-        img_rgb_nparray: np.ndarray = np.array(img_rgb).astype(float)
+        img_rgb_nparray: np.ndarray = image_utils.rgb_array(gui_image).astype(float)
 
         # Get RGB
         red: np.ndarray = img_rgb_nparray[:, :, 0]

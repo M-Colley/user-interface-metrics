@@ -1,0 +1,166 @@
+{
+  "id": "m36",
+  "name": "Text contrast (DOM-based)",
+  "description": "Contrast ratio between visible text and its rendered background in the first viewport, checked against WCAG 2.2 Success Criteria 1.4.3 (AA) and 1.4.6 (AAA).",
+  "category": "Accessibility",
+  "evidence": 4,
+  "relevance": 5,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    },
+    {
+      "citation": "Legge, G. E., Rubin, G. S., and Luebker, A. (1987). Psychophysics of Reading. V. The Role of Contrast in Normal Vision. Vision Research, 27(7), 1165-1177.",
+      "url": "https://doi.org/10.1016/0042-6989(87)90028-9",
+      "doi": "10.1016/0042-6989(87)90028-9"
+    },
+    {
+      "citation": "Hall, R. H. and Hanna, P. (2004). The Impact of Web Page Text-Background Colour Combinations on Readability, Retention, Aesthetics and Behavioural Intention. Behaviour & Information Technology, 23(3), 183-195.",
+      "url": "https://doi.org/10.1080/01449290410001669932",
+      "doi": "10.1080/01449290410001669932"
+    }
+  ],
+  "results": [
+    {
+      "id": "m36_0",
+      "index": 0,
+      "type": "float",
+      "name": "Text failing WCAG 2.2 SC 1.4.3 (AA)",
+      "description": "Share of characters below 4.5:1, or 3:1 for large text.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All text passes",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some text has insufficient contrast",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m36_1",
+      "index": 1,
+      "type": "float",
+      "name": "Text failing WCAG 2.2 SC 1.4.6 (AAA)",
+      "description": "Share of characters below 7:1, or 4.5:1 for large text.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All text passes",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some text is below the enhanced contrast",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m36_2",
+      "index": 2,
+      "type": "float",
+      "name": "Median contrast ratio",
+      "description": "Median contrast ratio, weighted by characters, in [1, 21].",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            1.0,
+            4.49
+          ],
+          "description": "Below 4.5:1",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            4.5,
+            6.99
+          ],
+          "description": "4.5:1 to 7:1",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            7.0,
+            21.0
+          ],
+          "description": "7:1 or higher",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m36_3",
+      "index": 3,
+      "type": "float",
+      "name": "Text with undetermined background",
+      "description": "Share of characters on photographs or gradients, excluded from the other results."
+    },
+    {
+      "id": "m36_4",
+      "index": 4,
+      "type": "b64",
+      "name": "Text contrast visualization",
+      "description": "Red: fails AA. Orange: fails AAA. Green: passes AAA. Grey: undetermined background."
+    }
+  ]
+}

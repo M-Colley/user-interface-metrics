@@ -95,34 +95,39 @@ def to_jpeg_image_base64(
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
+def has_alpha(img: Image.Image) -> bool:
+    """Return True if the image has an alpha channel or a transparent color."""
+    return img.mode in ("RGBA", "RGBa", "LA", "La", "PA") or "transparency" in img.info
+
+
 def flatten_alpha(img: Image.Image) -> Image.Image:
     """
     Composite an image onto a white background and return an RGB image.
 
     PIL's ``convert("RGB")`` drops the alpha channel without compositing, so a
     transparent black pixel stays black. Compositing on white follows the
-    documented behaviour of the AIM metrics ("transparent -> white pixels").
+    documented behavior of the AIM metrics ("transparent -> white pixels").
     """
-    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+    if has_alpha(img):
         rgba = img.convert("RGBA")
         background = Image.new("RGBA", rgba.size, (*IMAGE_BACKGROUND_COLOR, 255))
         return Image.alpha_composite(background, rgba).convert("RGB")
     return img.convert("RGB")
 
 
-def convert_image(png_image_base64: str, jpeg_image_quality: int = IMAGE_QUALITY_JPEG) -> str:
-    """
-    Convert a PNG image to a JPEG image, both encoded in Base64.
+def rgb_image(image_base64: str) -> Image.Image:
+    """Decode a Base64 image into an RGB PIL image with transparency composited on white."""
+    return flatten_alpha(open_image(image_base64))
 
-    The conversion keeps the AIM 2 behaviour: PIL drops the alpha channel.
-    """
-    img_rgb = open_image(png_image_base64).convert("RGB")
-    return to_jpeg_image_base64(img_rgb, jpeg_image_quality=jpeg_image_quality)
+
+def convert_image(png_image_base64: str, jpeg_image_quality: int = IMAGE_QUALITY_JPEG) -> str:
+    """Convert a PNG image to a JPEG image, both encoded in Base64."""
+    return to_jpeg_image_base64(rgb_image(png_image_base64), jpeg_image_quality=jpeg_image_quality)
 
 
 def base64_to_data(image_base64: str) -> np.ndarray:
     """Convert a Base64 image to an RGB uint8 array of shape (height, width, 3)."""
-    return np.array(open_image(image_base64).convert("RGB"), dtype=np.uint8)
+    return np.array(rgb_image(image_base64), dtype=np.uint8)
 
 
 @functools.lru_cache(maxsize=4)
@@ -148,7 +153,7 @@ def image_size(image_base64: str) -> tuple[int, int]:
 
 
 # ----------------------------------------------------------------------------
-# Input normalisation
+# Input normalization
 # ----------------------------------------------------------------------------
 
 
@@ -191,12 +196,13 @@ def crop_image(
     gui_type: GUIType | int | str = GUIType.DESKTOP,
 ) -> str:
     """
-    Normalise an image to the canonical viewport of its GUI type.
+    Normalize an image to the canonical viewport of its GUI type.
 
-    Images smaller than the viewport are rejected. Larger images are scaled
-    so that they cover the viewport and then cropped from the top-left
-    corner, which keeps the above-the-fold region of full-page screenshots.
-    Images that already match the viewport are returned unchanged.
+    Images smaller than the viewport are rejected. Transparent areas are
+    composited on white. Larger images are scaled so that they cover the
+    viewport and then cropped from the top-left corner, which keeps the
+    above-the-fold region of full-page screenshots. Opaque PNG images that
+    already match the viewport are returned unchanged.
 
     Args:
         image_base64: Image encoded in Base64
@@ -216,12 +222,16 @@ def crop_image(
         raise ValidationError(
             f"Image is too small (min {target_w} x {target_h} pixels): {img_w} x {img_h} pixels"
         )
+    is_png = img.format == "PNG"
+    transparent = has_alpha(img)
+    if transparent:
+        img = flatten_alpha(img)  # transparent areas appear white, as in a browser
     if (img_w, img_h) == (target_w, target_h):
-        if img.format == "PNG":
-            return strip_data_url(image_base64)
+        if is_png and not transparent:
+            return strip_data_url(image_base64)  # keep the original bytes (m1 and m2)
         return to_png_image_base64(img, png_image_compress_level=png_image_compress_level)
-    if img.mode not in ("RGB", "RGBA", "L", "LA"):
-        img = img.convert("RGBA")
+    if img.mode not in ("RGB", "L"):
+        img = img.convert("RGB")
     scale = max(target_w / img_w, target_h / img_h)
     resized = img.resize(
         (max(target_w, round(img_w * scale)), max(target_h, round(img_h * scale))),
@@ -232,7 +242,7 @@ def crop_image(
 
 
 def fit_image(img: Image.Image, size: tuple[int, int]) -> Image.Image:
-    """Scale and centre-crop an image to ``size`` (used for previews and thumbnails)."""
+    """Scale and center-crop an image to ``size`` (used for previews and thumbnails)."""
     return ImageOps.fit(img, size, Image.Resampling.LANCZOS)
 
 
@@ -243,7 +253,7 @@ def fit_image(img: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 def idiff(image_a_base64: str, image_b_base64: str) -> float:
     """
-    Perceived difference between two colour images.
+    Perceived difference between two color images.
 
     Returns:
         Difference in [0, 1], where 0 = identical and 1 = completely different,

@@ -25,7 +25,23 @@ References:
         doi: https://doi.org/10.1145/3266037.3266087
 
 
+Implementation notes:
+    Elements are the bounding boxes of the external contours of the Otsu
+    threshold image, joined by a horizontal blur (13 px) and drawn in red if
+    they are wider than 15 px and taller than 10 px. The optional overlap
+    merging of edge contours (_BOUNDING_BOX) is disabled, as in AIM 2.
+
+
 Change log:
+    v2.1 (2026-12-09), modified for UIM by Mark Colley, 2026
+      * The edge contours (median, gradient, Sobel, and Canny filters) are
+        only computed when _BOUNDING_BOX is enabled; with the default
+        settings they did not affect the output (same image, about 8x
+        faster)
+      * remove_overlaps returns an empty set instead of 0 for fewer than
+        one box
+      * Removed the OpenCV debug window
+
     v2.0 (2022-08-05)
       * Revised implementation
 
@@ -38,8 +54,6 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
 # Third-party modules
@@ -47,10 +61,6 @@ import cv2
 import numpy as np
 from PIL import Image
 from pydantic import HttpUrl
-from skimage import img_as_ubyte
-from skimage.feature import canny
-from skimage.filters import rank
-from skimage.morphology import disk
 
 # First-party modules
 from uim.common import image_utils
@@ -62,12 +72,10 @@ from uim.metrics.m24 import utils
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = (
-    "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale"
-)
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -86,53 +94,55 @@ class Metric(UIMMetricInterface):
     _H_THRESHOLD_MIN_SIZE: int = 10  # Minimum acceptable height of element
     _W_THRESHOLD_MIN_SIZE: int = 15  # Minimum acceptable width of element
     _DETAILED: bool = True
-    _SHOW: bool = False
     _BOUNDING_BOX: bool = False  # Bounding Box
 
     # Private methods
+    @staticmethod
+    def edge_contours(img_bgr: np.ndarray, img_grey: np.ndarray) -> tuple:
+        """
+        External contours of the edge maps (per-channel gradients, denoised
+        gradient, Sobel, and Canny), used by the optional overlap merging.
+
+        Args:
+            img_bgr: Image in OpenCV (BGR) format
+            img_grey: Grey-scale image
+
+        Returns:
+            Contours of all edge maps
+        """
+        # Imported here: scikit-image is only needed for this optional step
+        from skimage import img_as_ubyte
+        from skimage.feature import canny
+        from skimage.filters import rank
+        from skimage.morphology import disk
+
+        denoised = rank.median(img_grey, disk(5))
+        edge_maps = [
+            rank.gradient(img_bgr[:, :, 0], disk(1)),
+            rank.gradient(img_bgr[:, :, 1], disk(1)),
+            rank.gradient(img_bgr[:, :, 2], disk(1)),
+            rank.gradient(denoised, disk(1)),
+            # Upstream casts the absolute Sobel response to uint8 (wraps above 255)
+            np.uint8(np.absolute(cv2.Sobel(img_grey, cv2.CV_64F, 1, 0, ksize=5))),
+            img_as_ubyte(canny(img_grey)),
+        ]
+        contours: tuple = ()
+        for edge_map in edge_maps:
+            contours += tuple(
+                cv2.findContours(edge_map, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
+            )
+        return contours
+
     @classmethod
     def segment(cls, img_bgr: np.ndarray):
-
         BW = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 
-        ret, thresh = cv2.threshold(BW, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-
-        denoised = rank.median(BW, disk(5))
-        gradient_denoised = rank.gradient(denoised, disk(1))
-
-        gradient_0 = rank.gradient(img_bgr[:, :, 0], disk(1))
-        gradient_1 = rank.gradient(img_bgr[:, :, 1], disk(1))
-        gradient_2 = rank.gradient(img_bgr[:, :, 2], disk(1))
-
-        sobelx64f = cv2.Sobel(BW, cv2.CV_64F, 1, 0, ksize=5)
-        abs_sobel64f = np.absolute(sobelx64f)
-        sobel_8u = np.uint8(abs_sobel64f)
-        img_canny = canny(BW)
-
+        _, thresh = cv2.threshold(BW, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
         contours_thresh, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        contours_0, _ = cv2.findContours(gradient_0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        contours_1, _ = cv2.findContours(gradient_1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        contours_2, _ = cv2.findContours(gradient_2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        contours_denoised, _ = cv2.findContours(
-            gradient_denoised, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
-        contours_sobel, _ = cv2.findContours(sobel_8u, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        contours_canny, _ = cv2.findContours(
-            img_as_ubyte(img_canny), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
-
-        contours = (
-            contours_0
-            + contours_1
-            + contours_2
-            + contours_denoised
-            + contours_sobel
-            + contours_canny
-        )
 
         temp = np.zeros_like(BW)
         if cls._BOUNDING_BOX:
-            bbox = utils.remove_overlaps(contours)
+            bbox = utils.remove_overlaps(cls.edge_contours(img_bgr, BW))
             for bb in bbox:
                 temp = cv2.rectangle(temp, (bb.x1, bb.y1), (bb.x2, bb.y2), (255, 255, 255), 1)
 
@@ -186,13 +196,9 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - AIM legacy segmented image (str, image (PNG) encoded in Base64)
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (should be RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-        img_rgb_nparray: np.ndarray = np.array(img_rgb)
-        img_bgr_nparray = cv2.cvtColor(img_rgb_nparray, cv2.COLOR_RGB2BGR)
+        # Decode the image; RGB conversion drops alpha without compositing, as in AIM
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
+        img_bgr_nparray = cv2.cvtColor(np.asarray(img_rgb), cv2.COLOR_RGB2BGR)
         img_out_bgr_nparray = np.copy(img_bgr_nparray)
 
         contours_all_v, contours_all_h = cls.segment(img_bgr_nparray)
@@ -204,8 +210,7 @@ class Metric(UIMMetricInterface):
             contours_all = contours_all_v
             thickness = 2
 
-        elements = []
-        for i, c in enumerate(contours_all):
+        for c in contours_all:
             x, y, w, h = cv2.boundingRect(c)
 
             if w <= cls._W_THRESHOLD_MIN_SIZE:
@@ -213,7 +218,7 @@ class Metric(UIMMetricInterface):
             if h <= cls._H_THRESHOLD_MIN_SIZE:
                 continue
 
-            img_out_bgr_nparray = cv2.rectangle(
+            cv2.rectangle(
                 img_out_bgr_nparray,
                 (x, y),
                 (x + w, y + h),
@@ -221,35 +226,10 @@ class Metric(UIMMetricInterface):
                 thickness,
             )
 
-            elements.append(
-                {
-                    "id": i,
-                    "x_position": x,
-                    "y_position": y,
-                    "width": w,
-                    "height": h,
-                }
-            )
-
-        if cls._SHOW:
-            cv2.imshow("Output", img_out_bgr_nparray)
-            cv2.waitKey(0)
-            cv2.destroyAllWindows()
-
-        # Convert output segmented array Pillow Image
+        # Convert output segmented image to PNG encoded in Base64
         img_out_rgb_nparray: np.ndarray = cv2.cvtColor(img_out_bgr_nparray, cv2.COLOR_BGR2RGB)
-        img_out: Image.Image = Image.fromarray(img_out_rgb_nparray)
-
-        # Convert output segmented image to b64 (str)
-        img_b64: str = image_utils.to_png_image_base64(img_out)
-
-        # Result
-        result: dict[str, Any] = {
-            "segments": elements,
-            "img_shape": list(img_out_rgb_nparray.shape),
-            "img_b64": img_b64,
-        }
+        img_b64: str = image_utils.to_png_image_base64(Image.fromarray(img_out_rgb_nparray))
 
         return [
-            result["img_b64"],
+            img_b64,
         ]

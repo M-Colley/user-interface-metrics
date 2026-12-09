@@ -1,0 +1,141 @@
+{
+  "id": "m28",
+  "name": "Layout aesthetics (Ngo et al.)",
+  "description": "The 14 layout aesthetics measures of Ngo, Teo, and Byrne (2003), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.",
+  "category": "Aesthetics",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": true,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling interface aesthetics. Information Sciences, 152, 25-46.",
+      "url": "https://doi.org/10.1016/S0020-0255(02)00404-8",
+      "doi": "10.1016/S0020-0255(02)00404-8"
+    },
+    {
+      "citation": "Zen, M. and Vanderdonckt, J. (2014). Towards an evaluation of graphical user interfaces aesthetics based on metrics. In 2014 IEEE Eighth International Conference on Research Challenges in Information Science (RCIS), pp. 1-12. IEEE.",
+      "url": "https://doi.org/10.1109/RCIS.2014.6861050",
+      "doi": "10.1109/RCIS.2014.6861050"
+    }
+  ],
+  "results": [
+    {
+      "id": "m28_0",
+      "index": 0,
+      "type": "float",
+      "name": "Balance",
+      "description": "Equality of the area-weighted distances of objects from the central axes, left versus right and top versus bottom (BM).",
+      "scores": []
+    },
+    {
+      "id": "m28_1",
+      "index": 1,
+      "type": "float",
+      "name": "Equilibrium",
+      "description": "Closeness of the area-weighted center of mass of the objects to the frame center (EM).",
+      "scores": []
+    },
+    {
+      "id": "m28_2",
+      "index": 2,
+      "type": "float",
+      "name": "Symmetry",
+      "description": "Similarity of object positions, sizes, angles, and distances between quadrants across the vertical axis, the horizontal axis, and the center (SYM).",
+      "scores": []
+    },
+    {
+      "id": "m28_3",
+      "index": 3,
+      "type": "float",
+      "name": "Sequence",
+      "description": "Agreement of the ranking of reading-order-weighted quadrant areas with the reading order upper left, upper right, lower left, lower right (SQM).",
+      "scores": []
+    },
+    {
+      "id": "m28_4",
+      "index": 4,
+      "type": "float",
+      "name": "Cohesion",
+      "description": "Similarity of the aspect ratios of the layout to the frame and of the objects to the layout (CM).",
+      "scores": []
+    },
+    {
+      "id": "m28_5",
+      "index": 5,
+      "type": "float",
+      "name": "Unity",
+      "description": "Few distinct object sizes and little free space inside the layout relative to the free space of the frame (UM).",
+      "scores": []
+    },
+    {
+      "id": "m28_6",
+      "index": 6,
+      "type": "float",
+      "name": "Proportion",
+      "description": "Closeness of object and layout aspect ratios to the square, 1:sqrt(2), golden, 1:sqrt(3), and double-square rectangles (PM).",
+      "scores": []
+    },
+    {
+      "id": "m28_7",
+      "index": 7,
+      "type": "float",
+      "name": "Simplicity",
+      "description": "3 divided by the number of objects plus vertical and horizontal alignment points (SMM).",
+      "scores": []
+    },
+    {
+      "id": "m28_8",
+      "index": 8,
+      "type": "float",
+      "name": "Density",
+      "description": "Closeness of the share of the frame covered by objects to 50 % (DM).",
+      "scores": []
+    },
+    {
+      "id": "m28_9",
+      "index": 9,
+      "type": "float",
+      "name": "Regularity",
+      "description": "Few alignment points relative to the number of objects and few distinct spacings between them (RM).",
+      "scores": []
+    },
+    {
+      "id": "m28_10",
+      "index": 10,
+      "type": "float",
+      "name": "Economy",
+      "description": "Inverse of the number of distinct object sizes (ECM).",
+      "scores": []
+    },
+    {
+      "id": "m28_11",
+      "index": 11,
+      "type": "float",
+      "name": "Homogeneity",
+      "description": "Evenness of the distribution of objects over the four quadrants (HM).",
+      "scores": []
+    },
+    {
+      "id": "m28_12",
+      "index": 12,
+      "type": "float",
+      "name": "Rhythm",
+      "description": "Similarity of object distances from the center and object areas between all pairs of quadrants (RHM).",
+      "scores": []
+    },
+    {
+      "id": "m28_13",
+      "index": 13,
+      "type": "float",
+      "name": "Order and complexity",
+      "description": "Mean of the other 13 measures (OM).",
+      "scores": []
+    }
+  ]
+}

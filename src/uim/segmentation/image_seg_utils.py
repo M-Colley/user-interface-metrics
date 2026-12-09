@@ -1,7 +1,31 @@
 #!/usr/bin/env python
 
 """
-Image segmentation utility functions.
+Image (non-text) segmentation utility functions of the UIED pipeline.
+
+Based on Xie et al.'s Python implementation available at
+https://github.com/MulongXie/UIED (Apache-2.0, see LICENSE).
+
+Modified for UIM by Mark Colley, 2026:
+    * Region boundaries are computed with NumPy from the flood-fill mask
+      instead of a Python loop over all region pixels.
+    * Flood fills mark the newest region with a temporary mask value and
+      read it from the returned bounding rectangle, so the full mask is no
+      longer copied for every seed.
+    * Line removal and the pairwise box relations of the merge steps are
+      vectorized with NumPy. The detected elements are unchanged.
+    * ``is_block`` sums binary rows as integers. With NumPy 2, Python's
+      built-in ``sum`` over a uint8 row wrapped around at 256, so large
+      components were labeled "Block" too often.
+    * The unused ``compos_containment`` step, the CNN classifier helpers, and
+      the OpenCV debug windows were removed.
+
+    Kept upstream behavior (documented for reproducibility):
+    * ``gray_to_gradient`` wraps gradient sums above 255 modulo 256.
+    * ``binarization`` passes the tuple ``(3, 3)`` as the morphological
+      kernel, which OpenCV reads as a 2 x 1 structuring element.
+    * Seed checks read ``mask[row, column]`` without the one-pixel offset of
+      the flood-fill mask.
 """
 
 
@@ -17,10 +41,20 @@ import numpy as np
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2021-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "2.0"
+
+
+# ----------------------------------------------------------------------------
+# Constants
+# ----------------------------------------------------------------------------
+
+# Temporary flood-fill mask value of the region filled last. Older regions
+# keep the value 1. Any non-zero mask value stops a flood fill.
+_NEW_REGION: int = 2
+_FLOOD_FILL_FLAGS: int = 4 | cv2.FLOODFILL_MASK_ONLY | (_NEW_REGION << 8)
 
 
 # ----------------------------------------------------------------------------
@@ -45,95 +79,26 @@ def resize_by_longest_edge(org_im, resize_length):
 def gray_to_gradient(img):
     if len(img.shape) == 3:
         img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    img_f = np.copy(img)
-    img_f = img_f.astype("float")
+    img_f = img.astype(np.float64)
 
     kernel_h = np.array([[0, 0, 0], [0, -1.0, 1.0], [0, 0, 0]])
     kernel_v = np.array([[0, 0, 0], [0, -1.0, 0], [0, 1.0, 0]])
-    dst1 = abs(cv2.filter2D(img_f, -1, kernel_h))
-    dst2 = abs(cv2.filter2D(img_f, -1, kernel_v))
-    gradient = (dst1 + dst2).astype("uint8")
+    dst1 = np.abs(cv2.filter2D(img_f, -1, kernel_h))
+    dst2 = np.abs(cv2.filter2D(img_f, -1, kernel_v))
+    # Upstream casts sums in [0, 510] directly to uint8, which wraps values
+    # above 255 on common platforms. The uint16 step keeps this behavior
+    # and makes the cast well defined.
+    gradient = (dst1 + dst2).astype(np.uint16).astype(np.uint8)
     return gradient
 
 
-def binarization(org, grad_min, show=False, wait_key=0):
+def binarization(org, grad_min):
     grey = cv2.cvtColor(org, cv2.COLOR_BGR2GRAY)
     grad = gray_to_gradient(grey)  # get RoI with high gradient
-    rec, binary = cv2.threshold(grad, grad_min, 255, cv2.THRESH_BINARY)  # enhance the RoI
+    _, binary = cv2.threshold(grad, grad_min, 255, cv2.THRESH_BINARY)  # enhance the RoI
+    # Upstream passes the tuple (3, 3) as kernel (a 2 x 1 structuring element)
     morph = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, (3, 3))  # remove noises
-    if show:
-        cv2.imshow("Binary", morph)
-        if wait_key is not None:
-            cv2.waitKey(wait_key)
     return morph
-
-
-# Draw
-def draw_bounding_box(
-    org,
-    components,
-    color=(0, 255, 0),
-    line=1,
-    show=False,
-    write_path=None,
-    name="board",
-    is_return=False,
-    wait_key=0,
-):
-    """
-    Draw bounding box of components on the original image
-    :param wait_key:
-    :param is_return:
-    :param name:
-    :param write_path:
-    :param org: original image
-    :param components: bbox [(column_min, row_min, column_max, row_max)]
-                    -> top_left: (column_min, row_min)
-                    -> bottom_right: (column_max, row_max)
-    :param color: line color
-    :param line: line thickness
-    :param show: show or not
-    :return: labeled image
-    """
-    if not show and write_path is None and not is_return:
-        return
-    board = org.copy()
-    for compo in components:
-        bbox = compo.put_bbox()
-        board = cv2.rectangle(board, (bbox[0], bbox[1]), (bbox[2], bbox[3]), color, line)
-    if show:
-        cv2.imshow(name, board)
-        if wait_key is not None:
-            cv2.waitKey(wait_key)
-        if wait_key == 0:
-            cv2.destroyWindow(name)
-    if write_path is not None:
-        cv2.imwrite(write_path, board)
-    return board
-
-
-def draw_boundary(components, shape, show=False):
-    """
-    Draw boundary of objects on the black withe
-    :param components: boundary: [top, bottom, left, right]
-                        -> up, bottom: (column_index, min/max row border)
-                        -> left, right: (row_index, min/max column border) detect range of each row
-    :param shape: shape or original image
-    :param show: show or not
-    :return: drawn board
-    """
-    board = np.zeros(shape[:2], dtype=np.uint8)  # binary board
-    for component in components:
-        # up and bottom: (column_index, min/max row border)
-        for point in component.boundary[0] + component.boundary[1]:
-            board[point[1], point[0]] = 255
-        # left, right: (row_index, min/max column border)
-        for point in component.boundary[2] + component.boundary[3]:
-            board[point[0], point[1]] = 255
-    if show:
-        cv2.imshow("Rec", board)
-        cv2.waitKey(0)
-    return board
 
 
 # File utils
@@ -186,87 +151,17 @@ class Bbox:
         self.init_bound()
         return self
 
-    def bbox_cal_area(self):
-        self.box_area = self.width * self.height
-        return self.box_area
-
-    def bbox_relation(self, bbox_b):
-        """
-        :return: -1 : a in b
-                 0  : a, b are not intersected
-                 1  : b in a
-                 2  : a, b are identical or intersected
-        """
-        col_min_a, row_min_a, col_max_a, row_max_a = self.put_bbox()
-        col_min_b, row_min_b, col_max_b, row_max_b = bbox_b.put_bbox()
-
-        # if a is in b
-        if (
-            col_min_a > col_min_b
-            and row_min_a > row_min_b
-            and col_max_a < col_max_b
-            and row_max_a < row_max_b
-        ):
-            return -1
-        # if b is in a
-        elif (
-            col_min_a < col_min_b
-            and row_min_a < row_min_b
-            and col_max_a > col_max_b
-            and row_max_a > row_max_b
-        ):
-            return 1
-        # a and b are non-intersect
-        elif (col_min_a > col_max_b or row_min_a > row_max_b) or (
-            col_min_b > col_max_a or row_min_b > row_max_a
-        ):
-            return 0
-        # intersection
-        else:
-            return 2
-
     def bbox_relation_nms(self, bbox_b, bias=(0, 0)):
         """
-         Calculate the relation between two rectangles by nms
+        Calculate the relation between two rectangles by nms
         :return: -1 : a in b
           0  : a, b are not intersected
           1  : b in a
           2  : a, b are intersected
         """
-        col_min_a, row_min_a, col_max_a, row_max_a = self.put_bbox()
-        col_min_b, row_min_b, col_max_b, row_max_b = bbox_b.put_bbox()
-
-        bias_col, bias_row = bias
-        # get the intersected area
-        col_min_s = max(col_min_a - bias_col, col_min_b - bias_col)
-        row_min_s = max(row_min_a - bias_row, row_min_b - bias_row)
-        col_max_s = min(col_max_a + bias_col, col_max_b + bias_col)
-        row_max_s = min(row_max_a + bias_row, row_max_b + bias_row)
-        w = np.maximum(0, col_max_s - col_min_s)
-        h = np.maximum(0, row_max_s - row_min_s)
-        inter = w * h
-        area_a = (col_max_a - col_min_a) * (row_max_a - row_min_a)
-        area_b = (col_max_b - col_min_b) * (row_max_b - row_min_b)
-        iou = inter / (area_a + area_b - inter)
-        ioa = inter / self.box_area
-        iob = inter / bbox_b.box_area
-
-        if iou == 0 and ioa == 0 and iob == 0:
-            return 0
-
-        # contained by b
-        if ioa >= 1:
-            return -1
-        # contains b
-        if iob >= 1:
-            return 1
-        # not intersected with each other
-        # intersected
-        if iou >= 0.02 or iob > 0.2 or ioa > 0.2:
-            return 2
-        # if iou == 0:
-        # print('ioa:%.5f; iob:%.5f; iou:%.5f' % (ioa, iob, iou))
-        return 0
+        boxes_a = np.array([self.put_bbox()], dtype=np.int64)
+        boxes_b = np.array([bbox_b.put_bbox()], dtype=np.int64)
+        return int(relation_nms(boxes_a, boxes_b, bias)[0, 0])
 
     def bbox_cvt_relative_position(self, col_min_base, row_min_base):
         """
@@ -290,29 +185,47 @@ class Bbox:
         new_bbox = Bbox(col_min, row_min, col_max, row_max)
         return new_bbox
 
-    def bbox_padding(self, image_shape, pad):
-        row, col = image_shape[:2]
-        self.col_min = max(self.col_min - pad, 0)
-        self.col_max = min(self.col_max + pad, col)
-        self.row_min = max(self.row_min - pad, 0)
-        self.row_max = min(self.row_max + pad, row)
+
+def relation_nms(boxes_a, boxes_b, bias=(0, 0)):
+    """
+    Vectorized ``Bbox.bbox_relation_nms`` between all pairs of boxes.
+
+    Args:
+        boxes_a: Boxes (n, 4) as (column_min, row_min, column_max, row_max)
+        boxes_b: Boxes (m, 4) as (column_min, row_min, column_max, row_max)
+        bias: (column bias, row bias) added on all sides of both boxes
+
+    Returns:
+        Relations (n, m): -1 = a in b, 0 = not intersected, 1 = b in a,
+        2 = intersected
+    """
+    a = np.asarray(boxes_a, dtype=np.int64)[:, None, :]
+    b = np.asarray(boxes_b, dtype=np.int64)[None, :, :]
+    bias_col, bias_row = bias
+    col_min_s = np.maximum(a[..., 0] - bias_col, b[..., 0] - bias_col)
+    row_min_s = np.maximum(a[..., 1] - bias_row, b[..., 1] - bias_row)
+    col_max_s = np.minimum(a[..., 2] + bias_col, b[..., 2] + bias_col)
+    row_max_s = np.minimum(a[..., 3] + bias_row, b[..., 3] + bias_row)
+    inter = np.maximum(0, col_max_s - col_min_s) * np.maximum(0, row_max_s - row_min_s)
+    area_a = (a[..., 2] - a[..., 0]) * (a[..., 3] - a[..., 1])
+    area_b = (b[..., 2] - b[..., 0]) * (b[..., 3] - b[..., 1])
+    # Zero areas give inf or nan, as in the scalar upstream code
+    with np.errstate(divide="ignore", invalid="ignore"):
+        iou = inter / (area_a + area_b - inter)
+        ioa = inter / area_a
+        iob = inter / area_b
+
+    relation = np.where((iou >= 0.02) | (iob > 0.2) | (ioa > 0.2), 2, 0)
+    relation = np.where(iob >= 1, 1, relation)
+    relation = np.where(ioa >= 1, -1, relation)
+    relation = np.where((iou == 0) & (ioa == 0) & (iob == 0), 0, relation)
+    return relation
 
 
 # Component
 def cvt_compos_relative_pos(compos, col_min_base, row_min_base):
     for compo in compos:
         compo.compo_relative_position(col_min_base, row_min_base)
-
-
-def compos_containment(compos):
-    for i in range(len(compos) - 1):
-        for j in range(i + 1, len(compos)):
-            relation = compos[i].compo_relation(compos[j])
-            if relation == -1:
-                compos[j].contain.append(i)
-            if relation == 1:
-                compos[i].contain.append(j)
-    return compos
 
 
 def compos_update(compos, org_shape):
@@ -323,15 +236,55 @@ def compos_update(compos, org_shape):
     return compos
 
 
+def region_boundary(region, col_offset=0, row_offset=0):
+    """
+    Get the bounding boundary of a region.
+
+    Args:
+        region: Boolean mask of the region inside its bounding rectangle
+        col_offset: Column of the rectangle's top-left pixel
+        row_offset: Row of the rectangle's top-left pixel
+
+    Returns:
+        boundary: [top, bottom, left, right], each sorted by its first value
+        -> top, bottom: [column_index, min/max row border] for each column
+        -> left, right: [row_index, min/max column border] for each row
+    """
+    n_rows, n_cols = region.shape
+    cols = np.flatnonzero(region.any(axis=0))
+    rows = np.flatnonzero(region.any(axis=1))
+    region_cols = region[:, cols]
+    region_rows = region[rows]
+    top = region_cols.argmax(axis=0)
+    bottom = n_rows - 1 - region_cols[::-1].argmax(axis=0)
+    left = region_rows.argmax(axis=1)
+    right = n_cols - 1 - region_rows[:, ::-1].argmax(axis=1)
+
+    cols = cols + col_offset
+    rows = rows + row_offset
+    return [
+        np.column_stack((cols, top + row_offset)).tolist(),
+        np.column_stack((cols, bottom + row_offset)).tolist(),
+        np.column_stack((rows, left + col_offset)).tolist(),
+        np.column_stack((rows, right + col_offset)).tolist(),
+    ]
+
+
 class Component:
-    def __init__(self, region, image_shape):
+    def __init__(self, region, image_shape, col_offset=0, row_offset=0):
+        """
+        Args:
+            region: Boolean mask of the connected region inside its bounding
+                rectangle
+            image_shape: Shape of the image the region belongs to
+            col_offset: Column of the rectangle's top-left pixel
+            row_offset: Row of the rectangle's top-left pixel
+        """
         self.id = None
-        self.region = region
-        self.boundary = self.compo_get_boundary()
+        self.boundary = region_boundary(region, col_offset, row_offset)
         self.bbox = self.compo_get_bbox()
         self.bbox_area = self.bbox.box_area
 
-        self.region_area = len(region)
         self.width = len(self.boundary[0])
         self.height = len(self.boundary[2])
         self.image_shape = image_shape
@@ -339,7 +292,6 @@ class Component:
 
         self.category = "Component"
         self.subcategory = None
-        self.contain = []
 
         self.rect_ = None
         self.line_ = None
@@ -361,37 +313,6 @@ class Component:
         self.compo_update(self.id, self.image_shape)
         return self
 
-    def compo_update_bbox_area(self):
-        self.bbox_area = self.bbox.bbox_cal_area()
-
-    def compo_get_boundary(self):
-        """
-        get the bounding boundary of an object(region)
-        boundary: [top, bottom, left, right]
-        -> up, bottom: (column_index, min/max row border)
-        -> left, right: (row_index, min/max column border) detect range of each row
-        """
-        border_up, border_bottom, border_left, border_right = {}, {}, {}, {}
-        for point in self.region:
-            # point: (row_index, column_index)
-            # up, bottom: (column_index, min/max row border) detect range of each column
-            if point[1] not in border_up or border_up[point[1]] > point[0]:
-                border_up[point[1]] = point[0]
-            if point[1] not in border_bottom or border_bottom[point[1]] < point[0]:
-                border_bottom[point[1]] = point[0]
-            # left, right: (row_index, min/max column border) detect range of each row
-            if point[0] not in border_left or border_left[point[0]] > point[1]:
-                border_left[point[0]] = point[1]
-            if point[0] not in border_right or border_right[point[0]] < point[1]:
-                border_right[point[0]] = point[1]
-
-        boundary = [border_up, border_bottom, border_left, border_right]
-        # descending sort
-        for i in range(len(boundary)):
-            boundary[i] = [[k, boundary[i][k]] for k in boundary[i].keys()]
-            boundary[i] = sorted(boundary[i], key=lambda x: x[0])
-        return boundary
-
     def compo_get_bbox(self):
         """
         Get the top left and bottom right points of boundary
@@ -411,7 +332,7 @@ class Component:
         bbox = Bbox(col_min, row_min, col_max, row_max)
         return bbox
 
-    def compo_is_rectangle(self, min_rec_evenness, max_dent_ratio, test=False):
+    def compo_is_rectangle(self, min_rec_evenness, max_dent_ratio):
         """
         detect if an object is rectangle by evenness and dent of each border
         """
@@ -443,15 +364,11 @@ class Component:
                 if i / len(border) < 0.08 and (dent_direction[n] * difference) / adj_side > 0.5:
                     depth = 0  # reset
 
-                # print(border[i][1], i / len(border), depth, (dent_direction[n] * difference) / adj_side)
                 # if the change of the surface is too large, count it as part of abnormal change
                 if abs(depth) / adj_side > 0.3:
                     abnm += 1  # count the size of the abnm
                     # if the abnm is too big, the shape should not be a rectangle
                     if abnm / len(border) > 0.1:
-                        if test:
-                            print("abnms", abnm, abnm / len(border))
-                            draw_boundary([self], self.image_shape, show=True)
                         self.rect_ = False
                         return False
                     continue
@@ -467,18 +384,10 @@ class Component:
                 # if the surface is not changing to a pit and the gradient is zero, then count it as flat
                 if abs(depth) < 1 + adj_side * 0.015:
                     flat += 1
-                if test:
-                    print(depth, adj_side, flat)
             # if the pit is too big, the shape should not be a rectangle
             if pit / len(border) > max_dent_ratio:
-                if test:
-                    print("pit", pit, pit / len(border))
-                    draw_boundary([self], self.image_shape, show=True)
                 self.rect_ = False
                 return False
-        if test:
-            print(flat / parameter, "\n")
-            draw_boundary([self], self.image_shape, show=True)
         # ignore text and irregular shape
         if self.height / self.image_shape[0] > 0.3:
             min_rec_evenness = 0.85
@@ -494,19 +403,14 @@ class Component:
         :param min_line_thickness:
         :return: Boolean
         """
+        top, bottom, left, right = (np.asarray(border)[:, 1] for border in self.boundary)
         # horizontally
-        slim = 0
-        for i in range(self.width):
-            if abs(self.boundary[1][i][1] - self.boundary[0][i][1]) <= min_line_thickness:
-                slim += 1
+        slim = np.count_nonzero(np.abs(bottom - top) <= min_line_thickness)
         if slim / len(self.boundary[0]) > 0.93:
             self.line_ = True
             return True
         # vertically
-        slim = 0
-        for i in range(self.height):
-            if abs(self.boundary[2][i][1] - self.boundary[3][i][1]) <= min_line_thickness:
-                slim += 1
+        slim = np.count_nonzero(np.abs(left - right) <= min_line_thickness)
         if slim / len(self.boundary[2]) > 0.93:
             self.line_ = True
             return True
@@ -532,16 +436,13 @@ class Component:
         self.bbox = self.bbox.bbox_merge(compo_b.bbox)
         self.compo_update(self.id, self.image_shape)
 
-    def compo_clipping(self, img, pad=0, show=False):
+    def compo_clipping(self, img, pad=0):
         (column_min, row_min, column_max, row_max) = self.put_bbox()
         column_min = max(column_min - pad, 0)
         column_max = min(column_max + pad, img.shape[1])
         row_min = max(row_min - pad, 0)
         row_max = min(row_max + pad, img.shape[0])
         clip = img[row_min:row_max, column_min:column_max]
-        if show:
-            cv2.imshow("Clipping", clip)
-            cv2.waitKey()
         return clip
 
 
@@ -553,16 +454,22 @@ def merge_intersected_compos(compos):
     while changed:
         changed = False
         temp_set = []
+        temp_boxes = np.empty((len(compos), 4), dtype=np.int64)
         for compo_a in compos:
-            merged = False
-            for compo_b in temp_set:
-                if compo_a.compo_relation(compo_b) == 2:
-                    compo_b.compo_merge(compo_a)
-                    merged = True
+            if temp_set:
+                relation = relation_nms(
+                    np.array([compo_a.put_bbox()]), temp_boxes[: len(temp_set)]
+                )[0]
+                intersected = np.flatnonzero(relation == 2)
+                if intersected.size > 0:
+                    # Merge into the first intersected compo, as upstream
+                    k = int(intersected[0])
+                    temp_set[k].compo_merge(compo_a)
+                    temp_boxes[k] = temp_set[k].put_bbox()
                     changed = True
-                    break
-            if not merged:
-                temp_set.append(compo_a)
+                    continue
+            temp_boxes[len(temp_set)] = compo_a.put_bbox()
+            temp_set.append(compo_a)
         compos = temp_set.copy()
     return compos
 
@@ -571,46 +478,45 @@ def rm_contained_compos_not_in_block(compos):
     """
     remove all components contained by others that are not Block
     """
-    marked = np.full(len(compos), False)
-    for i in range(len(compos) - 1):
-        for j in range(i + 1, len(compos)):
-            relation = compos[i].compo_relation(compos[j])
-            if relation == -1 and compos[j].category != "Block":
-                marked[i] = True
-            if relation == 1 and compos[i].category != "Block":
-                marked[j] = True
-    new_compos = []
-    for i in range(len(marked)):
-        if not marked[i]:
-            new_compos.append(compos[i])
-    return new_compos
+    if len(compos) < 2:
+        return list(compos)
+    boxes = np.array([compo.put_bbox() for compo in compos], dtype=np.int64)
+    not_block = np.array([compo.category != "Block" for compo in compos])
+    i, j = np.triu_indices(len(compos), k=1)
+    relation = relation_nms(boxes, boxes)[i, j]
+    marked = np.zeros(len(compos), dtype=bool)
+    marked[i[(relation == -1) & not_block[j]]] = True
+    marked[j[(relation == 1) & not_block[i]]] = True
+    return [compo for compo, is_marked in zip(compos, marked, strict=True) if not is_marked]
 
 
-def rm_line(binary, max_line_thickness, min_line_length_ratio, show=False, wait_key=0):
-    def is_valid_line(line):
-        line_length = 0
-        line_gap = 0
-        for j in line:
-            if j > 0:
-                if line_gap > 5:
-                    return False
-                line_length += 1
-                line_gap = 0
-            elif line_length > 0:
-                line_gap += 1
-        if line_length / width > min_line_length_ratio:
-            return True
-        return False
+def _valid_line_rows(binary, min_line_length_ratio):
+    """
+    Rows that upstream ``is_valid_line`` accepts: the foreground covers more
+    than ``min_line_length_ratio`` of the width and no gap between two
+    foreground pixels is longer than 5 pixels.
+    """
+    width = binary.shape[1]
+    foreground = binary > 0
+    valid = np.count_nonzero(foreground, axis=1) / width > min_line_length_ratio
+    for i in np.flatnonzero(valid):
+        columns = np.flatnonzero(foreground[i])
+        if np.any(np.diff(columns) > 6):
+            valid[i] = False
+    return valid
 
-    height, width = binary.shape[:2]
+
+def rm_line(binary, max_line_thickness, min_line_length_ratio):
+    height = binary.shape[0]
+    # Rows are only cleared after they were tested, so validity can be
+    # computed for all rows up front
+    valid_rows = _valid_line_rows(binary, min_line_length_ratio)
 
     start_row, end_row = -1, -1
     check_line = False
     check_gap = False
-    for i, row in enumerate(binary):
-        # line_ratio = (sum(row) / 255) / width
-        # if line_ratio > 0.9:
-        if is_valid_line(row):
+    for i in range(height):
+        if valid_rows[i]:
             # new start: if it is checking a new line, mark this row as start
             if not check_line:
                 start_row = i
@@ -634,12 +540,6 @@ def rm_line(binary, max_line_thickness, min_line_length_ratio, show=False, wait_
 
     if (check_line and (height - start_row) < max_line_thickness) or check_gap:
         binary[start_row:end_row] = 0
-
-    if show:
-        cv2.imshow("No-line binary", binary)
-        if wait_key is not None:
-            cv2.waitKey(wait_key)
-            cv2.destroyWindow("No-line binary")
 
     return binary
 
@@ -673,14 +573,14 @@ def is_block(clip, thread):
     # top border - scan top down
     blank_count = 0
     for i in range(1, 5):
-        if sum(clip[side + i]) / 255 > thread * clip.shape[1]:
+        if int(clip[side + i].sum()) / 255 > thread * clip.shape[1]:
             blank_count += 1
     if blank_count > 2:
         return False
     # left border - scan left to right
     blank_count = 0
     for i in range(1, 5):
-        if sum(clip[:, side + i]) / 255 > thread * clip.shape[0]:
+        if int(clip[:, side + i].sum()) / 255 > thread * clip.shape[0]:
             blank_count += 1
     if blank_count > 2:
         return False
@@ -689,14 +589,14 @@ def is_block(clip, thread):
     # bottom border - scan bottom up
     blank_count = 0
     for i in range(-1, -5, -1):
-        if sum(clip[side + i]) / 255 > thread * clip.shape[1]:
+        if int(clip[side + i].sum()) / 255 > thread * clip.shape[1]:
             blank_count += 1
     if blank_count > 2:
         return False
     # right border - scan right to left
     blank_count = 0
     for i in range(-1, -5, -1):
-        if sum(clip[:, side + i]) / 255 > thread * clip.shape[0]:
+        if int(clip[:, side + i].sum()) / 255 > thread * clip.shape[0]:
             blank_count += 1
     if blank_count > 2:
         return False
@@ -713,87 +613,73 @@ def compo_block_recognition(binary, compos, block_side_length=0.15):
     return compos
 
 
-def component_detection(
-    binary,
-    min_obj_area,
-    min_rec_evenness,
-    max_dent_ratio,
-    step_h=5,
-    step_v=2,
-    rec_detect=False,
-    show=False,
-    test=False,
-):
+def _flood_fill_region(img, mask, row, col, diff, min_area):
     """
-    take the binary image as input.
-    calculate the connected regions -> get the bounding boundaries of them -> check if those regions are rectangles
-    return all boundaries and boundaries of rectangles
-    :param test:
-    :param show:
-    :param rec_detect:
-    :param step_v:
-    :param step_h:
-    :param binary: Binary image from pre-processing
-    :param min_obj_area: If not pass then ignore the small object
-    :param min_rec_evenness: If not pass then this object cannot be rectangular
-    :param max_dent_ratio: If not pass then this object cannot be rectangular
-    :return: boundary: [top, bottom, left, right]
-                        -> up, bottom: list of (column_index, min/max row border)
-                        -> left, right: list of (row_index, min/max column border) detect range of each row
+    Flood-fill from a seed pixel and return the new region.
+
+    Filled pixels are marked in ``mask`` (value 1), so later seeds inside the
+    region are skipped, also when the region is too small.
+
+    Returns:
+        (region, column offset, row offset), where region is a boolean mask
+        inside the bounding rectangle of the filled pixels, or None if the
+        region has fewer than ``min_area`` pixels
+    """
+    area, _, _, (x, y, w, h) = cv2.floodFill(
+        img, mask, (col, row), None, diff, diff, _FLOOD_FILL_FLAGS
+    )
+    if area == 0:
+        return None
+    rect = mask[y + 1 : y + 1 + h, x + 1 : x + 1 + w]
+    region = rect == _NEW_REGION
+    rect[region] = 1
+    if area < min_area:
+        return None
+    return region, x, y
+
+
+def component_detection(binary, min_obj_area, step_h=5, step_v=2):
+    """
+    Detect connected foreground regions in a binary image.
+
+    Seeds lie on a grid with row step ``step_h`` and column step ``step_v``.
+    Every other seed row is shifted by one column, as upstream.
+
+    Args:
+        binary: Binary image from pre-processing
+        min_obj_area: Regions with fewer pixels are ignored
+        step_h: Row step of the seed grid
+        step_v: Column step of the seed grid
+
+    Returns:
+        Components of the connected regions
     """
     mask = np.zeros((binary.shape[0] + 2, binary.shape[1] + 2), dtype=np.uint8)
     compos_all = []
-    compos_rec = []
-    compos_nonrec = []
     row, column = binary.shape[0], binary.shape[1]
+
+    seed_grid = np.zeros(binary.shape, dtype=bool)
     for i in range(0, row, step_h):
-        for j in range(i % 2, column, step_v):
-            if binary[i, j] == 255 and mask[i, j] == 0:
-                # get connected area
-                # region = util.boundary_bfs_connected_area(binary, i, j, mask)
+        seed_grid[i, i % 2 :: step_v] = True
+    seeds = np.flatnonzero(seed_grid & (binary == 255))
 
-                mask_copy = mask.copy()
-                ff = cv2.floodFill(binary, mask, (j, i), None, 0, 0, cv2.FLOODFILL_MASK_ONLY)
-                if ff[0] < min_obj_area:
-                    continue
-                mask_copy = mask - mask_copy
-                region = np.reshape(cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2))
-                region = [(p[1], p[0]) for p in region]
+    for seed in seeds.tolist():
+        i, j = divmod(seed, column)
+        # Upstream checks mask[i, j] (no offset); a filled seed pixel
+        # (mask[i + 1, j + 1]) would give an empty flood fill
+        if mask[i, j] != 0 or mask[i + 1, j + 1] != 0:
+            continue
+        filled = _flood_fill_region(binary, mask, i, j, 0, min_obj_area)
+        if filled is None:
+            continue
+        region, col_offset, row_offset = filled
+        component = Component(region, binary.shape, col_offset, row_offset)
+        # ignore small area
+        if component.width <= 3 or component.height <= 3:
+            continue
+        compos_all.append(component)
 
-                # filter out some compos
-                component = Component(region, binary.shape)
-                # calculate the boundary of the connected area
-                # ignore small area
-                if component.width <= 3 or component.height <= 3:
-                    continue
-                # check if it is line by checking the length of edges
-                # if component.compo_is_line(line_thickness):
-                #     continue
-
-                if test:
-                    print("Area:%d" % (len(region)))
-                    draw_boundary([component], binary.shape, show=True)
-
-                compos_all.append(component)
-
-                if rec_detect:
-                    # rectangle check
-                    if component.compo_is_rectangle(min_rec_evenness, max_dent_ratio):
-                        component.rect_ = True
-                        compos_rec.append(component)
-                    else:
-                        component.rect_ = False
-                        compos_nonrec.append(component)
-
-                if show:
-                    print("Area:%d" % (len(region)))
-                    draw_boundary(compos_all, binary.shape, show=True)
-
-    # draw_boundary(compos_all, binary.shape, show=True)
-    if rec_detect:
-        return compos_rec, compos_nonrec
-    else:
-        return compos_all
+    return compos_all
 
 
 def nested_components_detection(
@@ -804,11 +690,9 @@ def nested_components_detection(
     max_dent_ratio,
     step_h=10,
     step_v=10,
-    show=False,
 ):
     """
     :param grad_thresh:
-    :param show:
     :param step_h:
     :param step_v:
     :param line_thickness:
@@ -821,57 +705,38 @@ def nested_components_detection(
     """
     compos = []
     mask = np.zeros((grey.shape[0] + 2, grey.shape[1] + 2), dtype=np.uint8)
-    broad = np.zeros((grey.shape[0], grey.shape[1], 3), dtype=np.uint8)
-    broad_all = broad.copy()
 
     row, column = grey.shape[0], grey.shape[1]
     for x in range(0, row, step_h):
         for y in range(0, column, step_v):
-            if mask[x, y] == 0:
-                # region = flood_fill_bfs(grey, x, y, mask)
+            # Upstream checks mask[x, y] (no offset); a filled seed pixel
+            # (mask[x + 1, y + 1]) would give an empty flood fill
+            if mask[x, y] != 0 or mask[x + 1, y + 1] != 0:
+                continue
+            # flood fill algorithm to get background (layout block);
+            # ignore small regions
+            filled = _flood_fill_region(grey, mask, x, y, grad_thresh, 500)
+            if filled is None:
+                continue
+            region, col_offset, row_offset = filled
+            compo = Component(region, grey.shape, col_offset, row_offset)
 
-                # flood fill algorithm to get background (layout block)
-                mask_copy = mask.copy()
-                ff = cv2.floodFill(
-                    grey,
-                    mask,
-                    (y, x),
-                    None,
-                    grad_thresh,
-                    grad_thresh,
-                    cv2.FLOODFILL_MASK_ONLY,
-                )
-                # ignore small regions
-                if ff[0] < 500:
-                    continue
-                mask_copy = mask - mask_copy
-                region = np.reshape(cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2))
-                region = [(p[1], p[0]) for p in region]
+            if compo.height < 30:
+                continue
 
-                compo = Component(region, grey.shape)
+            if compo.area / (row * column) > 0.9:
+                continue
+            elif compo.area / (row * column) > 0.7:
+                compo.redundant = True
 
-                if compo.height < 30:
-                    continue
-
-                if compo.area / (row * column) > 0.9:
-                    continue
-                elif compo.area / (row * column) > 0.7:
-                    compo.redundant = True
-
-                # get the boundary of this region
-                # ignore lines
-                if compo.compo_is_line(line_thickness):
-                    continue
-                # ignore non-rectangle as blocks must be rectangular
-                if not compo.compo_is_rectangle(min_rec_evenness, max_dent_ratio):
-                    continue
-                # if block.height/row < min_block_height_ratio:
-                #     continue
-                compos.append(compo)
-    if show:
-        cv2.imshow("Flood-fill all", broad_all)
-        cv2.imshow("Block", broad)
-        cv2.waitKey()
+            # get the boundary of this region
+            # ignore lines
+            if compo.compo_is_line(line_thickness):
+                continue
+            # ignore non-rectangle as blocks must be rectangular
+            if not compo.compo_is_rectangle(min_rec_evenness, max_dent_ratio):
+                continue
+            compos.append(compo)
     return compos
 
 
@@ -882,11 +747,9 @@ def nesting_inspection(
     line_thickness,
     min_rec_evenness,
     max_dent_ratio,
-    show=False,
 ):
     """
     Inspect all big compos through block division by flood-fill
-    :param show:
     :param max_dent_ratio:
     :param min_rec_evenness:
     :param line_thickness:
@@ -906,7 +769,6 @@ def nesting_inspection(
                 line_thickness=line_thickness,
                 min_rec_evenness=min_rec_evenness,
                 max_dent_ratio=max_dent_ratio,
-                show=show,
             )
             cvt_compos_relative_pos(n_compos, compo.bbox.col_min, compo.bbox.row_min)
 
@@ -918,20 +780,3 @@ def nesting_inspection(
             if not replace:
                 nesting_compos += n_compos
     return nesting_compos
-
-
-def transform_img(image: np.ndarray, image_shape) -> np.ndarray:
-    """
-    Transform function, resizes input images to fit in the network input size
-
-    Args:
-        image: input image
-        image_shape: shape of resize
-
-    Returns:
-        resized and normalized array of image
-    """
-    image_resized: np.ndarray = cv2.resize(image, image_shape[:2])
-    image_resized_normalized: np.ndarray = (image_resized / 255).astype("float32")
-    image_resized_normalized = np.array([image_resized_normalized])
-    return image_resized_normalized

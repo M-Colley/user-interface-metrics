@@ -21,6 +21,10 @@ from tests.common.utils import load_expected_result
 
 # First-party modules
 from uim.common import image_utils
+
+# pyrtools is a required dependency without wheels for some platforms
+pytest.importorskip("pyrtools")
+
 from uim.metrics.m8.m8_feature_congestion import Metric
 
 # ----------------------------------------------------------------------------
@@ -78,7 +82,9 @@ def test_feature_congestion_desktop(input_value: str, expected_results: list[Any
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and isinstance(result[0], float) and isinstance(result[1], str):
-        assert round(result[0], 6) == expected_results[0]
-        if len(expected_results) == 2:
-            assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
+    assert result is not None
+    assert isinstance(result[0], float)
+    assert result[0] == pytest.approx(expected_results[0], rel=1e-6, abs=1e-12)
+    if len(expected_results) == 2:
+        assert isinstance(result[1], str)
+        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE

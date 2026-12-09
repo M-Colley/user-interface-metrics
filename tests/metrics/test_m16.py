@@ -46,12 +46,21 @@ __version__ = "1.0"
             [0.0, 0.0, 0.0, 0.5, 0.5],
         ),
         ("red.png", [0.0, 1.0, 0.0, 1.0, 0.0]),
-        ("blue.png", [239.333333, 1.0, 0.0, 1.0, 0.0]),
-        ("green.png", [119.666667, 1.0, 0.0, 1.0, 0.0]),
-        ("green_50_blue_50.png", [179.5, 1.0, 0.0, 1.0, 0.0]),
+        # m16 v2.1 converts hue codes to degrees with 360 / 255 instead of
+        # 359 / 255. Hue averages before the fix: blue 239.333333, green
+        # 119.666667, green_50_blue_50 179.5, aalto.fi 26.772276.
+        ("blue.png", [240.0, 1.0, 0.0, 1.0, 0.0]),
+        ("green.png", [120.0, 1.0, 0.0, 1.0, 0.0]),
+        ("green_50_blue_50.png", [180.0, 1.0, 0.0, 1.0, 0.0]),
         (
             "aalto.fi_website.png",
-            [26.772276, 0.350224, 0.336497, 0.767209, 0.286625],
+            [
+                26.673013453898513,
+                0.3502244791666667,
+                0.3364966628294536,
+                0.767209459252451,
+                0.2866245459987683,
+            ],
         ),
     ],
 )
@@ -73,5 +82,8 @@ def test_hsv_avg_std_desktop(input_value: str, expected_results: list[Any]) -> N
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and all(isinstance(i, float) for i in result):
-        assert [round(float(i), 6) for i in result] == expected_results
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

@@ -41,7 +41,9 @@ __version__ = "1.0"
     [
         ("white_50_black_50.png", [0]),
         ("red_with_6_yellow_pixels.png", [0]),
-        ("aalto.fi_website.png", [18.061033]),
+        # m12 v3.0 no longer counts the least frequent color twice
+        # (18.061033 before the fix)
+        ("aalto.fi_website.png", [18.056338028169016]),
         ("wikipedia.org_website.png", [12.380435]),
     ],
 )
@@ -65,5 +67,8 @@ def test_distinct_rgb_dynamic_clusters_desktop(
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and isinstance(result[0], float):
-        assert round(result[0], 6) == expected_results[0]
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

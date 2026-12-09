@@ -27,6 +27,12 @@ References:
 
 
 Change log:
+    v3.0 (2026-12-09, UIM, Mark Colley)
+      * Load the model lazily on first use instead of at import time
+      * Download and verify weights via uim.weights (no files in the source tree)
+      * torch.load(weights_only=True); torchvision weights=None API
+      * Inference under torch.inference_mode(); device from $UIM_DEVICE (default CPU)
+
     V2.0 (2022-06-16)
       * Change Model
 
@@ -39,32 +45,72 @@ Change log:
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-import collections
-import pathlib
-from io import BytesIO
+import functools
+import os
+import threading
 from typing import Any
 
-# Third-party modules
 import torch
-import torch.nn as nn
 from PIL import Image
-from pydantic import HttpUrl
+from torch import nn
 from torchvision import models, transforms
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.metrics.interfaces import UIMMetricInterface
+from uim.weights import fetch
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-06-16"
-__email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
+__version__ = "3.0"
+
+# ----------------------------------------------------------------------------
+# Model
+# ----------------------------------------------------------------------------
+
+_NUM_CLASSES: int = 10
+_INPUT_SIZE: int = 224
+_LOCK = threading.Lock()
+
+# The model only accepts square inputs. The transform scales the smaller
+# image edge to 224 pixels (keeping the aspect ratio) and keeps the center
+# square, which is the usual choice for non-square images. For a 1280 x 800
+# screenshot, the central 800 x 800 region is evaluated.
+_TRANSFORM = transforms.Compose(
+    [
+        transforms.Resize(_INPUT_SIZE),
+        transforms.CenterCrop(_INPUT_SIZE),
+        transforms.ToTensor(),
+    ]
+)
+
+
+def _device() -> torch.device:
+    requested = os.environ.get("UIM_DEVICE")
+    if requested:
+        return torch.device(requested)
+    # CPU by default: it reproduces the AIM 2 reference values exactly. CUDA
+    # kernels change the scores by up to about 2e-3 (set UIM_DEVICE=cuda).
+    return torch.device("cpu")
+
+
+@functools.cache
+def _model() -> tuple[nn.Module, torch.device]:
+    """DenseNet-121 with a 10-class softmax head, weights from delldu/ImageNima."""
+    with _LOCK:
+        model = models.densenet121(weights=None)
+        model.classifier = nn.Sequential(
+            nn.Linear(model.classifier.in_features, _NUM_CLASSES), nn.Softmax(dim=1)
+        )
+        state_dict = torch.load(fetch("nima"), map_location="cpu", weights_only=True)
+        model.load_state_dict(state_dict)
+        device = _device()
+        model = model.to(device).eval()
+    return model, device
 
 
 # ----------------------------------------------------------------------------
@@ -77,51 +123,12 @@ class Metric(UIMMetricInterface):
     Metric: NIMA (Neural IMage Assessment).
     """
 
-    # Load Model
-    # The original model can be downloaded from here: https://github.com/delldu/ImageNima/tree/master/models
-    _MODEL_PATH: pathlib.Path = pathlib.Path("aim/metrics/m18/dense121_all.pt")
-
-    # Choose GPU if available
-    _DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-    # Define DenseNet121 model
-    _NUM_CLASS: int = 10
-    _INPUT_SIZE: int = 224
-    _MODEL: models.densenet.DenseNet = models.densenet121(pretrained=False)
-    _NUM_FTRS: int = _MODEL.classifier.in_features
-    _MODEL.classifier = nn.Sequential(nn.Linear(_NUM_FTRS, _NUM_CLASS), nn.Softmax(1))
-
-    # Load state dict: weights
-    _STATE_DICT: collections.OrderedDict = torch.load(
-        _MODEL_PATH, map_location=lambda storage, loc: storage
-    )
-
-    _MODEL.load_state_dict(_STATE_DICT)
-    _MODEL = _MODEL.to(_DEVICE)
-    _MODEL.eval()
-
-    # Transform method: Since the trained model only works with square
-    # photos, we should resize the input image. _tranform can be changed to
-    # any transformer. The implemented transformer returns the center square
-    # of the resized input image (smaller edge is 224, without changing
-    # ratio), which is one of the most popular transformers for non-square
-    # images.
-    _transform: transforms.transforms.Compose = transforms.Compose(
-        [
-            transforms.Resize(_INPUT_SIZE),
-            transforms.CenterCrop(_INPUT_SIZE),
-            transforms.ToTensor(),
-        ]
-    )
-
-    # Public methods
-    @classmethod
+    @staticmethod
     def execute_metric(
-        cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.
@@ -136,38 +143,15 @@ class Metric(UIMMetricInterface):
 
         Returns:
             Results (list of measures)
-            - NIMA mean score (float, [0, 10])
+            - NIMA mean score (float, [1, 10])
             - NIMA standard deviation score (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Compute votes and send to device (CPU or GPU)
-        weighted_votes: torch.Tensor = torch.arange(cls._NUM_CLASS, dtype=torch.float) + 1
-        weighted_votes = weighted_votes.to(cls._DEVICE)
-
-        # Resize image to fit network input
-        img_resized: torch.Tensor = cls._transform(img_rgb)
-        img_resized = img_resized.to(cls._DEVICE)
-
-        # Predict
-        with torch.no_grad():
-            scores: torch.Tensor = cls._MODEL(
-                img_resized.view(1, 3, cls._INPUT_SIZE, cls._INPUT_SIZE)
-            )
-            mean: torch.Tensor = torch.matmul(scores, weighted_votes)
-            std: torch.Tensor = torch.sqrt(
-                (scores * torch.pow((weighted_votes - mean.view(-1, 1)), 2)).sum(dim=1)
-            )
-
-        # Compute metrics
-        nima_mean_score: float = float(mean.item())
-        nima_std_score: float = float(std.item())
-
-        return [
-            nima_mean_score,
-            nima_std_score,
-        ]
+        model, device = _model()
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
+        batch = _TRANSFORM(img_rgb).unsqueeze(0).to(device)
+        votes = torch.arange(1, _NUM_CLASSES + 1, dtype=torch.float32, device=device)
+        with torch.inference_mode():
+            scores = model(batch)
+            mean = scores @ votes
+            std = torch.sqrt((scores * (votes - mean.view(-1, 1)) ** 2).sum(dim=1))
+        return [float(mean.item()), float(std.item())]

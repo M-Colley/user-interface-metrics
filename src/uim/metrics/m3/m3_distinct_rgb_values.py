@@ -38,6 +38,13 @@ References:
 
 
 Change log:
+    v2.1 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Counts colors with NumPy on the shared decoded image instead of
+        PIL's color histogram (same results, about 2 times faster).
+      * Transparency: the alpha channel is dropped without compositing, as
+        in v2.0. A transparent pixel counts with its stored RGB value.
+
     v2.0 (2021-02-11)
       * Revised implementation
 
@@ -45,32 +52,26 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
-from PIL import Image
-from pydantic import HttpUrl
+import numpy as np
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Markku Laine, Kseniia Palin, Thomas Langerak, Yuxi Zhu"
-__date__ = "2021-04-07"
+__author__ = "Markku Laine, Kseniia Palin, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -94,8 +95,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -111,17 +112,12 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Number of distinct RGB values (int, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
+        img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
 
-        # Convert image from ??? (should be RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Calculate total number of image pixels
-        total_pixels: int = img_rgb.width * img_rgb.height
-
-        # Get RGB color histogram
-        rgb_color_histogram: list[tuple[int, tuple]] = img_rgb.getcolors(maxcolors=total_pixels)
+        # Pixel count of every distinct RGB value
+        flat: np.ndarray = img_rgb.reshape(-1, 3).astype(np.uint32)
+        codes: np.ndarray = (flat[:, 0] << 16) | (flat[:, 1] << 8) | flat[:, 2]
+        _, counts = np.unique(codes, return_counts=True)
 
         # Set color reduction threshold; five (pixels) for desktop GUIs and
         # two (pixels) for mobile GUIs
@@ -132,9 +128,7 @@ class Metric(UIMMetricInterface):
         )
 
         # Calculate number of distinct RGB values after color reduction
-        n_distinct_rgb_values: int = len(
-            set([t for t in rgb_color_histogram if t[0] > color_reduction_threshold])
-        )
+        n_distinct_rgb_values: int = int(np.count_nonzero(counts > color_reduction_threshold))
 
         return [
             n_distinct_rgb_values,

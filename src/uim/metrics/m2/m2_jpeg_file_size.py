@@ -47,6 +47,9 @@ References:
 
 
 Change log:
+    v2.1 (2026-12-09)
+      * UIM type hints; no change in behaviour.
+
     v2.0 (2021-02-11)
       * Revised implementation
 
@@ -54,21 +57,15 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
 from typing import Any
 
-# Third-party modules
-from pydantic import HttpUrl
-
-# First-party modules
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -77,7 +74,7 @@ from uim.metrics.interfaces import UIMMetricInterface
 __author__ = "Markku Laine, Thomas Langerak"
 __date__ = "2021-04-07"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -100,8 +97,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 

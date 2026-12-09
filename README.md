@@ -1,428 +1,148 @@
-![interfacemetrics.aalto.fi](./frontend/src/assets/workflow.png)
+# User Interface Metrics (UIM)
 
-# Aalto Interface Metrics (AIM)
+[![CI](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Aalto Interface Metrics (AIM)** is a new service that lets you automatically test the usability and aesthetics of your website using several verified user interface metrics. Simply enter a web page URL or upload a screenshot, and select desired metrics to get started. AIM segments the page, and displays a preview. As results are computed, they are presented along with detailed explanations, and histograms for comparison. AIM is fully open-sourced, and we invite you to extend the service with your own contributions. Head over to [interfacemetrics.aalto.fi](https://interfacemetrics.aalto.fi/) to give it a try, and for more information.
+User Interface Metrics (UIM) computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, and accessibility. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
 
+UIM is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM keeps the AIM metrics, their implementations, and their reference data. Each metric's documentation cites the publication that defines it.
 
-## Architecture
+## Changes from AIM 2
 
-AIM codebase is divided into three distinct parts:
+- UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
+- UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
+- New metrics analyze the Document Object Model (DOM) of rendered pages. They check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2.
+- Playwright replaces Selenium and ChromeDriver. RapidOCR (ONNX Runtime) replaces PaddlePaddle, which fixes the Docker build ([aalto-ui/aim#87](https://github.com/aalto-ui/aim/issues/87)). Keras 3 on PyTorch replaces TensorFlow 1.
+- The web application validates image size and type before upload and shows server errors ([aalto-ui/aim#43](https://github.com/aalto-ui/aim/issues/43)). Reference histograms always render and scale their y-axis to the data ([aalto-ui/aim#53](https://github.com/aalto-ui/aim/issues/53), [aalto-ui/aim#54](https://github.com/aalto-ui/aim/issues/54)).
 
-* [Backend - web application](./backend/)
-* [Frontend - web application](./frontend/)
-* [Legacy - miscellaneous files](./legacy/)
-
-The backend is written in Python using the [Tornado](http://www.tornadoweb.org/) web application framework having [MongoDB](https://www.mongodb.com/) as a database, whereas the frontend is built with [Vue.js](https://vuejs.org/). The backend and the frontend communicate with each other in real-time via [WebSocket](https://tools.ietf.org/html/rfc6455). The legacy folder contains miscellaneous files of AIM version 1 that have not been integrated into the new AIM version yet.
-
-The most important files and folders in the AIM codebase are:
-```
-.
-├── backend               : AIM backend files
-│   ├── aim               : Source code (incl. metrics)
-│   ├── data              : Data files (incl. datasets)
-│   ├── tests             : Unit tests
-│   ├── evaluator.py      : Evaluator utility app
-│   ├── screenshoter.py   : Screenshoter utility app
-│   └── server.py         : Server app
-├── frontend              : AIM frontend files
-│   ├── build             : Build scripts
-│   ├── src               : Sources code (incl. assets)
-│   ├── static            : Static files
-│   ├── test              : Unit tests, etc.
-│   └── config.js         : Configuration module
-├── legacy                : AIM legacy files (version 1)
-├── scripts               : AIM utility scripts
-├── .env(.example)        : AIM environment variables
-├── docker-compose.yml    : AIM environment and services
-├── metrics.json          : AIM metrics configuration file
-├── ...
-.
-```
-
-
-## Download Large Models
-
-Some AIM metrics (e.g., `m9`) include models that are large in size and cloning the repository will *not* download them correctly. To download the models, install [Git Large File Storage](https://github.com/git-lfs/git-lfs) and run the following commands.
-```sh
-git lfs install
-git lfs pull
-```
-
-
-## Quick Start with Docker
-
-The easiest and fastest way to get AIM up and running on your computer is by using [Docker](https://docs.docker.com/get-docker/) and following the instructions below.
-
-### Prerequisites
-
-1. [Docker Engine](https://docs.docker.com/engine/)
-2. [Docker Compose](https://docs.docker.com/compose/)
-
-### Configuration
-
-Go to the [project home](./) directory and copy the `.env.example` to a `.env` file:
-```sh
-cp .env.example .env
-```
-
-Then, configure AIM environment variables, if needed:
-```sh
-nano .env
-```
-
-### Usage
-
-AIM uses Docker Compose (see `docker-compose.yml`) to define its environment and services. The services consist of AIM backend (`backend`) and AIM frontend (`frontend`) as well as [MongoDB](https://www.mongodb.com/) (`mongo`) and [Mongo Express](https://github.com/mongo-express/mongo-express) (`mongo-express`). The latter is a web application for managing the MongoDB database, and it can be accessed at [http://localhost:8081](http://localhost:8081).
-
-To build and start the services (i.e., the entire AIM web application), run:
-```sh
-# Note: The --build option can be omitted on subsequent runs
-docker-compose up --build
-```
-
-Upon completion, you can start using the AIM web application by opening your web browser and navigating to [http://localhost:8080](http://localhost:8080).
-
-The setup also supports smooth frontend and backend development, as it uses bind mounts to most essential source files. However, some actions such as installing new dependencies might require rebuilding the images (with the same command as above).
-
-To stop the services, just hit `Ctrl+C`. You can also stop services by their ID as follows:
-```sh
-# List all running containers
-docker container ls
-# Stop a specific container by its ID
-docker container stop <ID>
-```
-
+[CHANGELOG.md](CHANGELOG.md) lists all changes, including bug fixes that change metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
 
 ## Installation
 
-AIM can also be installed and run without Docker. While this installation process requires some additional effort, it may work better for some practitioners. Moreover, it offers additional utility apps and tools that ain't currently available in docker mode.
+UIM requires Python 3.12 or newer. Install it from a clone of this repository:
 
-### Prerequisites
-
-Make sure you have the following software already installed on your computer before proceeding!
-
-The backend dependencies include [Python 3.7](https://www.python.org/), [pip](https://pypi.org/project/pip/), [MongoDB](https://www.mongodb.com/), and [Chrome](https://www.google.com/chrome/). In addition, it is highly recommended to install [Miniconda](https://docs.conda.io/en/latest/miniconda.html) to create a dedicated Python virtual environment (see [instructions](#installation_backend)). Other dependencies include [Node.js 16.14.2](https://nodejs.org/en/blog/release/v16.14.2) and [npm](https://www.npmjs.com/) for the frontend and [git](https://git-scm.com/) to track changes made to the codebase.
-
-### Configuration
-
-Go to the [project home](./) directory and copy the `.env.example` to a `.env` file:
 ```sh
-cp .env.example .env
+git clone https://github.com/M-Colley/user-interface-metrics.git
+cd user-interface-metrics
+pip install -e ".[all]"
+playwright install chromium
 ```
 
-Then, configure AIM environment variables, if needed:
+The base package computes all image metrics that need no deep learning. Optional extras add the remaining features:
+
+| Extra | Adds | Dependencies |
+| --- | --- | --- |
+| `capture` | Screenshots and DOM snapshots of URLs | Playwright |
+| `segmentation` | GUI element detection for metrics that need segments | RapidOCR, ONNX Runtime |
+| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, Keras 3 |
+| `text` | Readability (m35) | textstat |
+| `server` | Web application | FastAPI, Uvicorn, plus `capture` and `segmentation` |
+| `all` | All of the above | |
+
+The deep learning metrics download their weights (about 270 MB) on first use. `uim download-models` downloads and verifies them in advance.
+
+## Quick start
+
+Command line:
+
 ```sh
-nano .env
+uim metrics                                    # list the metrics
+uim evaluate screenshot.png -m m1,m4,m13       # evaluate a screenshot
+uim evaluate https://example.org --gui-type mobile -o report.json
+uim batch screenshots/ -o results/ --jobs 4    # evaluate a folder
+uim serve --frontend-dir frontend/dist         # start the web application
 ```
 
-The variables of interest (with default values) are as follows:
-```
-# General
-COMPOSE_PROJECT_NAME=aim
+Python:
 
-# Frontend-specific variables
-NODE_ENV=development
-FRONTEND_PORT=8080
-WS_URL=ws://localhost:8888/ws
-AUTO_OPEN_BROWSER=false
+```python
+import uim
 
-# Backend-specific variables
-ENVIRONMENT=development
-NAME=aim-dev
-PORT=8888
-DATA_INPUTS_DIR=data/webapp/inputs/
-DATA_RESULTS_DIR=data/webapp/results/
-DB_USER=root
-DB_PASS=example
-DB_HOST=mongo
-DB_PORT=27017
-DB_NAME=aim
+report = uim.evaluate(url="https://example.org", gui_type="mobile")
+for metric in report.metrics.values():
+    for result in metric.results:
+        print(result.id, result.name, result.value, result.percentile)
 ```
 
-### Database
+Docker:
 
-Create a new database called `$DB_NAME` (see the AIM environment variables above) in [MongoDB](https://www.mongodb.com/) with the following three collections in it: `errors`, `inputs`, and `results`. Further, create a new user called `$DB_USER` with a password `$DB_PASS` in the `admin` database, or use the user credentials of an existing one. You also have to change `$DB_HOST` and `$DB_PORT` to match the host (e.g., `localhost`) and port (e.g., `27017`) used by your MonggoDB, respectively.
-
-**Note:** AIM backend will attempt to authenticate the user to the `admin` database in MongoDB (for details, see [authSource](https://docs.mongodb.com/manual/reference/connection-string/#mongodb-urioption-urioption.authSource)). Therefore, make sure that your `$DB_USER` exists in the `admin` database (not in your `$DB_NAME`) and it has appropriate roles (e.g., `readWrite`) on your `$DB_NAME` database.
-
-### Backend <a name="installation_backend"></a>
-
-AIM backend uses [Selenium](https://selenium-python.readthedocs.io/) to take screenshots of web pages. Our Selenium code, in turn, depends on [Chrome](https://www.google.com/chrome/) and a *matching* version of [ChromeDriver](https://chromedriver.chromium.org/), of which the latter needs to be placed into the `./backend/webdrivers` folder. For Linux and macOS, we provide a [script](./scripts/get_webdrivers.sh) that automatically downloads a *matching* version of ChromeDriver and places it into the above-mentioned folder. To execute the script, run:
 ```sh
-bash ./scripts/get_webdrivers.sh
+docker compose up --build    # then open http://localhost:8888
 ```
 
-Alternatively, on Windows, you need to manually download a *matching* version of ChromeDriver and place it into the above-mentioned folder. For more instructions or what the necessary steps are, please check the comments in the [script](./scripts/get_webdrivers.sh) file.
+## Metrics
 
-In the next step, we will create a new Python virtual environment (recommended) for the backend. Before proceeding, go to the [backend](./backend/) directory.
+<!-- metrics:start -->
+| ID | Metric | Category | Input | GUI types | Speed |
+| --- | --- | --- | --- | --- | --- |
+| m1 | [PNG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m1-png-file-size) | Color Perception | Image | desktop, mobile | fast |
+| m2 | [JPEG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m2-jpeg-file-size) | Perceptual Fluency | Image | desktop, mobile | fast |
+| m3 | [Distinct RGB values](https://m-colley.github.io/user-interface-metrics/metrics/#m3-distinct-rgb-values) | Color Perception | Image | desktop, mobile | fast |
+| m4 | [Contour density](https://m-colley.github.io/user-interface-metrics/metrics/#m4-contour-density) | Perceptual Fluency | Image | desktop, mobile | fast |
+| m5 | [Figure-ground contrast](https://m-colley.github.io/user-interface-metrics/metrics/#m5-figure-ground-contrast) | Perceptual Fluency | Image | desktop, mobile | fast |
+| m6 | [Contour congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m6-contour-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
+| m7 | [Subband entropy](https://m-colley.github.io/user-interface-metrics/metrics/#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium |
+| m8 | [Feature congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
+| m9 | [UMSI (Unified Model of Saliency and Importance)](https://m-colley.github.io/user-interface-metrics/metrics/#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium |
+| m10 | [WAVE (Weighted Affective Valence Estimates)](https://m-colley.github.io/user-interface-metrics/metrics/#m10-wave-weighted-affective-valence-estimates) | Color Perception | Image | desktop, mobile | fast |
+| m11 | [Static clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast |
+| m12 | [Dynamic clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium |
+| m13 | [Luminance standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
+| m14 | [LAB average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m14-lab-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
+| m15 | [Colorfulness (Hasler and Süsstrunk)](https://m-colley.github.io/user-interface-metrics/metrics/#m15-colorfulness-hasler-and-susstrunk) | Color Perception | Image | desktop, mobile | fast |
+| m16 | [HSV average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m16-hsv-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
+| m17 | [Distinct values of Hue, Saturation, and Value](https://m-colley.github.io/user-interface-metrics/metrics/#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast |
+| m18 | [NIMA (Neural IMage Assessment)](https://m-colley.github.io/user-interface-metrics/metrics/#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast |
+| m19 | [Distinct RGB values per dynamic cluster](https://m-colley.github.io/user-interface-metrics/metrics/#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium |
+| m20 | [Color harmony](https://m-colley.github.io/user-interface-metrics/metrics/#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow |
+| m21 | [Grid quality](https://m-colley.github.io/user-interface-metrics/metrics/#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast |
+| m22 | [White space](https://m-colley.github.io/user-interface-metrics/metrics/#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast |
+| m23 | [Color blindness](https://m-colley.github.io/user-interface-metrics/metrics/#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast |
+| m24 | [AIM legacy segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m24-aim-legacy-segmentation) | Perceptual Fluency | Image | desktop, mobile | fast |
+| m25 | [UIED segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m25-uied-segmentation) | Perceptual Fluency | Image + segments | desktop, mobile | fast |
+| m26 | [Mirror symmetry (contour pixel)](https://m-colley.github.io/user-interface-metrics/metrics/#m26-mirror-symmetry-contour-pixel) | Perceptual Fluency | Image | desktop, mobile | fast |
+| m27 | [Quadtree decomposition](https://m-colley.github.io/user-interface-metrics/metrics/#m27-quadtree-decomposition) | Aesthetics | Image | desktop, mobile | medium |
+| m28 | [Layout aesthetics (Ngo et al.)](https://m-colley.github.io/user-interface-metrics/metrics/#m28-layout-aesthetics-ngo-et-al) | Aesthetics | Image + segments | desktop, mobile | fast |
+| m29 | [Fractal dimension](https://m-colley.github.io/user-interface-metrics/metrics/#m29-fractal-dimension) | Aesthetics | Image | desktop, mobile | fast |
+| m30 | [MD-EAM (Multi-Duration Element Attention Model)](https://m-colley.github.io/user-interface-metrics/metrics/#m30-md-eam-multi-duration-element-attention-model) | Perceptual Fluency | Image | desktop | medium |
+| m31 | [Text contrast (image-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m31-text-contrast-image-based) | Accessibility | Image + segments | desktop, mobile | fast |
+| m32 | [Target size](https://m-colley.github.io/user-interface-metrics/metrics/#m32-target-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m33 | [Text size](https://m-colley.github.io/user-interface-metrics/metrics/#m33-text-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m34 | [Mobile viewport and reflow](https://m-colley.github.io/user-interface-metrics/metrics/#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast |
+| m35 | [Readability](https://m-colley.github.io/user-interface-metrics/metrics/#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m36 | [Text contrast (DOM-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast |
+<!-- metrics:end -->
 
-#### Working with `Miniconda`
+## Documentation
 
-Create a new virtual environment:
-```sh
-conda create -n aim2 python=3.7
+The documentation at <https://m-colley.github.io/user-interface-metrics/> covers installation, usage, the web API, the methods behind capture and normalization, and the full metrics reference with score ranges and citations.
+
+## Citation
+
+If you use UIM, cite the software ([CITATION.cff](CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them.
+
+```bibtex
+@software{colley2026uim,
+  author  = {Colley, Mark},
+  title   = {User Interface Metrics (UIM)},
+  version = {3.0.0},
+  year    = {2026},
+  url     = {https://github.com/M-Colley/user-interface-metrics},
+  license = {MIT}
+}
+
+@inproceedings{oulasvirta2018aim,
+  author    = {Oulasvirta, Antti and De Pascale, Samuli and Koch, Janin and Langerak, Thomas and Jokinen, Jussi and Todi, Kashyap and Laine, Markku and Kristhombuge, Manoj and Zhu, Yuxi and Miniukovich, Aliaksei and Palmas, Gregorio and Weinkauf, Tino},
+  title     = {Aalto Interface Metrics (AIM): A Service and Codebase for Computational GUI Evaluation},
+  booktitle = {Adjunct Proceedings of the 31st Annual ACM Symposium on User Interface Software and Technology},
+  series    = {UIST '18 Adjunct},
+  pages     = {16--19},
+  year      = {2018},
+  publisher = {ACM},
+  doi       = {10.1145/3266037.3266087}
+}
 ```
-
-Activate the virtual environment:
-```sh
-conda activate aim2
-```
-
-Install all dependencies, including development packages:
-```sh
-pip install -r requirements.txt
-```
-
-To deactivate the virtual environment, run:
-```sh
-conda deactivate
-```
-
-### Frontend
-
-Go to the [frontend](./frontend/) directory and install the dependencies by running:
-```
-npm install
-```
-
-
-## Usage
-
-### Backend
-
-To start the backend server, go to the [backend](./backend/) directory and run:
-```sh
-python server.py
-```
-
-### Frontend
-
-To start the frontend HTTP server in development mode, go to the [frontend](./frontend/) directory and run:
-```sh
-npm run dev
-```
-
-To build the frontend for production, run the following command in the same directory:
-```sh
-npm run build
-```
-
-After the build is complete, the files (for production) can be found under the newly created `dist` directory. These files are meant to be served over an HTTP server, such as [Apache HTTP Server](https://httpd.apache.org/).
-
-It is highly recommended to use a *load balancer* (e.g., Apache HTTP Server) in a production environment, as certain metrics are extremely CPU intensive. This means that the backend needs to be launched with multiple instances, each listening to a different port. A process manager (e.g., [pm2](http://pm2.keymetrics.io/)) will come in handy at that point.
-
-
-## Tests <a name="tests"></a>
-
-AIM backend uses [pytest](https://pypi.org/project/pytest/), a Python testing framework, to run tests on the backend source code, including metrics. To configure and run the tests, go to the [backend](./backend/) directory and follow the instructions below.
-
-### Configuration
-
-Configure pytest, if needed:
-```sh
-nano pytest.ini
-```
-
-### Usage
-
-Run all tests:
-```sh
-pytest .
-```
-
-Run a specific test file:
-```sh
-pytest [FILEPATH]
-```
-
-
-## Screenshoter App <a name="screenshoter"></a>
-
-AIM backend provides a utility app for taking web page screenshots in specified dimensions (i.e., width, height, and/or full page). To configure and run the app, go to the [backend](./backend/) directory and follow the instructions below.
-
-### Configuration
-
-Configure [Loguru](https://pypi.org/project/loguru/), if needed:
-```sh
-nano loguru.ini
-```
-
-### Usage
-
-Show the help message:
-```sh
-python screenshoter.py -h
-```
-
-Example of taking web page screenshots:
-```sh
-python screenshoter.py -i data/screenshots/ALEXA_500/urls.csv -sw 1280 -sh 800 -f -o data/screenshots/results/
-```
-
-
-## Evaluator App <a name="evaluator"></a>
-
-AIM backend also provides a utility app for evaluating GUI designs (i.e., web page screenshots) against selected metrics. The app generates two files: `results.csv` and `quantiles.csv`. Tthe former file contains evaluation results, while the latter file contains statistics. In addition, it also generates `<YOUR_METRIC_ID>_results.json` files and optional histogram figures for each metric. To configure and run the app, go to the [backend](./backend/) directory and follow the instructions below.
-
-### Configuration
-
-Configure [Loguru](https://pypi.org/project/loguru/), if needed:
-```sh
-nano loguru.ini
-```
-
-### Datasets
-
-[Alexa Top Global Sites](https://www.alexa.com/topsites) (ALEXA_500) currently serves as our test dataset. Additional datasets can be downloaded, for instance, from https://doi.org/10.7910/DVN/XEYNYW.
-
-### Usage
-
-Show the help message:
-```sh
-python evaluator.py -h
-```
-
-Example of evaluating GUI designs:
-```sh
-python evaluator.py -i data/screenshots/ALEXA_500/ -m m1,m2,m3 -p -o data/evaluations/results/
-```
-
-**Note:** A set of screenshots in the input directory can be excluded from the evaluation by listing their file names in the `exclude.txt` file.
-
-
-## Utility Tools <a name="tools"></a>
-
-In addition, AIM backend supports the following utility tools to (i) ease development and (ii) unify and improve code quality. Their installation and use is optional, but highly recommended.
-
-- **isort.** Python utility to automatically sort imports. https://pypi.org/project/isort/
-- **Black.** Python code formatter. https://pypi.org/project/black/
-- **Mypy.** Static type checker for Python. https://pypi.org/project/mypy/
-- **Flake8.** Python tool for style guide enforcement. https://pypi.org/project/flake8/
-
-### Installation
-
-Go to the [backend](./backend/) directory. No additional installation is needed.
-
-### Configuration
-
-Configure isort, if needed:
-```sh
-nano .isort.cfg
-```
-
-Configure Black, if needed:
-```sh
-nano pyproject.toml
-```
-
-Configure mypy, if needed:
-```sh
-nano mypy.ini
-```
-
-Configure flake8, if needed:
-```sh
-nano .flake8
-```
-
-### Usage
-
-Sort imports:
-```sh
-isort .
-```
-
-Format code:
-```sh
-black .
-```
-
-Type check code:
-```sh
-mypy .
-```
-
-Lint code:
-```sh
-flake8 .
-```
-
-
-## Pre-Commit <a name="pre-commit"></a>
-
-Git hook scripts for AIM backend that are automatically run on every commit to point out issues in code such as missing semicolons, trailing whitespace, and debug statements. Its installation and use is optional, but highly recommended.
-
-- **pre-commit.** Package manager for pre-commit hooks. https://pypi.org/project/pre-commit/
-
-### Installation
-
-Go to the [project home](./) directory and install pre-commit into your git hooks:
-```sh
-pre-commit install --install-hooks --overwrite
-```
-
-To uninstall pre-commit from your git hooks, run:
-```sh
-pre-commit uninstall
-```
-
-### Configuration
-
-Configure pre-commit, if needed:
-```sh
-nano .pre-commit-config.yaml
-```
-
-### Usage
-
-Run all pre-commit hooks against currently staged files:
-```sh
-pre-commit run
-```
-
-Run a single pre-commit hook against currently staged files:
-```sh
-pre-commit run [HOOK ID]
-```
-
-Run all pre-commit hooks against all files:
-```sh
-pre-commit run --all-files
-```
-
-Run all pre-commit hooks against specific files:
-```sh
-pre-commit run --files [FILES [FILES ...]]
-```
-
-
-## Troubleshooting
-
-1. **PROBLEM:** Running `mypy` fails and the following error message is shown *./venv/lib/python3.7/site-packages is in the PYTHONPATH. Please change directory so it is not.* **SOLUTION:** Create your virtual environment outside of the AIM backend directory. For example, `virtualenv ../venv`. Alternatively, configure mypy to exclude your virtual environment directory.
-2. **PROBLEM:** Running `mypy` finds errors in files that are not part of the AIM backend. For example, *venv/bin/activate_this.py:28: error: "str" has no attribute "decode"; maybe "encode"?* **SOLUTION:** Create your virtual environment outside of the AIM backend directory. For example, `virtualenv ../venv`. Alternatively, configure mypy to exclude your virtual environment directory.
-3. **PROBLEM:** Running `python screenshoter.py` or submitting an URL in the web application fails and an error message similar to the following is shown *selenium.common.exceptions.SessionNotCreatedException: Message: session not created: This version of ChromeDriver only supports Chrome version 89. Current browser version is 91.0.4472.77 with binary path /Applications/Google Chrome.app/Contents/MacOS/Google Chrome* **SOLUTION:** Download a matching version of [ChromeDriver](https://chromedriver.chromium.org/downloads) and replace the appropriate `chromedriver_xxx` file in the [webdrivers](./backend/webdrivers/) directory.
-
-
-## Contributing
-
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on contributing to AIM.
-
-
-## Changelog
-
-Detailed changes for each release are documented in the [release notes](https://github.com/aalto-ui/aim/releases).
-
-
-## Funding Information and Contact
-
-AIM and related research have been funded by the Technology Industries of Finland Future Makers project SOWP (2017-2019) and the European Research Council starting grant (COMPUTED 2015-2020).
-
-For questions and further information, please contact us via email at <interfacemetrics@aalto.fi>.
-
 
 ## License
 
-Copyright (c) 2018-present, [User Interfaces group](https://userinterfaces.aalto.fi/), [Aalto University](https://www.aalto.fi/), Finland
-
-This software is distributed under the terms of the [MIT License](https://opensource.org/licenses/MIT). See [LICENSE.txt](./LICENSE.txt) for details.
+UIM is released under the [MIT License](LICENSE). The copyright of the AIM code remains with the User Interfaces group at Aalto University. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the licenses of adapted code and of the model weights, which UIM downloads separately.

@@ -1,40 +1,17 @@
-#!/usr/bin/env python
-
 """
-Tests for the 'NIMA' metric (m18).
+Tests for m18 (NIMA).
 """
 
-
-# ----------------------------------------------------------------------------
-# Imports
-# ----------------------------------------------------------------------------
-
-# Standard library modules
-import pathlib
-from typing import Any
-
-# Third-party modules
 import pytest
 
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
+pytest.importorskip("torch")
+pytest.importorskip("torchvision")
 
-# First-party modules
-from uim.common import image_utils
+from tests.common.utils import load_input
+from tests.conftest import require_weights
 from uim.metrics.m18.m18_nima import Metric
 
-# ----------------------------------------------------------------------------
-# Metadata
-# ----------------------------------------------------------------------------
-
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2021-06-16"
-__email__ = "markku.laine@aalto.fi"
-__version__ = "1.1"
-
-
-# ----------------------------------------------------------------------------
-# Tests
-# ----------------------------------------------------------------------------
+pytestmark = pytest.mark.slow
 
 
 @pytest.mark.parametrize(
@@ -46,23 +23,9 @@ __version__ = "1.1"
         ("black.png", [3.789549, 2.257092]),
     ],
 )
-def test_nima_desktop(input_value: str, expected_results: list[Any]) -> None:
-    """
-    Test NIMA (desktop GUIs).
-
-    Args:
-        input_value: GUI image file name
-        expected_results: Expected results (list of measures)
-    """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
-
-    # Execute metric
-    result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
-
-    # Test result
-    if result is not None and all(isinstance(i, float) for i in result):
-        assert [round(float(i), 6) for i in result] == expected_results
+def test_nima_desktop(input_value: str, expected_results: list[float]) -> None:
+    """NIMA mean and standard deviation match the AIM 2 reference values (CPU inference)."""
+    require_weights("nima")
+    result = Metric.execute_metric(load_input(input_value))
+    assert result is not None
+    assert result == pytest.approx(expected_results, abs=1e-5)

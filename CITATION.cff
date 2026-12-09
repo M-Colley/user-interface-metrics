@@ -1,0 +1,67 @@
+cff-version: 1.2.0
+message: >-
+  If you use UIM, cite the software and the paper that introduced
+  Aalto Interface Metrics (AIM), on which UIM is based.
+title: "User Interface Metrics (UIM)"
+type: software
+version: 3.0.0
+license: MIT
+repository-code: "https://github.com/M-Colley/user-interface-metrics"
+abstract: >-
+  User Interface Metrics (UIM) computes metrics of graphical user interfaces
+  from screenshots and rendered web pages. It covers visual complexity,
+  color perception, aesthetics, saliency, and accessibility, and reports
+  each value against a reference distribution of 427 popular websites.
+  UIM continues Aalto Interface Metrics (AIM).
+keywords:
+  - human-computer interaction
+  - user interface evaluation
+  - computational design
+  - visual complexity
+  - accessibility
+authors:
+  - family-names: Colley
+    given-names: Mark
+references:
+  - type: software
+    title: "Aalto Interface Metrics (AIM)"
+    repository-code: "https://github.com/aalto-ui/aim"
+    license: MIT
+    authors:
+      - name: "User Interfaces group, Aalto University"
+  - type: conference-paper
+    title: "Aalto Interface Metrics (AIM): A Service and Codebase for Computational GUI Evaluation"
+    authors:
+      - family-names: Oulasvirta
+        given-names: Antti
+      - family-names: De Pascale
+        given-names: Samuli
+      - family-names: Koch
+        given-names: Janin
+      - family-names: Langerak
+        given-names: Thomas
+      - family-names: Jokinen
+        given-names: Jussi
+      - family-names: Todi
+        given-names: Kashyap
+      - family-names: Laine
+        given-names: Markku
+      - family-names: Kristhombuge
+        given-names: Manoj
+      - family-names: Zhu
+        given-names: Yuxi
+      - family-names: Miniukovich
+        given-names: Aliaksei
+      - family-names: Palmas
+        given-names: Gregorio
+      - family-names: Weinkauf
+        given-names: Tino
+    collection-title: >-
+      Adjunct Proceedings of the 31st Annual ACM Symposium on User Interface
+      Software and Technology (UIST '18 Adjunct)
+    publisher:
+      name: ACM
+    year: 2018
+    start: 16
+    end: 19
+    doi: 10.1145/3266037.3266087

@@ -9,7 +9,7 @@ Example:
 
 ``evaluate`` accepts an image (path, bytes, PIL image, data URL, or Base64)
 or a URL. URLs are captured with Playwright, which also records the DOM for
-metrics that analyse the rendered document.
+metrics that analyze the rendered document.
 """
 
 import datetime as dt
@@ -113,7 +113,7 @@ class Evaluation:
     uim_version: str = ""
 
     def to_dict(self, include_images: bool = False) -> dict[str, Any]:
-        """JSON-serialisable representation. Images are omitted unless requested."""
+        """JSON-serializable representation. Images are omitted unless requested."""
         return {
             "uim_version": self.uim_version,
             "started_at": self.started_at,
@@ -213,9 +213,13 @@ def _build_results(
         percentile = None
         judgment = label = None
         if meta["type"] != "b64":
-            if gui_type is GUIType.DESKTOP and not spec.dom_required:
+            # Reference distributions and score ranges of image metrics were derived from
+            # desktop screenshots; DOM metrics use standard thresholds (WCAG) for all GUI types.
+            if spec.dom_required:
+                judgment, label = judge(meta, value)
+            elif gui_type is GUIType.DESKTOP:
                 percentile = reference.percentile_rank(meta["id"], value)
-            judgment, label = judge(meta, value)
+                judgment, label = judge(meta, value)
         out.append(
             ResultValue(
                 id=meta["id"],
@@ -235,7 +239,7 @@ def applicable(spec: registry.MetricSpec, gui_type: GUIType, has_dom: bool) -> s
     if not spec.supports(gui_type):
         return f"{spec.id} is not defined for {gui_type.name.lower()} GUIs"
     if spec.dom_required and not has_dom:
-        return f"{spec.id} analyses the rendered document and needs a URL input"
+        return f"{spec.id} analyzes the rendered document and needs a URL input"
     return None
 
 
@@ -298,7 +302,7 @@ def evaluate(
         segments: Precomputed UI segmentation (skips the segmentation step)
         dom: Precomputed DOM snapshot (see :func:`uim.capture.capture`)
         capture_options: Keyword arguments for :func:`uim.capture.capture`
-        on_preview: Called with the normalised input image before metrics run
+        on_preview: Called with the normalized input image before metrics run
         on_result: Called after each metric with its :class:`MetricResult`
         raise_errors: Re-raise metric exceptions instead of recording them
 

@@ -123,7 +123,8 @@ def Xception(
             "in your Keras "
             "config located at ~/.keras/keras.json. "
             "The model being returned right now will expect inputs "
-            'to follow the "channels_last" data format.'
+            'to follow the "channels_last" data format.',
+            stacklevel=2,
         )
         backend.set_image_data_format("channels_last")
         old_data_format: str = "channels_first"
