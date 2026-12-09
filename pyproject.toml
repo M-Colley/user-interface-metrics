@@ -1,0 +1,119 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "user-interface-metrics"
+version = "3.0.0"
+description = "User Interface Metrics (UIM): computational evaluation of graphical user interfaces. Successor of Aalto Interface Metrics (AIM)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Mark Colley" }]
+maintainers = [{ name = "Mark Colley" }]
+requires-python = ">=3.12"
+keywords = [
+  "user interface",
+  "GUI evaluation",
+  "visual complexity",
+  "aesthetics",
+  "accessibility",
+  "saliency",
+  "HCI",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+  "numpy>=2.1",
+  "scipy>=1.14",
+  "pillow>=11.0",
+  "opencv-python-headless>=4.10",
+  "scikit-image>=0.25",
+  "pandas>=2.2",
+  "matplotlib>=3.9",
+  "pyrtools>=1.0.4",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "typer>=0.15",
+  "pooch>=1.8",
+]
+
+[project.optional-dependencies]
+# Screenshot and DOM capture of live web pages (run `playwright install chromium` once).
+capture = ["playwright>=1.49"]
+# UI element detection (UIED) with ONNX OCR models.
+segmentation = ["rapidocr>=3.0", "onnxruntime>=1.20"]
+# Deep learning metrics (NIMA, UMSI, MD-EAM). Keras runs on the PyTorch backend.
+ml = ["torch>=2.5", "torchvision>=0.20", "keras>=3.8", "h5py>=3.12"]
+# Readability metrics for captured page text.
+text = ["textstat>=0.7.4"]
+# Web application (REST + WebSocket API serving the frontend).
+server = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "python-multipart>=0.0.18",
+  "user-interface-metrics[capture,segmentation]",
+]
+all = ["user-interface-metrics[capture,segmentation,ml,text,server]"]
+
+[project.scripts]
+uim = "uim.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/M-Colley/user-interface-metrics"
+Documentation = "https://m-colley.github.io/user-interface-metrics/"
+Issues = "https://github.com/M-Colley/user-interface-metrics/issues"
+"Original project (AIM)" = "https://github.com/aalto-ui/aim"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "httpx>=0.28",
+]
+docs = [
+  "mkdocs-material>=9.5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/uim"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/uim", "tests", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend", "case_studies/**/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY", "PIE", "RUF100"]
+ignore = [
+  "E501",  # long lines in legacy metric code and references; the formatter handles code
+  "B008",  # typer option defaults
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["uim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "slow: long-running tests (deep learning models, segmentation)",
+  "network: tests that download model weights or open web pages",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:pyrtools.*",
+]

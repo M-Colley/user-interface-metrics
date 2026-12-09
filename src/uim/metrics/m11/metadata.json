@@ -1,0 +1,81 @@
+{
+  "id": "m11",
+  "name": "Static clusters",
+  "description": "The number of static 32-sized color clusters; only clusters with more than five values are counted.",
+  "category": "Color Perception",
+  "evidence": 2,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2015). Computation of Interface Aesthetics. In Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems (CHI '15), pp. 1163-1172. ACM.",
+      "url": "https://doi.org/10.1145/2702123.2702575",
+      "doi": "10.1145/2702123.2702575"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",
+      "url": "https://doi.org/10.1145/2639189.2641219",
+      "doi": "10.1145/2639189.2641219"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    }
+  ],
+  "results": [
+    {
+      "id": "m11_0",
+      "index": 0,
+      "type": "int",
+      "name": "Number of static color clusters",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            809
+          ],
+          "description": "Colorless",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            810,
+            2550
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            2551,
+            32768
+          ],
+          "description": "Colorful",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    }
+  ]
+}

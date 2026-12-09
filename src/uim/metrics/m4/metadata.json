@@ -1,0 +1,86 @@
+{
+  "id": "m4",
+  "name": "Contour density",
+  "description": "The ratio of contour pixels to all pixels.",
+  "category": "Perceptual Fluency",
+  "evidence": 4,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2015). Computation of Interface Aesthetics. In Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems (CHI '15), pp. 1163-1172. ACM.",
+      "url": "https://doi.org/10.1145/2702123.2702575",
+      "doi": "10.1145/2702123.2702575"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",
+      "url": "https://doi.org/10.1145/2639189.2641219",
+      "doi": "10.1145/2639189.2641219"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    },
+    {
+      "citation": "Rosenholtz, R., Li, Y., and Nakano, L. (2007). Measuring Visual Clutter. Journal of Vision, 7(2), 1-22.",
+      "url": "https://doi.org/10.1167/7.2.17",
+      "doi": "10.1167/7.2.17"
+    }
+  ],
+  "results": [
+    {
+      "id": "m4_0",
+      "index": 0,
+      "type": "float",
+      "name": "Contour density",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0296
+          ],
+          "description": "Sparse",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.0297,
+            0.0494
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            0.0495,
+            1.0
+          ],
+          "description": "Dense",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    }
+  ]
+}

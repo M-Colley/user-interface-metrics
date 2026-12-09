@@ -1,0 +1,119 @@
+{
+  "id": "m18",
+  "name": "NIMA (Neural IMage Assessment)",
+  "description": "The predicted technical and aesthetic qualities of images.",
+  "category": "Aesthetics",
+  "evidence": 2,
+  "relevance": 2,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Talebi, H. and Milanfar, P. (2018). NIMA: Neural Image Assessment. IEEE Transactions on Image Processing, 27(8), 3998-4011.",
+      "url": "https://doi.org/10.1109/TIP.2018.2831899",
+      "doi": "10.1109/TIP.2018.2831899"
+    }
+  ],
+  "results": [
+    {
+      "id": "m18_0",
+      "index": 0,
+      "type": "float",
+      "name": "NIMA mean score",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            4.728
+          ],
+          "description": "Poor",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            4.729,
+            5.8193
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            5.8194,
+            10.0
+          ],
+          "description": "Good",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m18_1",
+      "index": 1,
+      "type": "float",
+      "name": "NIMA standard deviation score",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            1.7074
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1.7075,
+            1.8683
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            1.8684,
+            null
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    }
+  ]
+}

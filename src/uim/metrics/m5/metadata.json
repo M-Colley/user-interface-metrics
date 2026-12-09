@@ -1,0 +1,96 @@
+{
+  "id": "m5",
+  "name": "Figure-ground contrast",
+  "description": "The difference in color or luminance between two adjacent areas.",
+  "category": "Perceptual Fluency",
+  "evidence": 3,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2015). Computation of Interface Aesthetics. In Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems (CHI '15), pp. 1163-1172. ACM.",
+      "url": "https://doi.org/10.1145/2702123.2702575",
+      "doi": "10.1145/2702123.2702575"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",
+      "url": "https://doi.org/10.1145/2639189.2641219",
+      "doi": "10.1145/2639189.2641219"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    },
+    {
+      "citation": "Reber, R., Wurtz, P., and Zimmermann, T.D. (2004). Exploring \"Fringe\" Consciousness: The Subjective Experience of Perceptual Fluency and its Objective Bases. Consciousness and Cognition, 13(1), 47-60.",
+      "url": "https://doi.org/10.1016/S1053-8100(03)00049-7",
+      "doi": "10.1016/S1053-8100(03)00049-7"
+    },
+    {
+      "citation": "Hall, R.H. and Hanna, P. (2004). The Impact of Web Page Text-Background Colour Combinations on Readability, Retention, Aesthetics and Behavioural Intention. Behaviour & Information Technology, 23(3), 183-195.",
+      "url": "https://doi.org/10.1080/01449290410001669932",
+      "doi": "10.1080/01449290410001669932"
+    },
+    {
+      "citation": "Reber, R., Winkielman, P., and Schwarz, N. (1998). Effects of Perceptual Fluency on Affective Judgments. Psychological Science, 9(1), 45-48.",
+      "url": "https://doi.org/10.1111/1467-9280.00008",
+      "doi": "10.1111/1467-9280.00008"
+    }
+  ],
+  "results": [
+    {
+      "id": "m5_0",
+      "index": 0,
+      "type": "float",
+      "name": "Figure-ground contrast",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.5786
+          ],
+          "description": "Low",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.5787,
+            0.6855
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            0.6856,
+            1.0
+          ],
+          "description": "High",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    }
+  ]
+}

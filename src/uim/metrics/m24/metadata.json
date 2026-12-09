@@ -1,0 +1,30 @@
+{
+  "id": "m24",
+  "name": "AIM legacy segmentation",
+  "description": "A GUI element detection tool based on computer vision.",
+  "category": "Perceptual Fluency",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Oulasvirta, A., De Pascale, S., Koch, J., Langerak, T., Jokinen, J.P.P., Todi, K., Laine, M., Kristhombuge, M., Zhu, Y., Miniukovich, A., Palmas, G., and Weinkauf, T. (2018). Aalto Interface Metrics (AIM): A Service and Codebase for Computational GUI Evaluation. In Proceedings of the 31st Annual ACM Symposium on User Interface Software and Technology (UIST'18 Adjunct), pp. 16-19. ACM.",
+      "url": "https://doi.org/10.1145/3266037.3266087",
+      "doi": "10.1145/3266037.3266087"
+    }
+  ],
+  "results": [
+    {
+      "id": "m24_0",
+      "index": 0,
+      "type": "b64",
+      "name": "AIM legacy segmented image",
+      "description": false
+    }
+  ]
+}

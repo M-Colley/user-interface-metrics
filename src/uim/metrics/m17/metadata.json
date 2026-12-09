@@ -1,0 +1,177 @@
+{
+  "id": "m17",
+  "name": "Distinct values of Hue, Saturation, and Value",
+  "description": "The number of distinct values of Hue, Saturation, and Value in the HSV color space after color reduction; only values covering more than 0.1% of image are counted.",
+  "category": "Color Perception",
+  "evidence": 2,
+  "relevance": 2,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",
+      "url": "https://doi.org/10.1145/2639189.2641219",
+      "doi": "10.1145/2639189.2641219"
+    },
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    },
+    {
+      "citation": "Hasler, D. and Suesstrunk, S.E. (2003). Measuring Colorfulness in Natural Images. In Human Vision and Electronic Imaging VIII, 5007, 87-95. SPIE.",
+      "url": "https://doi.org/10.1117/12.477378",
+      "doi": "10.1117/12.477378"
+    }
+  ],
+  "results": [
+    {
+      "id": "m17_0",
+      "index": 0,
+      "type": "int",
+      "name": "Number of distinct Hue values",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            1,
+            29
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            30,
+            76
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            77,
+            255
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m17_1",
+      "index": 1,
+      "type": "int",
+      "name": "Number of distinct Saturation values",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            1,
+            34
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            35,
+            131
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            132,
+            255
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m17_2",
+      "index": 2,
+      "type": "int",
+      "name": "Number of distinct Value values",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            1,
+            47
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            48,
+            163
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            164,
+            255
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    }
+  ]
+}

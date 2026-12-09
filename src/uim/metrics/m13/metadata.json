@@ -1,0 +1,71 @@
+{
+  "id": "m13",
+  "name": "Luminance standard deviation",
+  "description": "The standard deviation of pixel luminance.",
+  "category": "Color Perception",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM.",
+      "url": "https://doi.org/10.1145/2598153.2598173",
+      "doi": "10.1145/2598153.2598173"
+    }
+  ],
+  "results": [
+    {
+      "id": "m13_0",
+      "index": 0,
+      "type": "float",
+      "name": "Luminance standard deviation",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            56.4449
+          ],
+          "description": "Low",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            56.445,
+            85.9416
+          ],
+          "description": "Medium",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r3",
+          "range": [
+            85.9417,
+            null
+          ],
+          "description": "High",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    }
+  ]
+}

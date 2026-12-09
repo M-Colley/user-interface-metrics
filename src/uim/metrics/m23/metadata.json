@@ -1,0 +1,44 @@
+{
+  "id": "m23",
+  "name": "Color blindness",
+  "description": "A physiologically-based model for simulation of color vision deficiency.",
+  "category": "Accessibility",
+  "evidence": 4,
+  "relevance": 5,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Machado, G.M., Oliveira, M.M., and Fernandes, L.A.F. (2009). A Physiologically-based Model for Simulation of Color Vision Deficiency. IEEE Transactions on Visualization and Computer Graphics, 15(6), 1291-1298.",
+      "url": "https://doi.org/10.1109/TVCG.2009.113",
+      "doi": "10.1109/TVCG.2009.113"
+    }
+  ],
+  "results": [
+    {
+      "id": "m23_0",
+      "index": 0,
+      "type": "b64",
+      "name": "Protanopia",
+      "description": "Red-green color blindness, lack of Long-wavelength (L, ~red) cone cells in the retina"
+    },
+    {
+      "id": "m23_1",
+      "index": 1,
+      "type": "b64",
+      "name": "Deuteranopia",
+      "description": "Red-green color blindness, lack of Medium-wavelength (M, ~green) cone cells in the retina"
+    },
+    {
+      "id": "m23_2",
+      "index": 2,
+      "type": "b64",
+      "name": "Tritanopia",
+      "description": "Blue-yellow color blindness, lack of Short-wavelength (S, ~blue) cone cells in the retina"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "m22",
+  "name": "White space",
+  "description": "The proportion of white space.",
+  "category": "Perceptual Fluency",
+  "evidence": 2,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": true,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Miniukovich, A. and De Angeli, A. (2015). Computation of Interface Aesthetics. In Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems (CHI '15), pp. 1163-1172. ACM.",
+      "url": "https://doi.org/10.1145/2702123.2702575",
+      "doi": "10.1145/2702123.2702575"
+    }
+  ],
+  "results": [
+    {
+      "id": "m22_0",
+      "index": 0,
+      "type": "float",
+      "name": "White space",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0.3402
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.3403,
+            0.6366
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            0.6367,
+            1
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    }
+  ]
+}

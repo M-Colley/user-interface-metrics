@@ -1,0 +1,257 @@
+"""
+Image utility functions.
+
+Images travel through UIM as PNG files encoded in Base64 (the format AIM 2
+used on the wire and in its metric interface). The helpers below convert
+between that representation, files, raw bytes, PIL images, and NumPy arrays.
+
+Derived from the AIM image utilities by Markku Laine (Aalto University).
+"""
+
+import base64
+import binascii
+import functools
+import pathlib
+from io import BytesIO
+
+import numpy as np
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from uim.common.constants import (
+    IMAGE_BACKGROUND_COLOR,
+    IMAGE_COMPRESS_LEVEL_PNG,
+    IMAGE_QUALITY_JPEG,
+    MAX_INPUT_PIXELS,
+    VIEWPORTS,
+    GUIType,
+)
+from uim.exceptions import ValidationError
+
+Image.MAX_IMAGE_PIXELS = MAX_INPUT_PIXELS
+
+ImageSource = str | bytes | pathlib.Path | Image.Image
+
+# ----------------------------------------------------------------------------
+# Encoding and decoding
+# ----------------------------------------------------------------------------
+
+
+def read_image(filepath: pathlib.Path | str) -> str:
+    """Read an image file and return its bytes encoded in Base64."""
+    return base64.b64encode(pathlib.Path(filepath).read_bytes()).decode("ascii")
+
+
+def write_image(image_base64: str, filepath: pathlib.Path | str) -> None:
+    """Write an image encoded in Base64 to a file."""
+    pathlib.Path(filepath).write_bytes(base64.b64decode(image_base64))
+
+
+def strip_data_url(data: str) -> str:
+    """Return the Base64 payload of a ``data:`` URL, or the input if it is not a data URL."""
+    if data.startswith("data:"):
+        header, _, payload = data.partition(",")
+        if ";base64" not in header:
+            raise ValidationError("Data URL must be Base64 encoded")
+        return payload
+    return data
+
+
+def b64decode_strict(image_base64: str) -> bytes:
+    """Decode Base64 and raise a ValidationError for malformed input."""
+    try:
+        return base64.b64decode(strip_data_url(image_base64), validate=True)
+    except (binascii.Error, ValueError) as err:
+        raise ValidationError(f"Invalid Base64 image data: {err}") from err
+
+
+def open_image(image_base64: str) -> Image.Image:
+    """Decode a Base64 image into a PIL image."""
+    try:
+        img = Image.open(BytesIO(b64decode_strict(image_base64)))
+        img.load()
+    except (UnidentifiedImageError, OSError) as err:
+        raise ValidationError(f"Unsupported or corrupt image: {err}") from err
+    except Image.DecompressionBombError as err:
+        raise ValidationError(str(err)) from err
+    return img
+
+
+def to_png_image_base64(
+    pil_image: Image.Image,
+    png_image_compress_level: int = IMAGE_COMPRESS_LEVEL_PNG,
+) -> str:
+    """Convert a PIL image to a PNG image encoded in Base64."""
+    buffer = BytesIO()
+    pil_image.save(buffer, format="PNG", compress_level=png_image_compress_level)
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def to_jpeg_image_base64(pil_image: Image.Image, jpeg_image_quality: int = IMAGE_QUALITY_JPEG) -> str:
+    """Convert a PIL image to a JPEG image encoded in Base64."""
+    buffer = BytesIO()
+    pil_image.save(buffer, format="JPEG", quality=jpeg_image_quality)
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def flatten_alpha(img: Image.Image) -> Image.Image:
+    """
+    Composite an image onto a white background and return an RGB image.
+
+    PIL's ``convert("RGB")`` drops the alpha channel without compositing, so a
+    transparent black pixel stays black. Compositing on white follows the
+    documented behaviour of the AIM metrics ("transparent -> white pixels").
+    """
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        background = Image.new("RGBA", rgba.size, (*IMAGE_BACKGROUND_COLOR, 255))
+        return Image.alpha_composite(background, rgba).convert("RGB")
+    return img.convert("RGB")
+
+
+def convert_image(png_image_base64: str, jpeg_image_quality: int = IMAGE_QUALITY_JPEG) -> str:
+    """
+    Convert a PNG image to a JPEG image, both encoded in Base64.
+
+    The conversion keeps the AIM 2 behaviour: PIL drops the alpha channel.
+    """
+    img_rgb = open_image(png_image_base64).convert("RGB")
+    return to_jpeg_image_base64(img_rgb, jpeg_image_quality=jpeg_image_quality)
+
+
+def base64_to_data(image_base64: str) -> np.ndarray:
+    """Convert a Base64 image to an RGB uint8 array of shape (height, width, 3)."""
+    return np.array(open_image(image_base64).convert("RGB"), dtype=np.uint8)
+
+
+@functools.lru_cache(maxsize=4)
+def rgb_array(image_base64: str) -> np.ndarray:
+    """
+    Cached, read-only RGB array of a Base64 image.
+
+    Metrics evaluated on the same input share one decode. Copy the array
+    before modifying it.
+    """
+    data = base64_to_data(image_base64)
+    data.flags.writeable = False
+    return data
+
+
+def image_size(image_base64: str) -> tuple[int, int]:
+    """Return (width, height) of a Base64 image without decoding the pixel data."""
+    try:
+        with Image.open(BytesIO(b64decode_strict(image_base64))) as img:
+            return img.size
+    except (UnidentifiedImageError, OSError) as err:
+        raise ValidationError(f"Unsupported or corrupt image: {err}") from err
+
+
+# ----------------------------------------------------------------------------
+# Input normalisation
+# ----------------------------------------------------------------------------
+
+
+def load_image(source: ImageSource) -> str:
+    """
+    Load an image from a path, raw bytes, a PIL image, a data URL, or Base64 text.
+
+    Returns:
+        PNG image encoded in Base64 (other formats are converted to PNG)
+    """
+    if isinstance(source, Image.Image):
+        return to_png_image_base64(source)
+    if isinstance(source, pathlib.Path) or (
+        isinstance(source, str) and not source.startswith("data:") and len(source) < 4096
+        and pathlib.Path(source).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
+    ):
+        raw = pathlib.Path(source).read_bytes()
+    elif isinstance(source, bytes):
+        raw = source
+    else:
+        raw = b64decode_strict(source)
+    try:
+        img = Image.open(BytesIO(raw))
+        img.load()
+    except Image.DecompressionBombError as err:
+        raise ValidationError(str(err)) from err
+    except (UnidentifiedImageError, OSError) as err:
+        raise ValidationError(f"Unsupported or corrupt image: {err}") from err
+    if img.format == "PNG":
+        return base64.b64encode(raw).decode("ascii")
+    return to_png_image_base64(img)
+
+
+def crop_image(
+    image_base64: str,
+    png_image_compress_level: int = IMAGE_COMPRESS_LEVEL_PNG,
+    gui_type: GUIType | int | str = GUIType.DESKTOP,
+) -> str:
+    """
+    Normalise an image to the canonical viewport of its GUI type.
+
+    Images smaller than the viewport are rejected. Larger images are scaled
+    so that they cover the viewport and then cropped from the top-left
+    corner, which keeps the above-the-fold region of full-page screenshots.
+    Images that already match the viewport are returned unchanged.
+
+    Args:
+        image_base64: Image encoded in Base64
+        png_image_compress_level: PNG compression level [0, 9]
+        gui_type: GUI type that selects the viewport (desktop 1280 x 800, mobile 390 x 844)
+
+    Returns:
+        PNG image encoded in Base64
+
+    Raises:
+        ValidationError: the image is smaller than the viewport or cannot be decoded
+    """
+    target_w, target_h = VIEWPORTS[GUIType.parse(gui_type)]
+    img = open_image(image_base64)
+    img_w, img_h = img.size
+    if img_w < target_w or img_h < target_h:
+        raise ValidationError(
+            f"Image is too small (min {target_w} x {target_h} pixels): {img_w} x {img_h} pixels"
+        )
+    if (img_w, img_h) == (target_w, target_h):
+        if img.format == "PNG":
+            return strip_data_url(image_base64)
+        return to_png_image_base64(img, png_image_compress_level=png_image_compress_level)
+    if img.mode not in ("RGB", "RGBA", "L", "LA"):
+        img = img.convert("RGBA")
+    scale = max(target_w / img_w, target_h / img_h)
+    resized = img.resize(
+        (max(target_w, round(img_w * scale)), max(target_h, round(img_h * scale))),
+        Image.Resampling.LANCZOS,
+    )
+    cropped = resized.crop((0, 0, target_w, target_h))
+    return to_png_image_base64(cropped, png_image_compress_level=png_image_compress_level)
+
+
+def fit_image(img: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Scale and centre-crop an image to ``size`` (used for previews and thumbnails)."""
+    return ImageOps.fit(img, size, Image.Resampling.LANCZOS)
+
+
+# ----------------------------------------------------------------------------
+# Comparison
+# ----------------------------------------------------------------------------
+
+
+def idiff(image_a_base64: str, image_b_base64: str) -> float:
+    """
+    Perceived difference between two colour images.
+
+    Returns:
+        Difference in [0, 1], where 0 = identical and 1 = completely different,
+        computed as 1 - (1 + SSIM) / 2 with the mean structural similarity index
+    """
+    from skimage.metrics import structural_similarity
+
+    a = base64_to_data(image_a_base64)
+    b = base64_to_data(image_b_base64)
+    if a.shape != b.shape:
+        return 1.0
+    data_range = max(int(a.max()), int(b.max())) - min(int(a.min()), int(b.min()))
+    if data_range == 0:
+        return 0.0 if np.array_equal(a, b) else 1.0
+    s = structural_similarity(a, b, channel_axis=-1, data_range=data_range)
+    return float(1 - (1 + s) / 2)

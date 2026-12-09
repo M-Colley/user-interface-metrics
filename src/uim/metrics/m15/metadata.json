@@ -1,0 +1,71 @@
+{
+  "id": "m15",
+  "name": "Colorfulness (Hasler and Süsstrunk)",
+  "description": "The colorfulness in natural images.",
+  "category": "Color Perception",
+  "evidence": 4,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Hasler, D. and Suesstrunk, S.E. (2003). Measuring Colorfulness in Natural Images. In Human Vision and Electronic Imaging VIII, 5007, 87-95. SPIE.",
+      "url": "https://doi.org/10.1117/12.477378",
+      "doi": "10.1117/12.477378"
+    }
+  ],
+  "results": [
+    {
+      "id": "m15_0",
+      "index": 0,
+      "type": "float",
+      "name": "Colorfulness",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            26.0989
+          ],
+          "description": "Less colorful",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            26.099,
+            54.1463
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            54.1464,
+            null
+          ],
+          "description": "More colorful",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    }
+  ]
+}

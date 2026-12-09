@@ -1,0 +1,85 @@
+{
+  "id": "m20",
+  "name": "Color harmony",
+  "description": "The closest harmonic color scheme and distance to it.",
+  "category": "Color Perception",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 0,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop"
+  ],
+  "references": [
+    {
+      "citation": "Cohen-Or, D., Sorkine, O., Gal, R., Leyvand, T., and Xu, Y.Q. (2006). Color Harmonization. ACM Transactions on Graphics, 25(3), 624-630.",
+      "url": "https://doi.org/10.1145/1141911.1141933",
+      "doi": "10.1145/1141911.1141933"
+    }
+  ],
+  "results": [
+    {
+      "id": "m20_0",
+      "index": 0,
+      "type": "float",
+      "name": "Distance to the closest harmonic template",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            259.2499
+          ],
+          "description": "Good",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            259.25,
+            3113.735
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            3113.7351,
+            null
+          ],
+          "description": "Poor",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m20_1",
+      "index": 1,
+      "type": "b64",
+      "name": "Harmonized image",
+      "description": "Harmonized image based on the closest harmonic template with minimal changes."
+    },
+    {
+      "id": "m20_2",
+      "index": 2,
+      "type": "b64",
+      "name": "Source and target hues",
+      "description": "The hue histogram of the image before and after harmonization."
+    }
+  ]
+}
