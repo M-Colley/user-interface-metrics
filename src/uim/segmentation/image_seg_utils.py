@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Image segmentation utility functions.
@@ -60,9 +59,7 @@ def gray_to_gradient(img):
 def binarization(org, grad_min, show=False, wait_key=0):
     grey = cv2.cvtColor(org, cv2.COLOR_BGR2GRAY)
     grad = gray_to_gradient(grey)  # get RoI with high gradient
-    rec, binary = cv2.threshold(
-        grad, grad_min, 255, cv2.THRESH_BINARY
-    )  # enhance the RoI
+    rec, binary = cv2.threshold(grad, grad_min, 255, cv2.THRESH_BINARY)  # enhance the RoI
     morph = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, (3, 3))  # remove noises
     if show:
         cv2.imshow("Binary", morph)
@@ -103,9 +100,7 @@ def draw_bounding_box(
     board = org.copy()
     for compo in components:
         bbox = compo.put_bbox()
-        board = cv2.rectangle(
-            board, (bbox[0], bbox[1]), (bbox[2], bbox[3]), color, line
-        )
+        board = cv2.rectangle(board, (bbox[0], bbox[1]), (bbox[2], bbox[3]), color, line)
     if show:
         cv2.imshow(name, board)
         if wait_key is not None:
@@ -382,18 +377,12 @@ class Component:
             # up, bottom: (column_index, min/max row border) detect range of each column
             if point[1] not in border_up or border_up[point[1]] > point[0]:
                 border_up[point[1]] = point[0]
-            if (
-                point[1] not in border_bottom
-                or border_bottom[point[1]] < point[0]
-            ):
+            if point[1] not in border_bottom or border_bottom[point[1]] < point[0]:
                 border_bottom[point[1]] = point[0]
             # left, right: (row_index, min/max column border) detect range of each row
             if point[0] not in border_left or border_left[point[0]] > point[1]:
                 border_left[point[0]] = point[1]
-            if (
-                point[0] not in border_right
-                or border_right[point[0]] < point[1]
-            ):
+            if point[0] not in border_right or border_right[point[0]] < point[1]:
                 border_right[point[0]] = point[1]
 
         boundary = [border_up, border_bottom, border_left, border_right]
@@ -451,10 +440,7 @@ class Component:
                 # the degree of surface changing
                 depth += difference
                 # ignore noise at the start of each direction
-                if (
-                    i / len(border) < 0.08
-                    and (dent_direction[n] * difference) / adj_side > 0.5
-                ):
+                if i / len(border) < 0.08 and (dent_direction[n] * difference) / adj_side > 0.5:
                     depth = 0  # reset
 
                 # print(border[i][1], i / len(border), depth, (dent_direction[n] * difference) / adj_side)
@@ -474,10 +460,7 @@ class Component:
                     abnm = 0
 
                 # if sunken and the surface changing is large, then counted as pit
-                if (
-                    dent_direction[n] * depth < 0
-                    and abs(depth) / adj_side > 0.15
-                ):
+                if dent_direction[n] * depth < 0 and abs(depth) / adj_side > 0.15:
                     pit += 1
                     continue
 
@@ -514,10 +497,7 @@ class Component:
         # horizontally
         slim = 0
         for i in range(self.width):
-            if (
-                abs(self.boundary[1][i][1] - self.boundary[0][i][1])
-                <= min_line_thickness
-            ):
+            if abs(self.boundary[1][i][1] - self.boundary[0][i][1]) <= min_line_thickness:
                 slim += 1
         if slim / len(self.boundary[0]) > 0.93:
             self.line_ = True
@@ -525,10 +505,7 @@ class Component:
         # vertically
         slim = 0
         for i in range(self.height):
-            if (
-                abs(self.boundary[2][i][1] - self.boundary[3][i][1])
-                <= min_line_thickness
-            ):
+            if abs(self.boundary[2][i][1] - self.boundary[3][i][1]) <= min_line_thickness:
                 slim += 1
         if slim / len(self.boundary[2]) > 0.93:
             self.line_ = True
@@ -609,9 +586,7 @@ def rm_contained_compos_not_in_block(compos):
     return new_compos
 
 
-def rm_line(
-    binary, max_line_thickness, min_line_length_ratio, show=False, wait_key=0
-):
+def rm_line(binary, max_line_thickness, min_line_length_ratio, show=False, wait_key=0):
     def is_valid_line(line):
         line_length = 0
         line_gap = 0
@@ -682,10 +657,7 @@ def compo_filter(compos, min_area, img_shape):
         if (
             ratio_h > 50
             or ratio_w > 40
-            or (
-                min(compo.height, compo.width) < 8
-                and max(ratio_h, ratio_w) > 10
-            )
+            or (min(compo.height, compo.width) < 8 and max(ratio_h, ratio_w) > 10)
         ):
             continue
         compos_new.append(compo)
@@ -734,10 +706,7 @@ def is_block(clip, thread):
 def compo_block_recognition(binary, compos, block_side_length=0.15):
     height, width = binary.shape
     for compo in compos:
-        if (
-            compo.height / height > block_side_length
-            and compo.width / width > block_side_length
-        ):
+        if compo.height / height > block_side_length and compo.width / width > block_side_length:
             clip = compo.compo_clipping(binary)
             if is_block(clip, thread=0.15):
                 compo.category = "Block"
@@ -784,15 +753,11 @@ def component_detection(
                 # region = util.boundary_bfs_connected_area(binary, i, j, mask)
 
                 mask_copy = mask.copy()
-                ff = cv2.floodFill(
-                    binary, mask, (j, i), None, 0, 0, cv2.FLOODFILL_MASK_ONLY
-                )
+                ff = cv2.floodFill(binary, mask, (j, i), None, 0, 0, cv2.FLOODFILL_MASK_ONLY)
                 if ff[0] < min_obj_area:
                     continue
                 mask_copy = mask - mask_copy
-                region = np.reshape(
-                    cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2)
-                )
+                region = np.reshape(cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2))
                 region = [(p[1], p[0]) for p in region]
 
                 # filter out some compos
@@ -813,9 +778,7 @@ def component_detection(
 
                 if rec_detect:
                     # rectangle check
-                    if component.compo_is_rectangle(
-                        min_rec_evenness, max_dent_ratio
-                    ):
+                    if component.compo_is_rectangle(min_rec_evenness, max_dent_ratio):
                         component.rect_ = True
                         compos_rec.append(component)
                     else:
@@ -882,9 +845,7 @@ def nested_components_detection(
                 if ff[0] < 500:
                     continue
                 mask_copy = mask - mask_copy
-                region = np.reshape(
-                    cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2)
-                )
+                region = np.reshape(cv2.findNonZero(mask_copy[1:-1, 1:-1]), (-1, 2))
                 region = [(p[1], p[0]) for p in region]
 
                 compo = Component(region, grey.shape)
@@ -902,9 +863,7 @@ def nested_components_detection(
                 if compo.compo_is_line(line_thickness):
                     continue
                 # ignore non-rectangle as blocks must be rectangular
-                if not compo.compo_is_rectangle(
-                    min_rec_evenness, max_dent_ratio
-                ):
+                if not compo.compo_is_rectangle(min_rec_evenness, max_dent_ratio):
                     continue
                 # if block.height/row < min_block_height_ratio:
                 #     continue
@@ -949,9 +908,7 @@ def nesting_inspection(
                 max_dent_ratio=max_dent_ratio,
                 show=show,
             )
-            cvt_compos_relative_pos(
-                n_compos, compo.bbox.col_min, compo.bbox.row_min
-            )
+            cvt_compos_relative_pos(n_compos, compo.bbox.col_min, compo.bbox.row_min)
 
             for n_compo in n_compos:
                 if n_compo.redundant:
@@ -975,8 +932,6 @@ def transform_img(image: np.ndarray, image_shape) -> np.ndarray:
         resized and normalized array of image
     """
     image_resized: np.ndarray = cv2.resize(image, image_shape[:2])
-    image_resized_normalized: np.ndarray = (image_resized / 255).astype(
-        "float32"
-    )
+    image_resized_normalized: np.ndarray = (image_resized / 255).astype("float32")
     image_resized_normalized = np.array([image_resized_normalized])
     return image_resized_normalized

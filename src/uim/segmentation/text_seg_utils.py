@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Text segmentation utility functions.
@@ -55,9 +54,7 @@ class Text:
             cv2.destroyWindow("text")
 
 
-def visualize_texts(
-    org_img, texts, color=(0, 0, 255), line=2, show=False, write_path=None
-):
+def visualize_texts(org_img, texts, color=(0, 0, 255), line=2, show=False, write_path=None):
     img = org_img.copy()
     for text in texts:
         text.visualize_element(img, color=color, line=line)

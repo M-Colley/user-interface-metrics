@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for the 'Dynamic clusters' metric (m12).
@@ -12,15 +11,16 @@ Tests for the 'Dynamic clusters' metric (m12).
 
 # Standard library modules
 import pathlib
-from typing import Any, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import pytest
 
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
+
 # First-party modules
 from uim.common import image_utils
 from uim.metrics.m12.m12_dynamic_clusters import Metric
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -46,9 +46,7 @@ __version__ = "1.0"
         ("wikipedia.org_website.png", [92]),
     ],
 )
-def test_dynamic_clusters_desktop(
-    input_value: str, expected_results: List[Any]
-) -> None:
+def test_dynamic_clusters_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test dynamic clusters metric (desktop GUIs).
 
@@ -57,17 +55,13 @@ def test_dynamic_clusters_desktop(
         expected_results: Expected results (list of measures)
     """
     # Build GUI image file path
-    gui_image_filepath: pathlib.Path = (
-        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-    )
+    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
     # Read GUI image (PNG)
     gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
 
     # Execute metric
-    result: Optional[List[Union[int, float, str]]] = Metric.execute_metric(
-        gui_image_png_base64
-    )
+    result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
     if result is not None and isinstance(result[0], int):

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -41,7 +40,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -79,9 +78,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -120,9 +119,7 @@ class Metric(UIMMetricInterface):
         # The observer parameter is the aperture angle of the observer.
         # The observer types are: {“2”, “10”, “R”}, The default value is "2".
         # Reference: https://en.wikipedia.org/wiki/Standard_illuminant
-        lab: np.ndarray = color.rgb2lab(
-            img_rgb_nparray, illuminant="D65", observer="2"
-        )
+        lab: np.ndarray = color.rgb2lab(img_rgb_nparray, illuminant="D65", observer="2")
 
         # Get LAB
         L: np.ndarray = lab[:, :, 0]

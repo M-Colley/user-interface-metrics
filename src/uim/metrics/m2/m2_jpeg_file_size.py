@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -61,7 +60,7 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 from pydantic import HttpUrl
@@ -100,9 +99,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 

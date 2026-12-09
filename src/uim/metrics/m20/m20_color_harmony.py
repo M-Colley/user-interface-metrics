@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -40,7 +39,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -84,7 +83,7 @@ class Metric(UIMMetricInterface):
     # Private constants
     # Harmonic templates on the hue wheel based on [1] (see the appendix)
     # List of sectors (center, width)
-    _HUE_TEMPLATES: Dict[str, List[Tuple]] = {
+    _HUE_TEMPLATES: dict[str, list[tuple]] = {
         "i": [(0.00, 0.05)],
         "V": [(0.00, 0.26)],
         "L": [(0.00, 0.05), (0.25, 0.22)],
@@ -101,9 +100,7 @@ class Metric(UIMMetricInterface):
 
     # Private methods
     @classmethod
-    def _get_sectors(
-        cls, template_type: str, alpha: Union[float, int]
-    ) -> List[HueSector]:
+    def _get_sectors(cls, template_type: str, alpha: float | int) -> list[HueSector]:
         """
         Compute Shannon entropies of all the subbands.
 
@@ -116,7 +113,7 @@ class Metric(UIMMetricInterface):
             A list of HueSectors for the template
         """
         # Compute sectors
-        sectors: List[HueSector] = []
+        sectors: list[HueSector] = []
         for t in cls._HUE_TEMPLATES[template_type]:
             center: float = t[0] * 360 + float(alpha)
             width: float = t[1] * 360
@@ -126,7 +123,7 @@ class Metric(UIMMetricInterface):
         return sectors
 
     @classmethod
-    def _get_schemes(cls, X: np.ndarray) -> Tuple[str, Dict]:
+    def _get_schemes(cls, X: np.ndarray) -> tuple[str, dict]:
         """
         Compute closest scheme templates.
 
@@ -139,7 +136,7 @@ class Metric(UIMMetricInterface):
         """
 
         N: int = 360
-        template_types: List[str] = list(cls._HUE_TEMPLATES.keys())
+        template_types: list[str] = list(cls._HUE_TEMPLATES.keys())
         num_tamplates: int = len(template_types)
         F_matrix: np.ndarray = np.zeros((num_tamplates, N))
 
@@ -147,7 +144,7 @@ class Metric(UIMMetricInterface):
         for i in range(num_tamplates):
             m: str = template_types[i]
             for alpha in range(N):
-                sectors: List[HueSector] = cls._get_sectors(m, alpha)
+                sectors: list[HueSector] = cls._get_sectors(m, alpha)
                 harmomic_scheme: HarmonicScheme = HarmonicScheme(sectors)
                 F_matrix[i, alpha] = harmomic_scheme.harmony_score(X)
 
@@ -156,7 +153,7 @@ class Metric(UIMMetricInterface):
         best_m: str = template_types[best_m_idx]
 
         # Compute the best alpha for each template
-        harmomic_schemes: Dict = {}
+        harmomic_schemes: dict = {}
         for key in cls._HUE_TEMPLATES.keys():
             harmomic_schemes[key] = {
                 "alpha": 0,
@@ -174,9 +171,7 @@ class Metric(UIMMetricInterface):
 
             # build best scheme
             sectors = cls._get_sectors(scheme_m, scheme_alpha)
-            harmomic_schemes[scheme_m]["harmonic_scheme"] = HarmonicScheme(
-                sectors
-            )
+            harmomic_schemes[scheme_m]["harmonic_scheme"] = HarmonicScheme(sectors)
 
         return best_m, harmomic_schemes
 
@@ -186,9 +181,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -221,9 +216,7 @@ class Metric(UIMMetricInterface):
         # Compute the best harmonic scheme and distance
         best_m, all_harmomic_scheme = cls._get_schemes(img_hsv_arr)
         # Get best scheme
-        best_harmomic_scheme: HarmonicScheme = all_harmomic_scheme[best_m][
-            "harmonic_scheme"
-        ]
+        best_harmomic_scheme: HarmonicScheme = all_harmomic_scheme[best_m]["harmonic_scheme"]
         # Get best distance
         best_distance: float = float(all_harmomic_scheme[best_m]["distance"])
 
@@ -233,9 +226,7 @@ class Metric(UIMMetricInterface):
         )
 
         # Convert shifted HSV image (array) to RGB image (array)
-        shifted_img_rgb_arr: np.ndarray = cv2.cvtColor(
-            shifted_img_hsv_arr, cv2.COLOR_HSV2RGB
-        )
+        shifted_img_rgb_arr: np.ndarray = cv2.cvtColor(shifted_img_hsv_arr, cv2.COLOR_HSV2RGB)
 
         # Convert shifted RGB image (array) to RGB image (pillow image)
         shifted_im: Image.Image = Image.fromarray(shifted_img_rgb_arr)

@@ -1,5 +1,4 @@
 # Standard library modules
-from typing import Any, List, Tuple
 
 # Third-party modules
 import keras.backend as K
@@ -22,9 +21,7 @@ from keras.models import Model
 from uim.metrics.m30.xception_custom import Xception_wrapper
 
 
-def decoder_block_timedist(
-    x: Layer, dil_rate: Tuple = (2, 2), dec_filt: int = 1024
-) -> Layer:
+def decoder_block_timedist(x: Layer, dil_rate: tuple = (2, 2), dec_filt: int = 1024) -> Layer:
     # Dilated convolutions
     x = TimeDistributed(
         Conv2D(
@@ -87,15 +84,13 @@ def decoder_block_timedist(
     x = TimeDistributed(UpSampling2D((4, 4), interpolation="bilinear"))(x)
 
     # Final conv to get to a heatmap
-    x = TimeDistributed(
-        Conv2D(1, kernel_size=1, padding="same", activation="relu")
-    )(x)
+    x = TimeDistributed(Conv2D(1, kernel_size=1, padding="same", activation="relu"))(x)
 
     return x
 
 
 def xception_se_lstm(
-    input_shape: Tuple = (240, 320, 3),
+    input_shape: tuple = (240, 320, 3),
     conv_filters: int = 256,
     lstm_filters: int = 512,
     verbose: bool = True,
@@ -125,11 +120,9 @@ def xception_se_lstm(
     )
 
     ### DECODER ###
-    outs_dec: Layer = decoder_block_timedist(
-        x, dil_rate=(2, 2), dec_filt=conv_filters
-    )
+    outs_dec: Layer = decoder_block_timedist(x, dil_rate=(2, 2), dec_filt=conv_filters)
 
-    outs_final: List[Layer] = [outs_dec] * n_outs
+    outs_final: list[Layer] = [outs_dec] * n_outs
     m: Model = Model(inp, outs_final)
     if verbose:
         m.summary()
@@ -145,9 +138,7 @@ def se_lstm_block_timedist(
 ) -> Layer:
 
     inp_rep: Layer = Lambda(
-        lambda y: K.repeat_elements(
-            K.expand_dims(y, axis=1), nb_timestep, axis=1
-        ),
+        lambda y: K.repeat_elements(K.expand_dims(y, axis=1), nb_timestep, axis=1),
         lambda s: (s[0], nb_timestep) + s[1:],
     )(inp)
     x: Layer = TimeDistributed(GlobalAveragePooling2D())(inp_rep)
@@ -205,7 +196,7 @@ def xception_se_lstm_nodecoder(
     )
 
     ### DECODER ###
-    dil_rate: Tuple = (2, 2)
+    dil_rate: tuple = (2, 2)
     x = TimeDistributed(
         Conv2D(
             conv_filters,

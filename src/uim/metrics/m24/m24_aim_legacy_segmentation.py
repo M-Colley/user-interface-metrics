@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -41,7 +40,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -63,7 +62,9 @@ from uim.metrics.m24 import utils
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale"
+__author__ = (
+    "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale"
+)
 __date__ = "2022-08-05"
 __email__ = "markku.laine@aalto.fi"
 __version__ = "2.0"
@@ -94,9 +95,7 @@ class Metric(UIMMetricInterface):
 
         BW = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 
-        ret, thresh = cv2.threshold(
-            BW, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
-        )
+        ret, thresh = cv2.threshold(BW, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 
         denoised = rank.median(BW, disk(5))
         gradient_denoised = rank.gradient(denoised, disk(1))
@@ -110,24 +109,14 @@ class Metric(UIMMetricInterface):
         sobel_8u = np.uint8(abs_sobel64f)
         img_canny = canny(BW)
 
-        contours_thresh, _ = cv2.findContours(
-            thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
-        contours_0, _ = cv2.findContours(
-            gradient_0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
-        contours_1, _ = cv2.findContours(
-            gradient_1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
-        contours_2, _ = cv2.findContours(
-            gradient_2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
+        contours_thresh, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        contours_0, _ = cv2.findContours(gradient_0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        contours_1, _ = cv2.findContours(gradient_1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        contours_2, _ = cv2.findContours(gradient_2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         contours_denoised, _ = cv2.findContours(
             gradient_denoised, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
         )
-        contours_sobel, _ = cv2.findContours(
-            sobel_8u, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
+        contours_sobel, _ = cv2.findContours(sobel_8u, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         contours_canny, _ = cv2.findContours(
             img_as_ubyte(img_canny), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
         )
@@ -145,15 +134,11 @@ class Metric(UIMMetricInterface):
         if cls._BOUNDING_BOX:
             bbox = utils.remove_overlaps(contours)
             for bb in bbox:
-                temp = cv2.rectangle(
-                    temp, (bb.x1, bb.y1), (bb.x2, bb.y2), (255, 255, 255), 1
-                )
+                temp = cv2.rectangle(temp, (bb.x1, bb.y1), (bb.x2, bb.y2), (255, 255, 255), 1)
 
         for c in contours_thresh:
             x, y, w, h = cv2.boundingRect(c)
-            temp = cv2.rectangle(
-                temp, (x, y), (x + w, y + h), (255, 255, 255), 1
-            )
+            temp = cv2.rectangle(temp, (x, y), (x + w, y + h), (255, 255, 255), 1)
 
         # Horizontal Blurring filter
         size: int = cls._H_BLUR
@@ -163,9 +148,7 @@ class Metric(UIMMetricInterface):
 
         # Apply horizontal blurring here
         temp = cv2.filter2D(temp, -1, kmb)
-        contours_all_h, _ = cv2.findContours(
-            temp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
+        contours_all_h, _ = cv2.findContours(temp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 
         # Vertical Blurring filter
         size = cls._V_BLUR
@@ -175,9 +158,7 @@ class Metric(UIMMetricInterface):
 
         # Apply vertical blurring here
         temp = cv2.filter2D(temp, -1, kmb)
-        contours_all_v, _ = cv2.findContours(
-            temp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-        )
+        contours_all_v, _ = cv2.findContours(temp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 
         return contours_all_v, contours_all_h
 
@@ -187,9 +168,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -256,16 +237,14 @@ class Metric(UIMMetricInterface):
             cv2.destroyAllWindows()
 
         # Convert output segmented array Pillow Image
-        img_out_rgb_nparray: np.ndarray = cv2.cvtColor(
-            img_out_bgr_nparray, cv2.COLOR_BGR2RGB
-        )
+        img_out_rgb_nparray: np.ndarray = cv2.cvtColor(img_out_bgr_nparray, cv2.COLOR_BGR2RGB)
         img_out: Image.Image = Image.fromarray(img_out_rgb_nparray)
 
         # Convert output segmented image to b64 (str)
         img_b64: str = image_utils.to_png_image_base64(img_out)
 
         # Result
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "segments": elements,
             "img_shape": list(img_out_rgb_nparray.shape),
             "img_b64": img_b64,

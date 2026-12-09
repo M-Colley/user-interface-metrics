@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -56,7 +55,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -93,9 +92,7 @@ class Metric(UIMMetricInterface):
     # lower number (e.g., 2) can be used if another source recommends it.
     _COLOR_REDUCTION_THRESHOLD_DESKTOP: int = 5
     _COLOR_REDUCTION_THRESHOLD_MOBILE: int = 5
-    _CLUSTER_REDUCTION_THRESHOLD: int = (
-        5  # only clusters containing more than 5 values are counted
-    )
+    _CLUSTER_REDUCTION_THRESHOLD: int = 5  # only clusters containing more than 5 values are counted
     _DISTANCE_THRESHOLD: int = 3  # if the distance in all color components is less than 3, two colors are united in the same cluster
 
     # Public methods
@@ -104,7 +101,7 @@ class Metric(UIMMetricInterface):
         cls,
         img_rgb: Image.Image,
         gui_type: int = GUI_TYPE_DESKTOP,
-    ) -> List:
+    ) -> list:
         """
         Get dynamic clusters of the input image.
 
@@ -128,29 +125,25 @@ class Metric(UIMMetricInterface):
         total_pixels: int = img_rgb.width * img_rgb.height
 
         # Get RGB color histogram
-        rgb_color_histogram: List[Tuple[int, Tuple]] = img_rgb.getcolors(
-            maxcolors=total_pixels
-        )
-        frequency: List = []
+        rgb_color_histogram: list[tuple[int, tuple]] = img_rgb.getcolors(maxcolors=total_pixels)
+        frequency: list = []
 
         # Create list from histogram
         for h in list(rgb_color_histogram):
             h_count, h_rgb = h
             rc, gc, bc = h_rgb
-            add: List = [rc, gc, bc, h_count]
+            add: list = [rc, gc, bc, h_count]
             frequency.append(add)
 
         # Only color points with enough presence
-        frequency = list(
-            filter(lambda e: e[3] > color_reduction_threshold, frequency)
-        )
+        frequency = list(filter(lambda e: e[3] > color_reduction_threshold, frequency))
         # Sort the pixels on frequency; this way we can cut the while loop short.
         # Note: Order of proccesing the clusters may change the result.
         # The paper does not contain any recommendations. Here the order is fixed as follows:
         frequency = sorted(frequency, key=lambda e: (e[3], e[2], e[1], e[0]))
 
         # Create first cluster
-        center_of_clusters: List = []
+        center_of_clusters: list = []
         add = [
             frequency[0][0],
             frequency[0][1],
@@ -180,35 +173,28 @@ class Metric(UIMMetricInterface):
                 # If a cluster is close enough, add this color and recalculate the cluster. Now the color goes to
                 # the first cluster fulfilling this. There is no indication in the paper that it should be the first
                 # cluster meeting the requirement or the closest cluster.
-                distance: float = float(
-                    np.linalg.norm(point_freq - point_center)
-                )
+                distance: float = float(np.linalg.norm(point_freq - point_center))
                 if distance <= cls._DISTANCE_THRESHOLD:
-                    new_count: int = int(
-                        center_of_clusters[center][3] + frequency[k][3]
-                    )
-                    new_center: List[int] = [
+                    new_count: int = int(center_of_clusters[center][3] + frequency[k][3])
+                    new_center: list[int] = [
                         int(
                             (
                                 point_freq[0] * frequency[k][3]
-                                + point_center[0]
-                                * center_of_clusters[center][3]
+                                + point_center[0] * center_of_clusters[center][3]
                             )
                             / new_count
                         ),
                         int(
                             (
                                 point_freq[1] * frequency[k][3]
-                                + point_center[1]
-                                * center_of_clusters[center][3]
+                                + point_center[1] * center_of_clusters[center][3]
                             )
                             / new_count
                         ),
                         int(
                             (
                                 point_freq[2] * frequency[k][3]
-                                + point_center[2]
-                                * center_of_clusters[center][3]
+                                + point_center[2] * center_of_clusters[center][3]
                             )
                             / new_count
                         ),
@@ -234,7 +220,7 @@ class Metric(UIMMetricInterface):
                 center_of_clusters.append(add)
 
         # Only keep clusters with more than cls._CLUSTER_REDUCTION_THRESHOLD color entries
-        new_center_of_clusters: List = []
+        new_center_of_clusters: list = []
         for x in range(len(center_of_clusters)):
             if center_of_clusters[x][4] > cls._CLUSTER_REDUCTION_THRESHOLD:
                 new_center_of_clusters.append(center_of_clusters[x])
@@ -246,9 +232,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -271,7 +257,7 @@ class Metric(UIMMetricInterface):
         img_rgb: Image.Image = img.convert("RGB")
 
         # Get dynamic clusters of the input image
-        center_of_clusters: List = cls.get_dynamic_clusters(img_rgb, gui_type)
+        center_of_clusters: list = cls.get_dynamic_clusters(img_rgb, gui_type)
 
         # Number of dynamic clusters
         count_dynamic_cluster: int = int(len(center_of_clusters))

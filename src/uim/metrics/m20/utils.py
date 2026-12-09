@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Color harmony utility functions.
@@ -13,7 +12,6 @@ Some codes are imported and adopted from https://github.com/tartarskunk/ColorHar
 
 # Standard library modules
 from io import BytesIO
-from typing import List, Union
 
 # Third-party modules
 import cv2
@@ -55,9 +53,7 @@ def deg_distance(deg_arr: np.ndarray, deg_float: float) -> np.ndarray:
     return d
 
 
-def normalized_gaussian(
-    X: np.ndarray, mu: Union[int, float], S: np.ndarray
-) -> np.ndarray:
+def normalized_gaussian(X: np.ndarray, mu: int | float, S: np.ndarray) -> np.ndarray:
     """
     Compute normalized gaussian for an input array.
 
@@ -83,11 +79,11 @@ def normalized_gaussian(
 
 
 class HueSector:
-    def __init__(self, center: Union[int, float], width: Union[int, float]):
+    def __init__(self, center: int | float, width: int | float):
         # In Degree [0,2 pi)
-        self.center: Union[int, float] = center
-        self.width: Union[int, float] = width
-        self.border: List[Union[float, int]] = [
+        self.center: int | float = center
+        self.width: int | float = width
+        self.border: list[float | int] = [
             (self.center - self.width / 2),
             (self.center + self.width / 2),
         ]
@@ -119,13 +115,13 @@ class HueSector:
 
 
 class HarmonicScheme:
-    def __init__(self, sectors: List[HueSector]):
+    def __init__(self, sectors: list[HueSector]):
         # sectors
-        self.sectors: List[HueSector] = sectors
+        self.sectors: list[HueSector] = sectors
 
     def hue_distance(self, H: np.ndarray) -> np.ndarray:
         # hue distance
-        H_dis: List[np.ndarray] = []
+        H_dis: list[np.ndarray] = []
         for i in range(len(self.sectors)):
             sector: HueSector = self.sectors[i]
             H_dis.append(sector.distance_to_border(H))
@@ -151,18 +147,14 @@ class HarmonicScheme:
         Y: np.ndarray = X.copy()
         H: np.ndarray = X[:, :, 0].astype(np.int32) * 2
 
-        H_d2b: List[np.ndarray] = [
-            sector.distance_to_border(H) for sector in self.sectors
-        ]
+        H_d2b: list[np.ndarray] = [sector.distance_to_border(H) for sector in self.sectors]
         H_d2b_arr: np.ndarray = np.asarray(H_d2b)
 
         H_cls: np.ndarray = np.argmin(H_d2b_arr, axis=0)
 
         if num_superpixels != -1:
-            SEEDS: cv2.ximgproc_SuperpixelSEEDS = (
-                cv2.ximgproc.createSuperpixelSEEDS(
-                    X.shape[1], X.shape[0], X.shape[2], num_superpixels, 10
-                )
+            SEEDS: cv2.ximgproc_SuperpixelSEEDS = cv2.ximgproc.createSuperpixelSEEDS(
+                X.shape[1], X.shape[0], X.shape[2], num_superpixels, 10
             )
             SEEDS.iterate(X, 4)
 
@@ -173,10 +165,10 @@ class HarmonicScheme:
                 s: float = float(np.average(H_cls[labels == i]))
                 H_cls[labels == i] = 1 if s > 0.5 else 0
 
-        H_ctr: np.ndarray = np.zeros((H.shape))
-        H_wid: np.ndarray = np.zeros((H.shape))
-        H_d2c: np.ndarray = np.zeros((H.shape))
-        H_dir: np.ndarray = np.zeros((H.shape))
+        H_ctr: np.ndarray = np.zeros(H.shape)
+        H_wid: np.ndarray = np.zeros(H.shape)
+        H_d2c: np.ndarray = np.zeros(H.shape)
+        H_dir: np.ndarray = np.zeros(H.shape)
 
         for i in range(len(self.sectors)):
             sector: HueSector = self.sectors[i]
@@ -253,8 +245,8 @@ def plot_histogram(
     # Compute angels of shadow, template types
     shadow_histo: np.ndarray = np.array([0.0] * N)
     for sector in harmonic_scheme.sectors:
-        sector_center: Union[int, float] = sector.center
-        sector_width: Union[int, float] = sector.width
+        sector_center: int | float = sector.center
+        sector_width: int | float = sector.width
         end: int = int((sector_center + sector_width / 2) % 360)
         start: int = int((sector_center - sector_width / 2) % 360)
 
@@ -268,9 +260,7 @@ def plot_histogram(
     fig: matplotlib.figure.Figure = plt.figure(figsize=(6.4, 8))
     ax = fig.add_subplot(111, projection="polar")
     # add hue histogram
-    ax.bar(
-        theta, hue_histo, width=width, bottom=0.0, color=hue_colors, alpha=1.0
-    )
+    ax.bar(theta, hue_histo, width=width, bottom=0.0, color=hue_colors, alpha=1.0)
     # add guidline
     guide_histo: np.ndarray = np.array([0.05] * N)
     ax.bar(
@@ -297,9 +287,7 @@ def plot_histogram(
     return fig
 
 
-def get_img_from_fig(
-    fig: matplotlib.figure.Figure, dpi: int = 100
-) -> np.ndarray:
+def get_img_from_fig(fig: matplotlib.figure.Figure, dpi: int = 100) -> np.ndarray:
     """
     Return a matplotlib figure as a numpy array.
 

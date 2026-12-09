@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -57,7 +56,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -94,18 +93,14 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    _W_LEVELS: int = (
-        3  # the number of spatial scales for the subband decomposition
-    )
+    _W_LEVELS: int = 3  # the number of spatial scales for the subband decomposition
     _WGHT_CHROM: float = 0.0625  # the weight on chrominance
     _WOR: int = 4  # the number of orientations for the subband decomposition
-    _ZERO_THRESHOLD: float = (
-        0.008  # threshold to consider an array as a zeros array
-    )
+    _ZERO_THRESHOLD: float = 0.008  # threshold to consider an array as a zeros array
 
     # Private methods
     @classmethod
-    def _band_entropy(cls, map_: np.ndarray) -> List[float]:
+    def _band_entropy(cls, map_: np.ndarray) -> list[float]:
         """
         Compute Shannon entropies of all the subbands.
 
@@ -116,9 +111,7 @@ class Metric(UIMMetricInterface):
             A list containing Shannon entropies of all the subbands
         """
         # Decompose the image into subbands
-        SFpyr = pt.pyramids.SteerablePyramidFreq(
-            map_, height=cls._W_LEVELS, order=cls._WOR - 1
-        )
+        SFpyr = pt.pyramids.SteerablePyramidFreq(map_, height=cls._W_LEVELS, order=cls._WOR - 1)
         S = SFpyr.pyr_coeffs
 
         en_band = []
@@ -133,9 +126,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -170,7 +163,7 @@ class Metric(UIMMetricInterface):
         b: np.ndarray = lab_float[:, :, 2]
 
         # Compute subband entropy for the luminance channel
-        en_band: List[float] = cls._band_entropy(L)
+        en_band: list[float] = cls._band_entropy(L)
         clutter_se: float = float(np.mean(en_band))
 
         # Compute subband entropy for the chrominance channels

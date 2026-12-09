@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -52,7 +51,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -94,9 +93,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -127,42 +126,34 @@ class Metric(UIMMetricInterface):
         total_pixels: int = img_hsv.width * img_hsv.height
 
         # Set color reduction threshold
-        color_reduction_threshold: int = int(
-            total_pixels * cls._COLOR_REDUCTION_THRESHOLD_RATIO
-        )
+        color_reduction_threshold: int = int(total_pixels * cls._COLOR_REDUCTION_THRESHOLD_RATIO)
 
         # Get Hue color histogram
         im_h = Image.fromarray(img_hsv_arr[:, :, 0], "L")
-        h_color_histogram: List[Tuple[int, int]] = im_h.getcolors(
-            maxcolors=total_pixels
-        )
+        h_color_histogram: list[tuple[int, int]] = im_h.getcolors(maxcolors=total_pixels)
 
         # Get Saturation color histogram
         im_s = Image.fromarray(img_hsv_arr[:, :, 1], "L")
-        s_color_histogram: List[Tuple[int, int]] = im_s.getcolors(
-            maxcolors=total_pixels
-        )
+        s_color_histogram: list[tuple[int, int]] = im_s.getcolors(maxcolors=total_pixels)
 
         # Get Value color histogram
         im_v = Image.fromarray(img_hsv_arr[:, :, 2], "L")
-        v_color_histogram: List[Tuple[int, int]] = im_v.getcolors(
-            maxcolors=total_pixels
-        )
+        v_color_histogram: list[tuple[int, int]] = im_v.getcolors(maxcolors=total_pixels)
 
         # Color reduction
-        hue_values: List[Tuple[int, int]] = list(
+        hue_values: list[tuple[int, int]] = list(
             filter(
                 lambda hist: hist[0] > color_reduction_threshold,
                 h_color_histogram,
             )
         )
-        saturation_values: List[Tuple[int, int]] = list(
+        saturation_values: list[tuple[int, int]] = list(
             filter(
                 lambda hist: hist[0] > color_reduction_threshold,
                 s_color_histogram,
             )
         )
-        value_values: List[Tuple[int, int]] = list(
+        value_values: list[tuple[int, int]] = list(
             filter(
                 lambda hist: hist[0] > color_reduction_threshold,
                 v_color_histogram,

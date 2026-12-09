@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 AIM legacy segmentation utility functions.
@@ -19,7 +18,9 @@ import scipy.spatial as spatial
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale"
+__author__ = (
+    "Amir Hossein Kargaran, Markku Laine, Khushhall Chandra Mahajan, Janin Koch, Samuli De Pascale"
+)
 __date__ = "2022-08-05"
 __email__ = "markku.laine@aalto.fi"
 __version__ = "2.0"
@@ -30,7 +31,7 @@ __version__ = "2.0"
 # ----------------------------------------------------------------------------
 
 
-class BBox(object):
+class BBox:
     def __init__(self, x1, y1, x2, y2):
         # (x1, y1) is the upper left corner,
         # (x2, y2) is the lower right corner,
@@ -94,9 +95,7 @@ def remove_overlaps(contours):
         bbox = bbox_map[corner]
 
         # Find all points which are within a taxicab distance of corner
-        indices = tree.query_ball_point(
-            corner, bbox_map[corner].taxicab_diagonal(), p=1
-        )
+        indices = tree.query_ball_point(corner, bbox_map[corner].taxicab_diagonal(), p=1)
         for near_corner in tree.data[indices]:
             near_bbox = bbox_map[tuple(near_corner)]
             if bbox != near_bbox and bbox.overlaps(near_bbox):

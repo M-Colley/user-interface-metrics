@@ -39,7 +39,9 @@ def missing_dependency(err: ImportError, what: str) -> MissingDependencyError:
     module = (err.name or "").split(".")[0]
     extra = _EXTRAS.get(module)
     hint = f'pip install "user-interface-metrics[{extra}]"' if extra else f"pip install {module}"
-    return MissingDependencyError(f"{what} requires the optional dependency '{module}'. Install it with: {hint}")
+    return MissingDependencyError(
+        f"{what} requires the optional dependency '{module}'. Install it with: {hint}"
+    )
 
 
 @dataclass(frozen=True)
@@ -188,7 +190,9 @@ def resolve_metrics(selection: str | Iterable[str] | None) -> list[MetricSpec]:
 def categories() -> list[dict[str, Any]]:
     """Categories with the ids of their metrics, in display order."""
     data = json.loads(
-        importlib.resources.files("uim.data").joinpath("categories.json").read_text(encoding="utf-8")
+        importlib.resources.files("uim.data")
+        .joinpath("categories.json")
+        .read_text(encoding="utf-8")
     )
     for cat in data:
         cat["metrics"] = [s.id for s in _registry().values() if s.category == cat["name"]]

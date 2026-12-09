@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -45,7 +44,7 @@ import base64
 import collections
 import pathlib
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import torch
@@ -90,9 +89,7 @@ class Metric(UIMMetricInterface):
     _INPUT_SIZE: int = 224
     _MODEL: models.densenet.DenseNet = models.densenet121(pretrained=False)
     _NUM_FTRS: int = _MODEL.classifier.in_features
-    _MODEL.classifier = nn.Sequential(
-        nn.Linear(_NUM_FTRS, _NUM_CLASS), nn.Softmax(1)
-    )
+    _MODEL.classifier = nn.Sequential(nn.Linear(_NUM_FTRS, _NUM_CLASS), nn.Softmax(1))
 
     # Load state dict: weights
     _STATE_DICT: collections.OrderedDict = torch.load(
@@ -123,9 +120,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -149,9 +146,7 @@ class Metric(UIMMetricInterface):
         img_rgb: Image.Image = img.convert("RGB")
 
         # Compute votes and send to device (CPU or GPU)
-        weighted_votes: torch.Tensor = (
-            torch.arange(cls._NUM_CLASS, dtype=torch.float) + 1
-        )
+        weighted_votes: torch.Tensor = torch.arange(cls._NUM_CLASS, dtype=torch.float) + 1
         weighted_votes = weighted_votes.to(cls._DEVICE)
 
         # Resize image to fit network input
@@ -165,9 +160,7 @@ class Metric(UIMMetricInterface):
             )
             mean: torch.Tensor = torch.matmul(scores, weighted_votes)
             std: torch.Tensor = torch.sqrt(
-                (
-                    scores * torch.pow((weighted_votes - mean.view(-1, 1)), 2)
-                ).sum(dim=1)
+                (scores * torch.pow((weighted_votes - mean.view(-1, 1)), 2)).sum(dim=1)
             )
 
         # Compute metrics

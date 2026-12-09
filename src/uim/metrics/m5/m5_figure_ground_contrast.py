@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -67,7 +66,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -102,7 +101,7 @@ class Metric(UIMMetricInterface):
     # Private constants
     _CANNY_EDGE_DETECTION_PYTHON_MIN_THRESHOLD: int = 0
     _CANNY_EDGE_DETECTION_PYTHON_MAX_THRESHOLD: int = 255
-    _GAUSSIAN_KERNEL_SIZE: Tuple[int, int] = (0, 0)
+    _GAUSSIAN_KERNEL_SIZE: tuple[int, int] = (0, 0)
     _GAUSSIAN_KERNEL_STANDARD_DEVIATION: int = 2
 
     # Public methods
@@ -111,9 +110,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -139,7 +138,7 @@ class Metric(UIMMetricInterface):
         img_l_nparray: np.ndarray = np.array(img_l)
 
         # Gaussian filter parameters
-        ksize: Tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
+        ksize: tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
         sigma: int = cls._GAUSSIAN_KERNEL_STANDARD_DEVIATION
         # Note 1: ksize.width and ksize.height can differ but they both must
         # be positive and odd. Or, they can be zero's and then they are
@@ -159,25 +158,23 @@ class Metric(UIMMetricInterface):
         # Generate levels (with a step of 1) and luminance levels; from 0.1
         # to 0.7 for desktop GUIs and from 0.05 to 0.65 for mobile GUIs with
         # a step of 0.1
-        levels: List[int] = [level for level in range(1, 8, 1)]
-        luminance_levels: List[float] = (
+        levels: list[int] = [level for level in range(1, 8, 1)]
+        luminance_levels: list[float] = (
             [round(0.1 * (level - 0.5), 2) for level in levels]
             if gui_type == GUI_TYPE_MOBILE
             else [round(0.1 * level, 1) for level in levels]
         )
 
         # Canny edge detection parameters
-        high_thresholds: List[float] = [
+        high_thresholds: list[float] = [
             round(
-                cls._CANNY_EDGE_DETECTION_PYTHON_MAX_THRESHOLD
-                * luminance_level,
+                cls._CANNY_EDGE_DETECTION_PYTHON_MAX_THRESHOLD * luminance_level,
                 2,
             )
             for luminance_level in luminance_levels
         ]
-        low_thresholds: List[float] = [
-            round(0.4 * high_threshold, 2)
-            for high_threshold in high_thresholds
+        low_thresholds: list[float] = [
+            round(0.4 * high_threshold, 2) for high_threshold in high_thresholds
         ]  # 40% of high thresholds
         # Note 1: According to [2, 3], high thresholds varied from 0.1 to 0.7
         # and from 0.05 to 0.65 (MATLAB) with a step of 0.1 for desktop GUIs
@@ -192,7 +189,7 @@ class Metric(UIMMetricInterface):
         # [0, 255], though.
 
         # Count edge pixels per level
-        edge_pixels_per_level: List[int] = []  # Edge strengths
+        edge_pixels_per_level: list[int] = []  # Edge strengths
         for index in range(len(luminance_levels)):
             # Detect edges
             img_contours_nparray: np.ndarray = cv2.Canny(
@@ -209,12 +206,8 @@ class Metric(UIMMetricInterface):
         for index in range(len(edge_pixels_per_level) - 1):
             level: int = levels[index]
             # The difference in pixels between each successive level
-            difference: int = (
-                edge_pixels_per_level[index] - edge_pixels_per_level[index + 1]
-            )
-            weight: float = 1 - (
-                (level - 1) / (len(edge_pixels_per_level) - 1)
-            )
+            difference: int = edge_pixels_per_level[index] - edge_pixels_per_level[index + 1]
+            weight: float = 1 - ((level - 1) / (len(edge_pixels_per_level) - 1))
             # The weighted difference in pixels between each successive level
             weighted_difference: float = difference * weight
             sum_of_weighted_differences += weighted_difference

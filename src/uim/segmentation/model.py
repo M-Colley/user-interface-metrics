@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Model:
@@ -46,7 +45,7 @@ Change log:
 import base64
 import os
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -121,7 +120,7 @@ class Segmentation:
     _IS_SHOW: bool = False  # show outputs
     _IS_CLF: bool = False  # use cnn classifier to determine type of components
 
-    _KEY_PARAMS_DESKTOP: Dict = {
+    _KEY_PARAMS_DESKTOP: dict = {
         "min-grad": 10,
         "ffl-block": 5,
         "min-ele-area": 300,
@@ -138,7 +137,7 @@ class Segmentation:
         "resize": 800,
     }
 
-    _KEY_PARAMS_MOBILE: Dict = {
+    _KEY_PARAMS_MOBILE: dict = {
         "min-grad": 5,
         "ffl-block": 5,
         "min-ele-area": 20,
@@ -159,13 +158,11 @@ class Segmentation:
     # Component detection based on CNN architecture trained on RICO Dataset. It can classify UI elements into the
     # following classes: (Button, CheckBox, Chronometer, EditText, ImageButton, ImageView, ProgressBar, RadioButton,
     # RatingBar, SeekBar, Spinner, Switch, ToggleButton,  VideoView , TextView)
-    _CNN_MODEL_PATH: str = os.path.join(
-        os.path.dirname(__file__), "cnn-rico-1.h5"
-    )
+    _CNN_MODEL_PATH: str = os.path.join(os.path.dirname(__file__), "cnn-rico-1.h5")
     # Shape of input images
-    _CNN_INPUT_SHAPE: Tuple = (64, 64, 3)
+    _CNN_INPUT_SHAPE: tuple = (64, 64, 3)
     # Model output classes
-    _CLASS_MAP: List[str] = [
+    _CLASS_MAP: list[str] = [
         "Button",
         "CheckBox",
         "Chronometer",
@@ -194,7 +191,7 @@ class Segmentation:
         cls,
         img: np.ndarray,
         img_resized: np.ndarray,
-        key_params: Dict,
+        key_params: dict,
         classifier: bool = False,
         show: bool = False,
     ):
@@ -211,7 +208,7 @@ class Segmentation:
             min_line_length_ratio=key_params["threshold-line-min-length"],
             show=False,
         )
-        uicompos: List[Component] = component_detection(
+        uicompos: list[Component] = component_detection(
             binary,
             min_obj_area=int(key_params["min-ele-area"]),
             min_rec_evenness=key_params["threshold-rec-min-evenness"],
@@ -246,9 +243,7 @@ class Segmentation:
         if classifier:
             for compo in uicompos:
                 im = compo.compo_clipping(img_resized)
-                im_transformed: np.ndarray = transform_img(
-                    im, cls._CNN_INPUT_SHAPE
-                )
+                im_transformed: np.ndarray = transform_img(im, cls._CNN_INPUT_SHAPE)
                 compo.subcategory = cls._CLASS_MAP[
                     np.argmax(cls._CNN_MODEL.predict(im_transformed))
                 ]
@@ -256,14 +251,10 @@ class Segmentation:
         # Step 6: Save detection result
         uicompos = compos_update(uicompos, img_resized.shape)
         # Resize to default
-        uicompos = [
-            uic.resize(img.shape[0] / img_resized.shape[0]) for uic in uicompos
-        ]
+        uicompos = [uic.resize(img.shape[0] / img_resized.shape[0]) for uic in uicompos]
         # Save JSON
-        compo_json: Dict = corners2json(uicompos, img.shape)
-        draw_bounding_box(
-            img, uicompos, name="Components", show=show, write_path=None
-        )
+        compo_json: dict = corners2json(uicompos, img.shape)
+        draw_bounding_box(img, uicompos, name="Components", show=show, write_path=None)
         return compo_json
 
     @classmethod
@@ -281,30 +272,26 @@ class Segmentation:
         # If you have issues with tools.infer see this issue:
         # https://github.com/PaddlePaddle/PaddleOCR/issues/1024#issuecomment-1105946934
         if paddle_model is None:
-            paddle_model = PaddleOCR(
-                use_angle_cls=True, lang="ch", show_log=False
-            )
+            paddle_model = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
         paddle_result = paddle_model.ocr(img, cls=True)
-        texts: List[Text] = text_cvt_orc_format_paddle(paddle_result)
+        texts: list[Text] = text_cvt_orc_format_paddle(paddle_result)
 
-        visualize_texts(
-            img, texts, color=(0, 0, 255), line=1, write_path=None, show=show
-        )
-        text_json: Dict = text2json(texts, img.shape)
+        visualize_texts(img, texts, color=(0, 0, 255), line=1, write_path=None, show=show)
+        text_json: dict = text2json(texts, img.shape)
         return text_json
 
     @classmethod
     def merge(
         cls,
         img: np.ndarray,
-        compo_json: Dict,
-        text_json: Dict,
-        key_params: Dict,
+        compo_json: dict,
+        text_json: dict,
+        key_params: dict,
         show: bool = False,
     ):
         # Load text and non-text compo
         ele_id: int = 0
-        compos: List[Element] = []
+        compos: list[Element] = []
         for compo in compo_json["segments"]:
             element: Element = Element(
                 ele_id,
@@ -319,7 +306,7 @@ class Segmentation:
             )
             compos.append(element)
             ele_id += 1
-        texts: List[Element] = []
+        texts: list[Element] = []
         for text in text_json["texts"]:
             element = Element(
                 ele_id,
@@ -336,9 +323,7 @@ class Segmentation:
             ele_id += 1
 
         # Show resized detected elements
-        show_elements(
-            img, texts + compos, show=show, win_name="Elements Before Merging"
-        )
+        show_elements(img, texts + compos, show=show, win_name="Elements Before Merging")
 
         # Refine elements
         texts = refine_texts(
@@ -346,7 +331,7 @@ class Segmentation:
             img.shape,
             max_height_ratio=key_params["max-text-height-ratio"],
         )
-        elements: List[Element] = refine_elements(
+        elements: list[Element] = refine_elements(
             compos,
             texts,
             intersection_bias=(
@@ -373,7 +358,7 @@ class Segmentation:
         )
 
         # Save all merged elements, clips and blank background
-        components: Dict = save_elements(elements, img.shape)
+        components: dict = save_elements(elements, img.shape)
         board: np.ndarray = show_elements(
             img,
             elements,
@@ -388,8 +373,8 @@ class Segmentation:
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Dict[str, Any]:
+        gui_url: HttpUrl | None = None,
+    ) -> dict[str, Any]:
         # Create PIL image
         img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
 
@@ -403,16 +388,12 @@ class Segmentation:
         img_cv: np.ndarray = cv2.cvtColor(img_rgb_nparray, cv2.COLOR_RGB2BGR)
 
         # Select Parameters
-        KEY_PARAMS: Dict = (
-            cls._KEY_PARAMS_MOBILE
-            if gui_type == GUI_TYPE_MOBILE
-            else cls._KEY_PARAMS_DESKTOP
+        KEY_PARAMS: dict = (
+            cls._KEY_PARAMS_MOBILE if gui_type == GUI_TYPE_MOBILE else cls._KEY_PARAMS_DESKTOP
         )
 
         # Resize Input image
-        img_cv_resized: np.ndarray = resize_by_longest_edge(
-            img_cv, KEY_PARAMS["resize"]
-        )
+        img_cv_resized: np.ndarray = resize_by_longest_edge(img_cv, KEY_PARAMS["resize"])
 
         # Show Original Image
         if cls._IS_SHOW:
@@ -421,12 +402,10 @@ class Segmentation:
             cv2.destroyWindow("Original Image")
 
         # Text detection
-        text_json: Dict = cls.text_detection(
-            img_cv, paddle_model=None, show=cls._IS_SHOW
-        )
+        text_json: dict = cls.text_detection(img_cv, paddle_model=None, show=cls._IS_SHOW)
 
         # Image detection
-        compo_json: Dict = cls.compo_detection(
+        compo_json: dict = cls.compo_detection(
             img_cv,
             img_cv_resized,
             KEY_PARAMS,
@@ -435,7 +414,7 @@ class Segmentation:
         )
 
         # Merge
-        components: Dict[str, Any]
+        components: dict[str, Any]
         board_bgr: np.ndarray
         board_bgr, components = cls.merge(
             img_cv, compo_json, text_json, KEY_PARAMS, show=cls._IS_SHOW

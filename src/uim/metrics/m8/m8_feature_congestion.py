@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -60,7 +59,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -112,13 +111,12 @@ class Metric(UIMMetricInterface):
     # Private constants
     _NUM_LEVELS: int = 3  # the number of levels
     _CONTRAST_FILT_SIGMA: float = 1  # the standard deviation of the center-surround DoG1 filter used for computing the contrast
-    _CONTRAST_POOL_SIGMA: float = 3  # the standard deviation of this Gaussian window for contrast clutter
-    _COLOR_POOL_SIGMA: float = (
-        3  # the standard deviation of this Gaussian window for color clutter
+    _CONTRAST_POOL_SIGMA: float = (
+        3  # the standard deviation of this Gaussian window for contrast clutter
     )
+    _COLOR_POOL_SIGMA: float = 3  # the standard deviation of this Gaussian window for color clutter
     _ORIENT_POOL_SIGMA: float = (
-        7
-        / 2  # orient_pool_sigma is the standard deviation of this Gaussian window
+        7 / 2  # orient_pool_sigma is the standard deviation of this Gaussian window
     )
     _ORIENT_NOISE: float = 0.001  # Was eps, but that gave too much orientation noise in the saliency maps. Then changed to 0.000001 and then changed to 0.001.
 
@@ -134,18 +132,16 @@ class Metric(UIMMetricInterface):
     _COLOR_COEF: float = 0.2088
     _CONTRAST_COEF: float = 0.0660
     _ORIENT_COEF: float = 0.0269
-    _MINKOWSKI_ORDER: float = (
-        1.0  # a parameter when combining local clutter over space
-    )
+    _MINKOWSKI_ORDER: float = 1.0  # a parameter when combining local clutter over space
 
     # Create the empty luminance (L) and chrominance (a,b) channels
-    _L_pyr: Dict = {}
-    _a_pyr: Dict = {}
-    _b_pyr: Dict = {}
+    _L_pyr: dict = {}
+    _a_pyr: dict = {}
+    _b_pyr: dict = {}
 
     # Private methods
     @staticmethod
-    def _collapse(clutter_levels: List) -> np.ndarray:
+    def _collapse(clutter_levels: list) -> np.ndarray:
         """
         Collapse over scales by taking the maximum.
 
@@ -176,14 +172,13 @@ class Metric(UIMMetricInterface):
                     start=[0, 0],
                 )
 
-            common_sz = min(clutter_map.shape[0], clutter_here.shape[0]), min(
-                clutter_map.shape[1], clutter_here.shape[1]
+            common_sz = (
+                min(clutter_map.shape[0], clutter_here.shape[0]),
+                min(clutter_map.shape[1], clutter_here.shape[1]),
             )
-            for i in range(0, common_sz[0]):
-                for j in range(0, common_sz[1]):
-                    clutter_map[i][j] = max(
-                        clutter_map[i][j], clutter_here[i][j]
-                    )
+            for i in range(common_sz[0]):
+                for j in range(common_sz[1]):
+                    clutter_map[i][j] = max(clutter_map[i][j], clutter_here[i][j])
 
         return clutter_map
 
@@ -203,7 +198,7 @@ class Metric(UIMMetricInterface):
             - color_clutter_map (ndarray): an array of the same size as inputImage
         """
         # Initialization
-        covMx: Dict = {}
+        covMx: dict = {}
         color_clutter_levels = [0] * cls._NUM_LEVELS
         DL: list = [0] * cls._NUM_LEVELS
         Da: list = [0] * cls._NUM_LEVELS
@@ -218,11 +213,9 @@ class Metric(UIMMetricInterface):
         deltab2: float = 0.05**2
 
         # Get a Gaussian filter for computing the covariance
-        bigG: np.ndarray = RRgaussfilter1D(
-            round(2 * cls._COLOR_POOL_SIGMA), cls._COLOR_POOL_SIGMA
-        )
+        bigG: np.ndarray = RRgaussfilter1D(round(2 * cls._COLOR_POOL_SIGMA), cls._COLOR_POOL_SIGMA)
 
-        for i in range(0, cls._NUM_LEVELS):
+        for i in range(cls._NUM_LEVELS):
             # Get E(X) by filtering X with a one-dimensional Gaussian window separably in x and y directions:
             DL[i] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)])
             DL[i] = RRoverlapconv(bigG.T, DL[i])  # E(L)
@@ -244,52 +237,29 @@ class Metric(UIMMetricInterface):
             covMx[(i, 0, 0)] = (
                 RRoverlapconv(bigG.T, covMx[(i, 0, 0)]) - DL[i] ** 2 + deltaL2
             )  # cov(L,L) + deltaL2
-            covMx[(i, 0, 1)] = RRoverlapconv(
-                bigG, cls._L_pyr[(i, 0)] * cls._a_pyr[(i, 0)]
-            )
-            covMx[(i, 0, 1)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - DL[i] * Da[i]
-            )  # cov(L,a)
-            covMx[(i, 0, 2)] = RRoverlapconv(
-                bigG, cls._L_pyr[(i, 0)] * cls._b_pyr[(i, 0)]
-            )
-            covMx[(i, 0, 2)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 0, 2)]) - DL[i] * Db[i]
-            )  # cov(L,b)
+            covMx[(i, 0, 1)] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)] * cls._a_pyr[(i, 0)])
+            covMx[(i, 0, 1)] = RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - DL[i] * Da[i]  # cov(L,a)
+            covMx[(i, 0, 2)] = RRoverlapconv(bigG, cls._L_pyr[(i, 0)] * cls._b_pyr[(i, 0)])
+            covMx[(i, 0, 2)] = RRoverlapconv(bigG.T, covMx[(i, 0, 2)]) - DL[i] * Db[i]  # cov(L,b)
             covMx[(i, 1, 1)] = RRoverlapconv(bigG, cls._a_pyr[(i, 0)] ** 2)
             covMx[(i, 1, 1)] = (
                 RRoverlapconv(bigG.T, covMx[(i, 1, 1)]) - Da[i] ** 2 + deltaa2
             )  # cov(a,a) + deltaa2
-            covMx[(i, 1, 2)] = RRoverlapconv(
-                bigG, cls._a_pyr[(i, 0)] * cls._b_pyr[(i, 0)]
-            )
-            covMx[(i, 1, 2)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 1, 2)]) - Da[i] * Db[i]
-            )  # cov(a,b)
+            covMx[(i, 1, 2)] = RRoverlapconv(bigG, cls._a_pyr[(i, 0)] * cls._b_pyr[(i, 0)])
+            covMx[(i, 1, 2)] = RRoverlapconv(bigG.T, covMx[(i, 1, 2)]) - Da[i] * Db[i]  # cov(a,b)
             covMx[(i, 2, 2)] = RRoverlapconv(bigG, cls._b_pyr[(i, 0)] ** 2)
-            covMx[(i, 2, 2)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 2, 2)]) - Db[i] ** 2 + deltab2
-            )
+            covMx[(i, 2, 2)] = RRoverlapconv(bigG.T, covMx[(i, 2, 2)]) - Db[i] ** 2 + deltab2
             # cov(b,b) + deltab2
 
             # Get the determinant of covariance matrix
             # which is the "volume" of the covariance ellipsoid
             detIm = (
                 covMx[(i, 0, 0)]
-                * (
-                    covMx[(i, 1, 1)] * covMx[(i, 2, 2)]
-                    - covMx[(i, 1, 2)] * covMx[(i, 1, 2)]
-                )
+                * (covMx[(i, 1, 1)] * covMx[(i, 2, 2)] - covMx[(i, 1, 2)] * covMx[(i, 1, 2)])
                 - covMx[(i, 0, 1)]
-                * (
-                    covMx[(i, 0, 1)] * covMx[(i, 2, 2)]
-                    - covMx[(i, 1, 2)] * covMx[(i, 0, 2)]
-                )
+                * (covMx[(i, 0, 1)] * covMx[(i, 2, 2)] - covMx[(i, 1, 2)] * covMx[(i, 0, 2)])
                 + covMx[(i, 0, 2)]
-                * (
-                    covMx[(i, 0, 1)] * covMx[(i, 1, 2)]
-                    - covMx[(i, 1, 1)] * covMx[(i, 0, 2)]
-                )
+                * (covMx[(i, 0, 1)] * covMx[(i, 1, 2)] - covMx[(i, 1, 1)] * covMx[(i, 0, 2)])
             )
 
             # Take the square root considering variance is squared, and the cube
@@ -324,7 +294,7 @@ class Metric(UIMMetricInterface):
         # have the same size regardless of the scale of processing.
         bigG = RRgaussfilter1D(round(6), 3)
 
-        for scale in range(0, cls._NUM_LEVELS):
+        for scale in range(cls._NUM_LEVELS):
             # var(X) = E(X.^2) - E(X).^2
             # Get E(X) by filtering X with a one-dimensional Gaussian window separably in x and y directions
             meanD = RRoverlapconv(bigG, contrast[scale])
@@ -356,11 +326,9 @@ class Metric(UIMMetricInterface):
         out: list = [0] * cls._NUM_LEVELS
         total: list = [0] * cls._NUM_LEVELS
 
-        for scale in range(0, cls._NUM_LEVELS):
+        for scale in range(cls._NUM_LEVELS):
             # Check this is the right order for Landy/Bergen. RRR
-            hvdd[scale] = orient_filtnew(
-                cls._L_pyr[(scale, 0)], cls._OPP_ENERGY_FILTER_SCALE
-            )
+            hvdd[scale] = orient_filtnew(cls._L_pyr[(scale, 0)], cls._OPP_ENERGY_FILTER_SCALE)
 
             # Filter with 4 oriented filters 0, 45, 90, 135. Was sigma = 16/14, orient_filtnew,
             # then 16/14*1.75 to match contrast and other scales.
@@ -389,9 +357,7 @@ class Metric(UIMMetricInterface):
             total[scale] = (
                 sumorients(hvdd[scale]) + cls._OPP_ENERGY_NOISE
             )  # add noise based upon sumorients at visibility threshold
-            hv[scale] = (
-                hv[scale] / total[scale]
-            )  # normalize the hv and dd image
+            hv[scale] = hv[scale] / total[scale]  # normalize the hv and dd image
             dd[scale] = dd[scale] / total[scale]
             out[scale] = (
                 hv[scale],
@@ -420,12 +386,8 @@ class Metric(UIMMetricInterface):
             Results
             - orientation_clutter_map (ndarray): an array of the same size as inputImage
         """
-        Dc: list = [
-            0
-        ] * cls._NUM_LEVELS  # mean "cos 2 theta" at distractor scale
-        Ds: list = [
-            0
-        ] * cls._NUM_LEVELS  # mean "sin 2 theta" at distractor scale
+        Dc: list = [0] * cls._NUM_LEVELS  # mean "cos 2 theta" at distractor scale
+        Ds: list = [0] * cls._NUM_LEVELS  # mean "sin 2 theta" at distractor scale
 
         # Get approximations to cos(2theta) and sin(2theta) from oriented opponent
         # energy, at each of the numlevels of the pyramid
@@ -434,15 +396,13 @@ class Metric(UIMMetricInterface):
         # Compute the two-vector [meancos, meansin] at each scale, as well as the
         # things we need to compute the mean and covariance of this two-vector at
         # the larger, distractor scale.
-        bigG = RRgaussfilter1D(
-            round(8 * cls._ORIENT_POOL_SIGMA), 4 * cls._ORIENT_POOL_SIGMA
-        )
+        bigG = RRgaussfilter1D(round(8 * cls._ORIENT_POOL_SIGMA), 4 * cls._ORIENT_POOL_SIGMA)
         # maxbigG = max(bigG) ** 2
 
-        covMx: Dict = {}
+        covMx: dict = {}
         orientation_clutter_levels = [0] * cls._NUM_LEVELS
 
-        for i in range(0, cls._NUM_LEVELS):
+        for i in range(cls._NUM_LEVELS):
             cmx = angles[i][0]
             smx = angles[i][1]
 
@@ -463,19 +423,13 @@ class Metric(UIMMetricInterface):
             # don't remember the meaning of some of the terms I removed.  XXX
             covMx[(i, 0, 0)] = RRoverlapconv(bigG, cmx**2)
             covMx[(i, 0, 0)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 0, 0)])
-                - Dc[i] ** 2
-                + cls._ORIENT_NOISE
+                RRoverlapconv(bigG.T, covMx[(i, 0, 0)]) - Dc[i] ** 2 + cls._ORIENT_NOISE
             )
             covMx[(i, 0, 1)] = RRoverlapconv(bigG, cmx * smx)
-            covMx[(i, 0, 1)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - Dc[i] * Ds[i]
-            )
+            covMx[(i, 0, 1)] = RRoverlapconv(bigG.T, covMx[(i, 0, 1)]) - Dc[i] * Ds[i]
             covMx[(i, 1, 1)] = RRoverlapconv(bigG, smx**2)
             covMx[(i, 1, 1)] = (
-                RRoverlapconv(bigG.T, covMx[(i, 1, 1)])
-                - Ds[i] ** 2
-                + cls._ORIENT_NOISE
+                RRoverlapconv(bigG.T, covMx[(i, 1, 1)]) - Ds[i] ** 2 + cls._ORIENT_NOISE
             )
 
             # Get determinant of covariance matrix, which is the volume of the
@@ -495,9 +449,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -555,8 +509,7 @@ class Metric(UIMMetricInterface):
 
         # Combine over space using a Minkowski mean of order "_MINKOWSKI_ORDER", then take the average
         clutter_scalar_fc: float = float(
-            np.mean(clutter_map_fc**cls._MINKOWSKI_ORDER)
-            ** (1 / cls._MINKOWSKI_ORDER)
+            np.mean(clutter_map_fc**cls._MINKOWSKI_ORDER) ** (1 / cls._MINKOWSKI_ORDER)
         )  # element wise
 
         # Normalize output image

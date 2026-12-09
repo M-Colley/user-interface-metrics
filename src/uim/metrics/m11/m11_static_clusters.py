@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -60,7 +59,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -94,9 +93,7 @@ class Metric(UIMMetricInterface):
     # Private constants
     _CUBE_SIZE: int = 32  # the sub-cube edge size of clusters is 32 values out of possible 256
     _IMTOCUBE_DIV: float = 256 / _CUBE_SIZE  # 8.0
-    _CLUSTER_REDUCTION_THRESHOLD: int = (
-        5  # only clusters containing more than 5 values are counted
-    )
+    _CLUSTER_REDUCTION_THRESHOLD: int = 5  # only clusters containing more than 5 values are counted
 
     # Public methods
     @classmethod
@@ -104,9 +101,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -132,23 +129,17 @@ class Metric(UIMMetricInterface):
         total_pixels: int = img_rgb.width * img_rgb.height
 
         # Get RGB color histogram
-        rgb_color_histogram: List[Tuple[int, Tuple]] = img_rgb.getcolors(
-            maxcolors=total_pixels
-        )
+        rgb_color_histogram: list[tuple[int, tuple]] = img_rgb.getcolors(maxcolors=total_pixels)
 
         # Divide RGB spectrum (0-255) to a (cls._CUBE_SIZE, cls._CUBE_SIZE, cls._CUBE_SIZE) matrix
-        cluster: np.ndarray = np.zeros(
-            (cls._CUBE_SIZE, cls._CUBE_SIZE, cls._CUBE_SIZE)
-        )
+        cluster: np.ndarray = np.zeros((cls._CUBE_SIZE, cls._CUBE_SIZE, cls._CUBE_SIZE))
         for h in list(rgb_color_histogram):
             h_count, h_rgb = h
             rc, gc, bc = tuple(int(i / cls._IMTOCUBE_DIV) for i in h_rgb)
             cluster[rc, gc, bc] += h_count
 
         # The amount of cells that have more than cls._CLUSTER_REDUCTION_THRESHOLD entries
-        n_clusters: int = int(
-            (cluster > cls._CLUSTER_REDUCTION_THRESHOLD).sum()
-        )
+        n_clusters: int = int((cluster > cls._CLUSTER_REDUCTION_THRESHOLD).sum())
 
         return [
             n_clusters,

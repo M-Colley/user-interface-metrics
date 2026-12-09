@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for the 'Grid quality' metric (m21).
@@ -12,17 +11,18 @@ Tests for the 'Grid quality' metric (m21).
 
 # Standard library modules
 import pathlib
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import pytest
+
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
 
 # First-party modules
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.metrics.m21.m21_grid_quality import Metric
 from uim.segmentation.model import Segmentation
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -52,9 +52,7 @@ __version__ = "1.0"
         ),
     ],
 )
-def test_grid_quality_desktop(
-    input_value: str, expected_results: List[Any]
-) -> None:
+def test_grid_quality_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test Grid quality (desktop GUIs).
 
@@ -63,20 +61,18 @@ def test_grid_quality_desktop(
         expected_results: Expected results (list of measures)
     """
     # Build GUI image file path
-    gui_image_filepath: pathlib.Path = (
-        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-    )
+    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
     # Read GUI image (PNG)
     gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
 
     # Execute segmentation
-    gui_segments: Dict[str, Any] = Segmentation.execute(
+    gui_segments: dict[str, Any] = Segmentation.execute(
         gui_image=gui_image_png_base64, gui_type=GUI_TYPE_DESKTOP
     )
 
     # Execute metric
-    result: Optional[List[Union[int, float, str]]] = Metric.execute_metric(
+    result: list[int | float | str] | None = Metric.execute_metric(
         gui_image_png_base64,
         gui_segments=gui_segments,
         gui_type=GUI_TYPE_DESKTOP,

@@ -186,7 +186,9 @@ def judge(result_meta: dict[str, Any], value: Any) -> tuple[str | None, str | No
     if value is None or isinstance(value, str) or not scores:
         return None, None
     chosen = None
-    for score in sorted(scores, key=lambda s: -math.inf if s["range"][0] is None else s["range"][0]):
+    for score in sorted(
+        scores, key=lambda s: -math.inf if s["range"][0] is None else s["range"][0]
+    ):
         lo = score["range"][0]
         if lo is None or value >= lo:
             chosen = score
@@ -195,7 +197,9 @@ def judge(result_meta: dict[str, Any], value: Any) -> tuple[str | None, str | No
     return chosen.get("judgment"), chosen.get("description")
 
 
-def _build_results(spec: registry.MetricSpec, values: list[Any] | None, gui_type: GUIType) -> list[ResultValue]:
+def _build_results(
+    spec: registry.MetricSpec, values: list[Any] | None, gui_type: GUIType
+) -> list[ResultValue]:
     if values is None:
         return []
     metas = spec.results
@@ -247,7 +251,9 @@ def run_metric(
     """Execute one metric and capture its results, runtime, and error."""
     start = time.perf_counter()
     try:
-        values = spec.execute(image, gui_type=gui_type, gui_segments=segments, gui_url=url, gui_dom=dom)
+        values = spec.execute(
+            image, gui_type=gui_type, gui_segments=segments, gui_url=url, gui_dom=dom
+        )
         results = _build_results(spec, values, gui_type)
         error = None
     except Exception as err:  # one failing metric must not abort the evaluation
@@ -302,7 +308,9 @@ def evaluate(
     started = time.perf_counter()
     started_at = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     gt = GUIType.parse(gui_type)
-    explicit = not (metrics is None or (isinstance(metrics, str) and metrics.strip().lower() == "all"))
+    explicit = not (
+        metrics is None or (isinstance(metrics, str) and metrics.strip().lower() == "all")
+    )
     specs = registry.resolve_metrics(metrics)
 
     if image is None:

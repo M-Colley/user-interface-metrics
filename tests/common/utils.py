@@ -2,8 +2,8 @@
 Utility functions for tests.
 """
 
-from uim.common import image_utils
 from tests.common.constants import DATA_TESTS_EXPECTED_RESULTS_DIR, DATA_TESTS_INPUT_VALUES_DIR
+from uim.common import image_utils
 
 
 def load_input(filename: str) -> str:

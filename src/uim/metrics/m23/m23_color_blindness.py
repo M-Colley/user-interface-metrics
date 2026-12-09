@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -47,7 +46,7 @@ Change log:
 import base64
 import math
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -83,12 +82,12 @@ class Metric(UIMMetricInterface):
     # From https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html#Tutorial
     # Converted to a NumPy array using https://github.com/colour-science/colour/blob/develop/colour/blindness/datasets/machado2010.py
     # The severity range is [0.0, 1.0] with a step of 0.1, but here the index is multiplied by 10 to make it an integer.
-    _DEFAULT_SEVERITY: Dict[str, float] = {
+    _DEFAULT_SEVERITY: dict[str, float] = {
         "protan": 1.0,
         "deutan": 1.0,
         "tritan": 1.0,
     }  # severity should be between 0.0 and 1.0
-    _MACHADO_2009_MATRICES: Dict[str, Dict[int, np.ndarray]] = {
+    _MACHADO_2009_MATRICES: dict[str, dict[int, np.ndarray]] = {
         "protan": {
             0: np.array(
                 [
@@ -366,9 +365,7 @@ class Metric(UIMMetricInterface):
         small_mask: np.ndarray = im_clipped < 0.0031308
         large_mask: np.ndarray = np.logical_not(small_mask)
         out[small_mask] = im_clipped[small_mask] * 12.92
-        out[large_mask] = (
-            np.power(im_clipped[large_mask], 1.0 / 2.4) * 1.055 - 0.055
-        )
+        out[large_mask] = np.power(im_clipped[large_mask], 1.0 / 2.4) * 1.055 - 0.055
         return out
 
     @staticmethod
@@ -435,9 +432,7 @@ class Metric(UIMMetricInterface):
         severity_lower: int = int(math.floor(severity * 10.0))
         severity_higher: int = min(severity_lower + 1, 10)
         m1: np.ndarray = cls._MACHADO_2009_MATRICES[deficiency][severity_lower]
-        m2: np.ndarray = cls._MACHADO_2009_MATRICES[deficiency][
-            severity_higher
-        ]
+        m2: np.ndarray = cls._MACHADO_2009_MATRICES[deficiency][severity_higher]
 
         # alpha = 0 => only m1, alpha = 1.0 => only m2
         alpha: float = severity - severity_lower / 10.0
@@ -446,9 +441,7 @@ class Metric(UIMMetricInterface):
         return cls._apply_color_matrix(image_linear_rgb_float32, m)
 
     @classmethod
-    def _simulate_cvd(
-        cls, img_rgb: Image.Image, deficiency: str, severity: float
-    ):
+    def _simulate_cvd(cls, img_rgb: Image.Image, deficiency: str, severity: float):
         """
         Simulate the appearance of an image for the given color vision deficiency.
 
@@ -481,9 +474,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 

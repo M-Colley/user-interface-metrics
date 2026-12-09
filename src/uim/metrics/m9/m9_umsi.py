@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -43,7 +42,7 @@ import pathlib
 import sys
 import warnings
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -108,7 +107,7 @@ class Metric(UIMMetricInterface):
     # Private methods
     @classmethod
     def _preprocess_images(
-        cls, original_images: List[Image.Image], show: bool = False
+        cls, original_images: list[Image.Image], show: bool = False
     ) -> np.ndarray:
         """
         Preprocess images to the size required by the model.
@@ -121,16 +120,12 @@ class Metric(UIMMetricInterface):
         Returns:
             Preprocessed image data with the shape of (n_images, rows, columns, channels)
         """
-        imgs: np.ndarray = np.zeros(
-            (len(original_images), cls._SHAPE_R, cls._SHAPE_C, 3)
-        )
+        imgs: np.ndarray = np.zeros((len(original_images), cls._SHAPE_R, cls._SHAPE_C, 3))
 
         for i, original_image in enumerate(original_images):
-            img: Union[np.ndarray, Image.Image]
+            img: np.ndarray | Image.Image
             if cls._USE_CV2:
-                img = cv2.cvtColor(
-                    np.asarray(original_image), cv2.COLOR_RGB2BGR
-                )
+                img = cv2.cvtColor(np.asarray(original_image), cv2.COLOR_RGB2BGR)
             else:
                 img = original_image
 
@@ -160,9 +155,7 @@ class Metric(UIMMetricInterface):
         return imgs
 
     @classmethod
-    def _padding(
-        cls, original_image: Union[np.ndarray, Image.Image]
-    ) -> np.ndarray:
+    def _padding(cls, original_image: np.ndarray | Image.Image) -> np.ndarray:
         """
         Resize the image by padding so that it maintains its original aspect ratio.
 
@@ -173,11 +166,9 @@ class Metric(UIMMetricInterface):
             Resized (and padded) image data with the shape of
             (rows, columns, channels)
         """
-        img_padded: np.ndarray = np.zeros(
-            (cls._SHAPE_R, cls._SHAPE_C, 3), dtype=np.uint8
-        )
+        img_padded: np.ndarray = np.zeros((cls._SHAPE_R, cls._SHAPE_C, 3), dtype=np.uint8)
 
-        original_shape: Union[Tuple[int, ...], Any]
+        original_shape: tuple[int, ...] | Any
         if cls._USE_CV2:
             original_shape = original_image.shape
         else:
@@ -187,17 +178,11 @@ class Metric(UIMMetricInterface):
         cols_rate: float = original_shape[1] / cls._SHAPE_C
 
         if rows_rate > cols_rate:
-            new_cols: int = (
-                original_shape[1] * cls._SHAPE_R
-            ) // original_shape[0]
+            new_cols: int = (original_shape[1] * cls._SHAPE_R) // original_shape[0]
             if cls._USE_CV2:
-                original_image = cv2.resize(
-                    original_image, (new_cols, cls._SHAPE_R)
-                )
+                original_image = cv2.resize(original_image, (new_cols, cls._SHAPE_R))
             else:
-                original_image = original_image.resize(
-                    (new_cols, cls._SHAPE_R)
-                )
+                original_image = original_image.resize((new_cols, cls._SHAPE_R))
 
             if new_cols > cls._SHAPE_C:
                 new_cols = cls._SHAPE_C
@@ -208,17 +193,11 @@ class Metric(UIMMetricInterface):
                 ),
             ] = original_image
         else:
-            new_rows: int = (
-                original_shape[0] * cls._SHAPE_C
-            ) // original_shape[1]
+            new_rows: int = (original_shape[0] * cls._SHAPE_C) // original_shape[1]
             if cls._USE_CV2:
-                original_image = cv2.resize(
-                    original_image, (cls._SHAPE_C, new_rows)
-                )
+                original_image = cv2.resize(original_image, (cls._SHAPE_C, new_rows))
             else:
-                original_image = original_image.resize(
-                    (cls._SHAPE_C, new_rows)
-                )
+                original_image = original_image.resize((cls._SHAPE_C, new_rows))
 
             if new_rows > cls._SHAPE_R:
                 new_rows = cls._SHAPE_R
@@ -235,11 +214,11 @@ class Metric(UIMMetricInterface):
     @classmethod
     def _postprocess_predictions(
         cls,
-        original_images: List[Image.Image],
-        predictions: List[np.ndarray],
+        original_images: list[Image.Image],
+        predictions: list[np.ndarray],
         blur: bool = False,
         normalize: bool = False,
-    ) -> List[np.ndarray]:
+    ) -> list[np.ndarray]:
         """
         Postprocess predictions back to the original size.
 
@@ -254,27 +233,23 @@ class Metric(UIMMetricInterface):
         Returns:
             Postprocessed prediction heatmaps
         """
-        heatmap_batch: List[np.ndarray] = []
+        heatmap_batch: list[np.ndarray] = []
         for i, original_image in enumerate(original_images):
             width: int
             height: int
             width, height = original_image.size
             prediction: np.ndarray = predictions[0][i, :, :, 0]
-            prediction_shape: Tuple[int, ...] = prediction.shape
+            prediction_shape: tuple[int, ...] = prediction.shape
             rows_rate: float = height / prediction_shape[0]
             cols_rate: float = width / prediction_shape[1]
 
             if blur:
                 sigma: bool = blur
-                prediction = scipy.ndimage.filters.gaussian_filter(
-                    prediction, sigma=sigma
-                )
+                prediction = scipy.ndimage.filters.gaussian_filter(prediction, sigma=sigma)
 
             img: np.ndarray
             if rows_rate > cols_rate:
-                new_cols: int = (
-                    prediction_shape[1] * height
-                ) // prediction_shape[0]
+                new_cols: int = (prediction_shape[1] * height) // prediction_shape[0]
                 if cls._USE_CV2:
                     prediction = cv2.resize(prediction, (new_cols, height))
                 else:
@@ -286,9 +261,7 @@ class Metric(UIMMetricInterface):
                     ),
                 ]
             else:
-                new_rows: int = (
-                    prediction_shape[0] * width
-                ) // prediction_shape[1]
+                new_rows: int = (prediction_shape[0] * width) // prediction_shape[1]
                 if cls._USE_CV2:
                     prediction = cv2.resize(prediction, (width, new_rows))
                 else:
@@ -309,10 +282,10 @@ class Metric(UIMMetricInterface):
     @classmethod
     def _heatmap_overlays(
         cls,
-        original_images: List[Image.Image],
-        heatmaps: List[np.ndarray],
+        original_images: list[Image.Image],
+        heatmaps: list[np.ndarray],
         colmap: str = "hot",
-    ) -> List[np.ndarray]:
+    ) -> list[np.ndarray]:
         """
         Overlay prediction heatmap on the original image.
 
@@ -324,7 +297,7 @@ class Metric(UIMMetricInterface):
         Returns:
             Prediction heatmap overlays
         """
-        heatmap_overlay_batch: List[np.ndarray] = []
+        heatmap_overlay_batch: list[np.ndarray] = []
         for i, original_image in enumerate(original_images):
             heatmap: np.ndarray = heatmaps[i]
             cm_array: matplotlib.colors.ListedColormap = cm.get_cmap(colmap)
@@ -334,12 +307,10 @@ class Metric(UIMMetricInterface):
             )
             heatmap_cm: np.ndarray = cm_array(heatmap_norm)
             res_final: np.ndarray = im_array.copy()
-            heatmap_rep: np.ndarray = np.repeat(
-                heatmap_norm[:, :, np.newaxis], 3, axis=2
+            heatmap_rep: np.ndarray = np.repeat(heatmap_norm[:, :, np.newaxis], 3, axis=2)
+            res_final[...] = heatmap_cm[..., 0:3] * 255.0 * heatmap_rep + im_array[...] * (
+                1 - heatmap_rep
             )
-            res_final[...] = heatmap_cm[
-                ..., 0:3
-            ] * 255.0 * heatmap_rep + im_array[...] * (1 - heatmap_rep)
             heatmap_overlay_batch.append(res_final)
 
         return heatmap_overlay_batch
@@ -347,9 +318,9 @@ class Metric(UIMMetricInterface):
     @classmethod
     def _show_results(
         cls,
-        original_images: List[Image.Image],
-        heatmaps: List[np.ndarray],
-        heatmap_overlays: List[np.ndarray],
+        original_images: list[Image.Image],
+        heatmaps: list[np.ndarray],
+        heatmap_overlays: list[np.ndarray],
     ) -> None:
         """
         Show results visualized.
@@ -381,9 +352,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -407,41 +378,33 @@ class Metric(UIMMetricInterface):
         img_rgb: Image.Image = img.convert("RGB")
 
         # Original images to be predicted
-        original_images: List[Image.Image] = []
+        original_images: list[Image.Image] = []
         original_images.append(img_rgb)
 
         # Preprocess images
-        img_batch: np.ndarray = cls._preprocess_images(
-            original_images, show=cls._SHOW
-        )
+        img_batch: np.ndarray = cls._preprocess_images(original_images, show=cls._SHOW)
 
         # Load model
         # The original model can be downloaded from here: http://predimportance.mit.edu/data/xception_cl_fus_aspp_imp1k_10kl-3cc0.1mse-5nss5bc_bs4_ep30_valloss-2.5774_full.h5
         model_filepath: pathlib.Path = pathlib.Path(
             "aim/metrics/m9/xception_cl_fus_aspp_imp1k_10kl-3cc0.1mse-5nss5bc_bs4_ep30_valloss-2.5774_full.h5"
         )
-        model: keras.engine.training.Model = keras.models.load_model(
-            model_filepath
-        )
+        model: keras.engine.training.Model = keras.models.load_model(model_filepath)
 
         # Predict maps
-        predictions: List[np.ndarray] = model.predict(img_batch)
+        predictions: list[np.ndarray] = model.predict(img_batch)
 
         # Postprocess predictions
-        heatmap_batch: List[np.ndarray] = cls._postprocess_predictions(
-            original_images, predictions
-        )
+        heatmap_batch: list[np.ndarray] = cls._postprocess_predictions(original_images, predictions)
 
         # Create prediction heatmap overlays
-        heatmap_overlay_batch: List[np.ndarray] = cls._heatmap_overlays(
+        heatmap_overlay_batch: list[np.ndarray] = cls._heatmap_overlays(
             original_images, heatmap_batch, colmap=cls._HEATMAP_STYLE
         )
 
         # Show results
         if cls._SHOW:
-            cls._show_results(
-                original_images, heatmap_batch, heatmap_overlay_batch
-            )
+            cls._show_results(original_images, heatmap_batch, heatmap_overlay_batch)
 
         # Prepare final results
         img_umsi_prediction_heatmap: Image.Image = Image.fromarray(
@@ -453,9 +416,7 @@ class Metric(UIMMetricInterface):
         img_umsi_prediction_heatmap_overlay: Image.Image = Image.fromarray(
             heatmap_overlay_batch[0]
         ).convert("RGB")
-        umsi_prediction_heatmap: str = image_utils.to_png_image_base64(
-            img_umsi_prediction_heatmap
-        )
+        umsi_prediction_heatmap: str = image_utils.to_png_image_base64(img_umsi_prediction_heatmap)
         umsi_prediction_heatmap_overlay: str = image_utils.to_png_image_base64(
             img_umsi_prediction_heatmap_overlay
         )

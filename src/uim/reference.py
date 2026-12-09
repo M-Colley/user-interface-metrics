@@ -44,7 +44,9 @@ def reference_values(result_id: str, dataset: str = DATASET) -> np.ndarray | Non
     return values if values.size else None
 
 
-def percentile_rank(result_id: str, value: float | int | None, dataset: str = DATASET) -> float | None:
+def percentile_rank(
+    result_id: str, value: float | int | None, dataset: str = DATASET
+) -> float | None:
     """
     Percentage of reference screenshots with a value at or below ``value``.
 

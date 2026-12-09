@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for the 'UIED segmentation' metric (m25).
@@ -11,18 +10,19 @@ Tests for the 'UIED segmentation' metric (m25).
 
 # Standard library modules
 import pathlib
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import pytest
+
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
+from tests.common.utils import load_expected_result
 
 # First-party modules
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
 from uim.metrics.m25.m25_uied_segmentation import Metric
 from uim.segmentation.model import Segmentation
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
-from tests.common.utils import load_expected_result
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -48,9 +48,7 @@ __version__ = "1.0"
         ),
     ],
 )
-def test_uied_segmentation_desktop(
-    input_value: str, expected_results: List[Any]
-) -> None:
+def test_uied_segmentation_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test UIED segmentation (desktop GUIs).
 
@@ -59,20 +57,18 @@ def test_uied_segmentation_desktop(
         expected_results: Expected results (list of measures)
     """
     # Build GUI image file path
-    gui_image_filepath: pathlib.Path = (
-        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-    )
+    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
     # Read GUI image (PNG)
     gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
 
     # Execute segmentation
-    gui_segments: Dict[str, Any] = Segmentation.execute(
+    gui_segments: dict[str, Any] = Segmentation.execute(
         gui_image=gui_image_png_base64, gui_type=GUI_TYPE_DESKTOP
     )
 
     # Execute metric
-    result: Optional[List[Union[int, float, str]]] = Metric.execute_metric(
+    result: list[int | float | str] | None = Metric.execute_metric(
         gui_image_png_base64,
         gui_segments=gui_segments,
         gui_type=GUI_TYPE_DESKTOP,
@@ -80,10 +76,7 @@ def test_uied_segmentation_desktop(
 
     # Test result
     if result is not None and isinstance(result[0], str):
-        assert (
-            image_utils.idiff(result[0], expected_results[0])
-            <= IDIFF_TOLERANCE
-        )
+        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
 
 
 @pytest.mark.parametrize(
@@ -92,9 +85,7 @@ def test_uied_segmentation_desktop(
         ("uied_mobile.png", [load_expected_result("m25_0_uied_mobile.png")]),
     ],
 )
-def test_uied_segmentation_mobile(
-    input_value: str, expected_results: List[Any]
-) -> None:
+def test_uied_segmentation_mobile(input_value: str, expected_results: list[Any]) -> None:
     """
     Test UIED segmentation (mobile GUIs).
 
@@ -103,20 +94,18 @@ def test_uied_segmentation_mobile(
         expected_results: Expected results (list of measures)
     """
     # Build GUI image file path
-    gui_image_filepath: pathlib.Path = (
-        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-    )
+    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
     # Read GUI image (PNG)
     gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
 
     # Execute segmentation
-    gui_segments: Dict[str, Any] = Segmentation.execute(
+    gui_segments: dict[str, Any] = Segmentation.execute(
         gui_image=gui_image_png_base64, gui_type=GUI_TYPE_MOBILE
     )
 
     # Execute metric
-    result: Optional[List[Union[int, float, str]]] = Metric.execute_metric(
+    result: list[int | float | str] | None = Metric.execute_metric(
         gui_image_png_base64,
         gui_segments=gui_segments,
         gui_type=GUI_TYPE_MOBILE,
@@ -124,7 +113,4 @@ def test_uied_segmentation_mobile(
 
     # Test result
     if result is not None and isinstance(result[0], str):
-        assert (
-            image_utils.idiff(result[0], expected_results[0])
-            <= IDIFF_TOLERANCE
-        )
+        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE

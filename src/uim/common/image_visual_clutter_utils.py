@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Image visual clutter utility functions.
@@ -11,7 +10,6 @@ Image visual clutter utility functions.
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-from typing import Dict, List, Optional, Tuple, Union
 
 # Third-party modules
 import cv2
@@ -98,14 +96,10 @@ def normlize(arr: np.ndarray) -> np.ndarray:
     if min_min == max_max:
         return np.full_like(arr, 255 / 2).astype("uint8")
     else:
-        return (
-            (arr - arr.min()) * (1 / (arr.max() - arr.min()) * 255)
-        ).astype("uint8")
+        return ((arr - arr.min()) * (1 / (arr.max() - arr.min()) * 255)).astype("uint8")
 
 
-def conv2(
-    x: np.ndarray, y: np.ndarray, mode: Optional[str] = None
-) -> np.ndarray:
+def conv2(x: np.ndarray, y: np.ndarray, mode: str | None = None) -> np.ndarray:
     """
     Computes the two-dimensional convolution of matrices x and y.
 
@@ -119,9 +113,7 @@ def conv2(
         Convolution ndarray of input matrices
     """
     if mode == "same":
-        return np.rot90(
-            signal.convolve2d(np.rot90(x, 2), np.rot90(y, 2), mode=mode), 2
-        )
+        return np.rot90(signal.convolve2d(np.rot90(x, 2), np.rot90(y, 2), mode=mode), 2)
     else:
         return signal.convolve2d(x, y)
 
@@ -153,7 +145,7 @@ def RRoverlapconv(kernel: np.ndarray, in_: np.ndarray) -> np.ndarray:
 
 
 def RRgaussfilter1D(
-    halfsupport: int, sigma: Union[int, float], center: Union[int, float] = 0
+    halfsupport: int, sigma: int | float, center: int | float = 0
 ) -> np.ndarray:
     """
     Creates a one-dimensional gaussian filter kernel, centered at center
@@ -169,17 +161,13 @@ def RRgaussfilter1D(
         Filtered ndarray of input image with the filter kernel
     """
     t = list(range(-halfsupport, halfsupport + 1))
-    kernel = np.array(
-        [np.exp(-((x - center) ** 2) / (2 * sigma**2)) for x in t]
-    )
+    kernel = np.array([np.exp(-((x - center) ** 2) / (2 * sigma**2)) for x in t])
     kernel = kernel / sum(kernel)
 
     return kernel.reshape(1, kernel.shape[0])
 
 
-def DoG1filter(
-    a: int, sigma: Union[int, float]
-) -> Tuple[np.ndarray, np.ndarray]:
+def DoG1filter(a: int, sigma: int | float) -> tuple[np.ndarray, np.ndarray]:
     """
     Creates 2 one-dimensional gaussian filters. Two-dimensional DoG filters
     can be contructed by combining 2 one-dimensional DoG filters separately,
@@ -210,9 +198,7 @@ def DoG1filter(
     return gi.reshape(1, gi.shape[0]), go.reshape(1, go.shape[0])
 
 
-def addborder(
-    im: np.ndarray, xbdr: int, ybdr: int, arg: Union[str, int, float]
-) -> np.ndarray:
+def addborder(im: np.ndarray, xbdr: int, ybdr: int, arg: str | int | float) -> np.ndarray:
     """
     Make image with added border.
 
@@ -240,21 +226,15 @@ def addborder(
 
     # if arg is a number, fill border with its value.
     if isinstance(arg, (int, float)):
-        imbig = cv2.copyMakeBorder(
-            im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_CONSTANT, value=arg
-        )
+        imbig = cv2.copyMakeBorder(im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_CONSTANT, value=arg)
 
     # Even reflections
     elif arg == "even":
-        imbig = cv2.copyMakeBorder(
-            im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_REFLECT
-        )
+        imbig = cv2.copyMakeBorder(im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_REFLECT)
 
     # Odd reflections
     elif arg == "odd":
-        imbig = cv2.copyMakeBorder(
-            im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_REFLECT_101
-        )
+        imbig = cv2.copyMakeBorder(im, ybdr, ybdr, xbdr, xbdr, cv2.BORDER_REFLECT_101)
 
     # Wraparound
     elif arg == "wrap":
@@ -267,7 +247,7 @@ def addborder(
 def filt2(
     kernel: np.ndarray,
     im1: np.ndarray,
-    reflect_style: Union[str, int, float] = "odd",
+    reflect_style: str | int | float = "odd",
 ) -> np.ndarray:
     """
     Improved version of filter2 in MATLAB, which includes reflection.
@@ -296,7 +276,7 @@ def filt2(
     return im2
 
 
-def RRcontrast1channel(pyr: Dict, DoG_sigma: Union[int, float] = 2) -> List:
+def RRcontrast1channel(pyr: dict, DoG_sigma: int | float = 2) -> list:
     """
     Filters a Gaussian pyramid, pyr, with a 1-channel contrast feature detector.
 
@@ -317,7 +297,7 @@ def RRcontrast1channel(pyr: Dict, DoG_sigma: Union[int, float] = 2) -> List:
     innerG1, outerG1 = DoG1filter(round(DoG_sigma * 3), DoG_sigma)
 
     # Do contrast feature computation with these filters:
-    for i in range(0, levels):
+    for i in range(levels):
         inner = filt2(innerG1, pyr[(i, 0)])
         inner = filt2(innerG1.T, inner)
         outer = filt2(outerG1, pyr[(i, 0)])
@@ -328,9 +308,7 @@ def RRcontrast1channel(pyr: Dict, DoG_sigma: Union[int, float] = 2) -> List:
     return contrast
 
 
-def reduce(
-    image0: np.ndarray, kernel: Union[None, np.ndarray] = None
-) -> np.ndarray:
+def reduce(image0: np.ndarray, kernel: None | np.ndarray = None) -> np.ndarray:
     """
     Reduce for building Gaussian or Laplacian pyramids. 1-D separable kernels.
 
@@ -383,13 +361,13 @@ def RRoverlapconvexpand(
     kernel = kernel * 2  # kernel sum=2 to account for padding.
 
     tmp = np.zeros([ysize, 2 * xsize])  # First double the width
-    k = list(range(0, xsize))
+    k = list(range(xsize))
     k_2 = [x * 2 for x in k]
     tmp[:, k_2] = in_[:, k]
     tmp = RRoverlapconv(kernel, tmp)  # ..and filter horizontally.
 
     out = np.zeros([2 * ysize, 2 * xsize])  # Next double the height
-    k = list(range(0, ysize))
+    k = list(range(ysize))
     k_2 = [x * 2 for x in k]
     out[k_2, :] = tmp[k, :]
     out = RRoverlapconv(kernel.T, out)  # ..and filter vertically.
@@ -422,8 +400,8 @@ def sumorients(in_: list):
 
 
 def poolnew(
-    in_: list, sigma: Union[int, float, None] = None
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    in_: list, sigma: int | float | None = None
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Pools with a gaussian. Note assumes that input image is actually
     4 equal-size images, side by side.
@@ -460,7 +438,7 @@ def poolnew(
 
 def imrotate(
     im: np.ndarray,
-    angle: Union[float, int],
+    angle: float | int,
     method: str = "bicubic",
     bbox: str = "crop",
 ) -> np.ndarray:
@@ -497,9 +475,7 @@ def imrotate(
     im = im - immin
     im = im / imrange
     # roatate
-    im = transform.rotate(
-        im, angle, order=func_method[method], resize=func_bbox[bbox]
-    )
+    im = transform.rotate(im, angle, order=func_method[method], resize=func_bbox[bbox])
     im = im * imrange
     im = im + immin
 
@@ -507,8 +483,8 @@ def imrotate(
 
 
 def orient_filtnew(
-    pyr: np.ndarray, sigma: Union[int, float] = 16 / 14
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    pyr: np.ndarray, sigma: int | float = 16 / 14
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Filters "pyr" (in principle, one level of the Gaussian pyramid generated
     by gausspyr) with 2nd derivative filters in 4 directions.
@@ -587,7 +563,7 @@ def histc(x: np.ndarray, bins: np.ndarray) -> np.ndarray:
     return res
 
 
-def entropy(x: np.ndarray, nbins: Optional[int] = None) -> float:
+def entropy(x: np.ndarray, nbins: int | None = None) -> float:
     """
     Computes the entropy of signal "x", given the number of bins "nbins" used
     uniform binning in the calculation.

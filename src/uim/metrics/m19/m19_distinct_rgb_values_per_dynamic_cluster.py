@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -47,7 +46,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 from PIL import Image
@@ -84,9 +83,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -109,22 +108,20 @@ class Metric(UIMMetricInterface):
         img_rgb: Image.Image = img.convert("RGB")
 
         # Get dynamic clusters of the input image
-        center_of_clusters: List = m12.get_dynamic_clusters(img_rgb, gui_type)
+        center_of_clusters: list = m12.get_dynamic_clusters(img_rgb, gui_type)
 
         # Number of dynamic clusters
         count_dynamic_cluster: int = int(len(center_of_clusters))
 
         # Count number of distinct RGB values in clusters
-        num_distinct_rgb: int = int(0)
+        num_distinct_rgb: int = 0
         for x in range(len(center_of_clusters)):
             num_distinct_rgb += center_of_clusters[x][4]
 
         # Ratio of distinct RGB values to the number of dynamic clusters
         ratio_unq_colors_dynamic_cluster: float = float(0)
         if count_dynamic_cluster != 0:
-            ratio_unq_colors_dynamic_cluster = float(
-                num_distinct_rgb / count_dynamic_cluster
-            )
+            ratio_unq_colors_dynamic_cluster = float(num_distinct_rgb / count_dynamic_cluster)
 
         return [
             ratio_unq_colors_dynamic_cluster,

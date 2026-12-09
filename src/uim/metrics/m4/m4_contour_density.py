@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -56,7 +55,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import cv2
@@ -95,7 +94,7 @@ class Metric(UIMMetricInterface):
     _CANNY_EDGE_DETECTION_PYTHON_HIGH_THRESHOLD_MOBILE: int = 50
     _CANNY_EDGE_DETECTION_PYTHON_MIN_THRESHOLD: int = 0
     _CANNY_EDGE_DETECTION_PYTHON_MAX_THRESHOLD: int = 255
-    _GAUSSIAN_KERNEL_SIZE: Tuple[int, int] = (0, 0)
+    _GAUSSIAN_KERNEL_SIZE: tuple[int, int] = (0, 0)
     _GAUSSIAN_KERNEL_STANDARD_DEVIATION: int = 2
 
     # Public methods
@@ -104,9 +103,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -132,7 +131,7 @@ class Metric(UIMMetricInterface):
         img_l_nparray: np.ndarray = np.array(img_l)
 
         # Gaussian filter parameters
-        ksize: Tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
+        ksize: tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
         sigma: int = cls._GAUSSIAN_KERNEL_STANDARD_DEVIATION
         # Note 1: ksize.width and ksize.height can differ but they both must
         # be positive and odd. Or, they can be zero's and then they are
@@ -190,7 +189,7 @@ class Metric(UIMMetricInterface):
         )
 
         # Calculate contour density
-        img_shape: Tuple[int, ...] = img_contours_nparray.shape
+        img_shape: tuple[int, ...] = img_contours_nparray.shape
         n_all_pixels: int = img_shape[0] * img_shape[1]  # height * width
         n_contour_pixels: int = np.count_nonzero(img_contours_nparray)
         contour_density: float = n_contour_pixels / n_all_pixels

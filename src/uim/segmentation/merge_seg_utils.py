@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Merge (Image and Text) segmentation utility functions.
@@ -11,7 +10,6 @@ Merge (Image and Text) segmentation utility functions.
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-from typing import List
 
 # Third-party modules
 import cv2
@@ -33,9 +31,7 @@ __version__ = "1.0"
 
 
 class Element:
-    def __init__(
-        self, id, corner, category, subcategory=None, text_content=None
-    ):
+    def __init__(self, id, corner, category, subcategory=None, text_content=None):
         self.id = id
         self.category = category
         self.subcategory = subcategory
@@ -88,9 +84,7 @@ class Element:
         self.init_bound()
         return self
 
-    def element_merge(
-        self, element_b, new_element=False, new_category=None, new_id=None
-    ):
+    def element_merge(self, element_b, new_element=False, new_category=None, new_id=None):
         col_min_a, row_min_a, col_max_a, row_max_a = self.put_bbox()
         col_min_b, row_min_b, col_max_b, row_max_b = element_b.put_bbox()
         new_corner = (
@@ -158,9 +152,7 @@ class Element:
             cv2.destroyWindow("Element")
 
 
-def show_elements(
-    org_img, eles, show=False, win_name="Element", line=1, write_path=None
-):
+def show_elements(org_img, eles, show=False, win_name="Element", line=1, write_path=None):
     color_map = {
         "Text": (0, 0, 255),
         "Component": (0, 255, 0),
@@ -201,10 +193,7 @@ def refine_texts(texts, img_shape, max_height_ratio):
     refined_texts = []
     for text in texts:
         # remove potential noise
-        if (
-            len(text.text_content) > 1
-            and text.height / img_shape[0] < max_height_ratio
-        ):
+        if len(text.text_content) > 1 and text.height / img_shape[0] < max_height_ratio:
             refined_texts.append(text)
     return refined_texts
 
@@ -225,9 +214,7 @@ def merge_text_line_to_paragraph(elements, max_line_gap):
         for text_a in texts:
             merged = False
             for text_b in temp_set:
-                inter_area, _, _, _ = text_a.calc_intersection_area(
-                    text_b, bias=(0, max_line_gap)
-                )
+                inter_area, _, _, _ = text_a.calc_intersection_area(text_b, bias=(0, max_line_gap))
                 if inter_area > 0:
                     text_b.element_merge(text_a)
                     merged = True
@@ -239,9 +226,7 @@ def merge_text_line_to_paragraph(elements, max_line_gap):
     return non_texts + texts
 
 
-def refine_elements(
-    compos, texts, intersection_bias=(2, 2), containment_ratio=0.8
-):
+def refine_elements(compos, texts, intersection_bias=(2, 2), containment_ratio=0.8):
     """
     1. remove compos contained in text
     2. remove compos containing text area that's too large
@@ -253,9 +238,7 @@ def refine_elements(
         is_valid = True
         text_area = 0
         for text in texts:
-            inter, iou, ioa, iob = compo.calc_intersection_area(
-                text, bias=intersection_bias
-            )
+            inter, iou, ioa, iob = compo.calc_intersection_area(text, bias=intersection_bias)
             if inter > 0:
                 # the non-text is contained in the text compo
                 if ioa >= containment_ratio:
@@ -294,7 +277,7 @@ def check_containment(elements, bias=(2, 2)):
 
 
 def remove_top_bar(elements, img_height):
-    new_elements: List[Element] = []
+    new_elements: list[Element] = []
     max_height: float = img_height * 0.04
     for ele in elements:
         if ele.row_min < 10 and ele.height < max_height:

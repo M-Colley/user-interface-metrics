@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -45,7 +44,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -77,7 +76,7 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    _L_COEF: List[float] = [
+    _L_COEF: list[float] = [
         0.2126,
         0.7152,
         0.0722,
@@ -89,9 +88,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -127,9 +126,7 @@ class Metric(UIMMetricInterface):
         # Based on: https://en.wikipedia.org/wiki/Luma_(video)
         # Y = 0.2126 R + 0.7152 G + 0.0722 B
         luminance: np.ndarray = (
-            cls._L_COEF[0] * red
-            + cls._L_COEF[1] * green
-            + cls._L_COEF[2] * blue
+            cls._L_COEF[0] * red + cls._L_COEF[1] * green + cls._L_COEF[2] * blue
         )
 
         # Compute luminance standard deviation

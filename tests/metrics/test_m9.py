@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for the 'UMSI' metric (m9).
@@ -12,16 +11,17 @@ Tests for the 'UMSI' metric (m9).
 
 # Standard library modules
 import pathlib
-from typing import Any, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import pytest
 
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
+from tests.common.utils import load_expected_result
+
 # First-party modules
 from uim.common import image_utils
 from uim.metrics.m9.m9_umsi import Metric
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
-from tests.common.utils import load_expected_result
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -57,7 +57,7 @@ __version__ = "1.1"
         ),
     ],
 )
-def test_umsi_desktop(input_value: str, expected_results: List[Any]) -> None:
+def test_umsi_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test UMSI (desktop GUIs).
 
@@ -66,29 +66,15 @@ def test_umsi_desktop(input_value: str, expected_results: List[Any]) -> None:
         expected_results: Expected results (list of measures)
     """
     # Build GUI image file path
-    gui_image_filepath: pathlib.Path = (
-        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
-    )
+    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
     # Read GUI image (PNG)
     gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
 
     # Execute metric
-    result: Optional[List[Union[int, float, str]]] = Metric.execute_metric(
-        gui_image_png_base64
-    )
+    result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if (
-        result is not None
-        and isinstance(result[0], str)
-        and isinstance(result[1], str)
-    ):
-        assert (
-            image_utils.idiff(result[0], expected_results[0])
-            <= IDIFF_TOLERANCE
-        )
-        assert (
-            image_utils.idiff(result[1], expected_results[1])
-            <= IDIFF_TOLERANCE
-        )
+    if result is not None and isinstance(result[0], str) and isinstance(result[1], str):
+        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
+        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE

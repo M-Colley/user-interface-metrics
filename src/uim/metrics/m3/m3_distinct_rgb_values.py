@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -54,7 +53,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 from PIL import Image
@@ -94,9 +93,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -122,9 +121,7 @@ class Metric(UIMMetricInterface):
         total_pixels: int = img_rgb.width * img_rgb.height
 
         # Get RGB color histogram
-        rgb_color_histogram: List[Tuple[int, Tuple]] = img_rgb.getcolors(
-            maxcolors=total_pixels
-        )
+        rgb_color_histogram: list[tuple[int, tuple]] = img_rgb.getcolors(maxcolors=total_pixels)
 
         # Set color reduction threshold; five (pixels) for desktop GUIs and
         # two (pixels) for mobile GUIs
@@ -136,13 +133,7 @@ class Metric(UIMMetricInterface):
 
         # Calculate number of distinct RGB values after color reduction
         n_distinct_rgb_values: int = len(
-            set(
-                [
-                    t
-                    for t in rgb_color_histogram
-                    if t[0] > color_reduction_threshold
-                ]
-            )
+            set([t for t in rgb_color_histogram if t[0] > color_reduction_threshold])
         )
 
         return [

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -51,7 +50,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -94,7 +93,7 @@ class Metric(UIMMetricInterface):
     # Related source: https://github.com/SchlossVRL/coloremoblues
     # Related source 2: https://github.com/SchlossVRL/ColorConceptAssociations
 
-    _WAVE_COLORS: Dict = {
+    _WAVE_COLORS: dict = {
         (235, 45, 92): {
             "Level": "Saturated",
             "Hue": "Red",
@@ -289,7 +288,7 @@ class Metric(UIMMetricInterface):
         },
     }
 
-    _MATCH_COLORS: List = list(_WAVE_COLORS.keys())
+    _MATCH_COLORS: list = list(_WAVE_COLORS.keys())
     _NUM_MATCH_COLORS: int = len(_MATCH_COLORS)
 
     # Public methods
@@ -298,9 +297,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -328,23 +327,20 @@ class Metric(UIMMetricInterface):
         ax1, ax2, _ = img_rgb_nparray.shape
 
         # Repeated values for every possible match color (cls._MATCH_COLORS)
-        repeated_img_nparray: np.ndarray = np.tile(
-            img_rgb_nparray, cls._NUM_MATCH_COLORS
-        ).reshape(ax1, ax2, cls._NUM_MATCH_COLORS, 3)
+        repeated_img_nparray: np.ndarray = np.tile(img_rgb_nparray, cls._NUM_MATCH_COLORS).reshape(
+            ax1, ax2, cls._NUM_MATCH_COLORS, 3
+        )
 
         # Find colors most closely matching cls._MATCH_COLORS across pixels.
-        l2_norms: np.ndarray = (
-            (repeated_img_nparray - np.array(cls._MATCH_COLORS)) ** 2
-        ).sum(axis=3)
+        l2_norms: np.ndarray = ((repeated_img_nparray - np.array(cls._MATCH_COLORS)) ** 2).sum(
+            axis=3
+        )
         match_indices = l2_norms.argmin(axis=2).flatten()
 
         # Mean over matched colors (size of the image) weight values. Some
         # colors are closer to cls._MATCH_COLORS than the others, but when we
         # compute the average, there is no difference.
-        wave_values: List = [
-            cls._WAVE_COLORS[cls._MATCH_COLORS[i]]["Score"]
-            for i in match_indices
-        ]
+        wave_values: list = [cls._WAVE_COLORS[cls._MATCH_COLORS[i]]["Score"] for i in match_indices]
         wave_mean: float = float(np.mean(wave_values))
 
         return [

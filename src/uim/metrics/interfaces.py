@@ -24,7 +24,11 @@ class UIMMetricInterface(metaclass=abc.ABCMeta):
 
     @classmethod
     def __subclasshook__(cls, subclass):
-        return hasattr(subclass, "execute_metric") and callable(subclass.execute_metric) or NotImplemented
+        return (
+            hasattr(subclass, "execute_metric")
+            and callable(subclass.execute_metric)
+            or NotImplemented
+        )
 
     @abc.abstractmethod
     def execute_metric(

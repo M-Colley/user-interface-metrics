@@ -86,7 +86,9 @@ def to_png_image_base64(
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-def to_jpeg_image_base64(pil_image: Image.Image, jpeg_image_quality: int = IMAGE_QUALITY_JPEG) -> str:
+def to_jpeg_image_base64(
+    pil_image: Image.Image, jpeg_image_quality: int = IMAGE_QUALITY_JPEG
+) -> str:
     """Convert a PIL image to a JPEG image encoded in Base64."""
     buffer = BytesIO()
     pil_image.save(buffer, format="JPEG", quality=jpeg_image_quality)
@@ -160,8 +162,11 @@ def load_image(source: ImageSource) -> str:
     if isinstance(source, Image.Image):
         return to_png_image_base64(source)
     if isinstance(source, pathlib.Path) or (
-        isinstance(source, str) and not source.startswith("data:") and len(source) < 4096
-        and pathlib.Path(source).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
+        isinstance(source, str)
+        and not source.startswith("data:")
+        and len(source) < 4096
+        and pathlib.Path(source).suffix.lower()
+        in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
     ):
         raw = pathlib.Path(source).read_bytes()
     elif isinstance(source, bytes):

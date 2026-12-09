@@ -10,28 +10,18 @@ is also different (same as Inception V3).
 - [Xception: Deep Learning with Depthwise Separable Convolutions](
     https://arxiv.org/abs/1610.02357)
 """
+
 # Future modules
-from __future__ import absolute_import, division, print_function
 
 # Standard library modules
 import os
 import warnings
-from typing import Any, List, Tuple
 
 # Third-party modules
 from keras.applications import imagenet_utils, keras_modules_injection
 from keras.layers import (
-    LSTM,
-    Conv2D,
-    Dense,
-    GlobalAveragePooling2D,
     Input,
-    Lambda,
     Layer,
-    MaxPooling2D,
-    Multiply,
-    TimeDistributed,
-    UpSampling2D,
 )
 from keras_applications import get_submodules_from_kwargs
 from keras_applications.imagenet_utils import _obtain_input_shape
@@ -141,7 +131,7 @@ def Xception(
         old_data_format = None
 
     # Determine proper input shape
-    input_shape: Tuple = _obtain_input_shape(
+    input_shape: tuple = _obtain_input_shape(
         input_shape,
         default_size=299,
         min_size=71,
@@ -154,26 +144,20 @@ def Xception(
         img_input: Input = layers.Input(shape=input_shape)
     else:
         if not backend.is_keras_tensor(input_tensor):
-            img_input: Input = layers.Input(
-                tensor=input_tensor, shape=input_shape
-            )
+            img_input: Input = layers.Input(tensor=input_tensor, shape=input_shape)
         else:
             img_input: Input = input_tensor
 
-    x: Layer = layers.Conv2D(
-        32, (3, 3), strides=(2, 2), use_bias=False, name="block1_conv1"
-    )(img_input)
+    x: Layer = layers.Conv2D(32, (3, 3), strides=(2, 2), use_bias=False, name="block1_conv1")(
+        img_input
+    )
     x: Layer = layers.BatchNormalization(name="block1_conv1_bn")(x)
     x: Layer = layers.Activation("relu", name="block1_conv1_act")(x)
-    x: Layer = layers.Conv2D(64, (3, 3), use_bias=False, name="block1_conv2")(
-        x
-    )
+    x: Layer = layers.Conv2D(64, (3, 3), use_bias=False, name="block1_conv2")(x)
     x: Layer = layers.BatchNormalization(name="block1_conv2_bn")(x)
     x: Layer = layers.Activation("relu", name="block1_conv2_act")(x)
 
-    residual = layers.Conv2D(
-        128, (1, 1), strides=(2, 2), padding="same", use_bias=False
-    )(x)
+    residual = layers.Conv2D(128, (1, 1), strides=(2, 2), padding="same", use_bias=False)(x)
     residual = layers.BatchNormalization()(residual)
 
     x: Layer = layers.SeparableConv2D(
@@ -186,14 +170,10 @@ def Xception(
     )(x)
     x: Layer = layers.BatchNormalization(name="block2_sepconv2_bn")(x)
 
-    x: Layer = layers.MaxPooling2D(
-        (3, 3), strides=(2, 2), padding="same", name="block2_pool"
-    )(x)
+    x: Layer = layers.MaxPooling2D((3, 3), strides=(2, 2), padding="same", name="block2_pool")(x)
     x: Layer = layers.add([x, residual])
 
-    residual: Layer = layers.Conv2D(
-        256, (1, 1), strides=(2, 2), padding="same", use_bias=False
-    )(x)
+    residual: Layer = layers.Conv2D(256, (1, 1), strides=(2, 2), padding="same", use_bias=False)(x)
     residual: Layer = layers.BatchNormalization()(residual)
 
     x: Layer = layers.Activation("relu", name="block3_sepconv1_act")(x)
@@ -207,9 +187,7 @@ def Xception(
     )(x)
     x: Layer = layers.BatchNormalization(name="block3_sepconv2_bn")(x)
 
-    x: Layer = layers.MaxPooling2D(
-        (3, 3), strides=(2, 2), padding="same", name="block3_pool"
-    )(x)
+    x: Layer = layers.MaxPooling2D((3, 3), strides=(2, 2), padding="same", name="block3_pool")(x)
     x: Layer = layers.add([x, residual])
 
     residual: Layer = layers.Conv2D(
@@ -316,9 +294,7 @@ def Xception(
 
     if include_top:
         x: Layer = layers.GlobalAveragePooling2D(name="avg_pool")(x)
-        x: Layer = layers.Dense(
-            classes, activation="softmax", name="predictions"
-        )(x)
+        x: Layer = layers.Dense(classes, activation="softmax", name="predictions")(x)
     else:
         if pooling == "avg":
             x: Layer = layers.GlobalAveragePooling2D()(x)

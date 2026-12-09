@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -36,7 +35,7 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -72,9 +71,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -97,7 +96,7 @@ class Metric(UIMMetricInterface):
         if gui_segments is not None:
             # Create a binary array (default = 1) with the same size of image
             height, width, _ = gui_segments["img_shape"]
-            segments: List = gui_segments["segments"]
+            segments: list = gui_segments["segments"]
             img_binary = np.ones((height, width), dtype=int)
 
             # Fill the binary array with 0 for the elements

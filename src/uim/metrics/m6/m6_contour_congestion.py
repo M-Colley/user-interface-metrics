@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Metric:
@@ -66,7 +65,7 @@ Change log:
 # Standard library modules
 import base64
 from io import BytesIO
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 # Third-party modules
 import numpy as np
@@ -136,7 +135,7 @@ class Metric(UIMMetricInterface):
         pixel_b: int = int(img_rgb_nparray[pixel_y][pixel_x][2])
 
         # Get adjacent pixels (indexes)
-        adjacent_pixels: List[Tuple[int, int]] = [
+        adjacent_pixels: list[tuple[int, int]] = [
             (pixel_y - 1, pixel_x),  # north
             # (pixel_y - 1, pixel_x + 1),  # northeast
             (pixel_y, pixel_x + 1),  # east
@@ -156,20 +155,11 @@ class Metric(UIMMetricInterface):
 
             # Process only those adjacent pixels that are within image
             # dimensions
-            if (
-                0 <= adjacent_pixel_y < img_height
-                and 0 <= adjacent_pixel_x < img_width
-            ):
+            if 0 <= adjacent_pixel_y < img_height and 0 <= adjacent_pixel_x < img_width:
                 # Get adjacent pixel color channels
-                adjacent_pixel_r: int = int(
-                    img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][0]
-                )
-                adjacent_pixel_g: int = int(
-                    img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][1]
-                )
-                adjacent_pixel_b: int = int(
-                    img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][2]
-                )
+                adjacent_pixel_r: int = int(img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][0])
+                adjacent_pixel_g: int = int(img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][1])
+                adjacent_pixel_b: int = int(img_rgb_nparray[adjacent_pixel_y][adjacent_pixel_x][2])
 
                 # Compute difference per color channel
                 difference_r: int = abs(adjacent_pixel_r - pixel_r)
@@ -181,9 +171,7 @@ class Metric(UIMMetricInterface):
                     difference_r > cls._RGB_DIFFERENCE_THRESHOLD
                     or difference_g > cls._RGB_DIFFERENCE_THRESHOLD
                     or difference_b > cls._RGB_DIFFERENCE_THRESHOLD
-                ) and img_contours_nparray[adjacent_pixel_y][
-                    adjacent_pixel_x
-                ] == 0:
+                ) and img_contours_nparray[adjacent_pixel_y][adjacent_pixel_x] == 0:
                     contour = True
                     break
 
@@ -205,9 +193,7 @@ class Metric(UIMMetricInterface):
             Image contours data
         """
         # Create empty image data for contour pixels to be added
-        img_contours_nparray: np.ndarray = np.zeros(
-            (img_height, img_width), dtype=int
-        )
+        img_contours_nparray: np.ndarray = np.zeros((img_height, img_width), dtype=int)
 
         # Iterate over image width pixels (X-axis)
         for pixel_x in range(img_width):
@@ -248,7 +234,7 @@ class Metric(UIMMetricInterface):
             True, if contour pixel is congested; otherwise False.
         """
         # Initialize close proximity contour pixel tests
-        close_proximity_contour_pixel_tests: Dict[str, bool] = {
+        close_proximity_contour_pixel_tests: dict[str, bool] = {
             "north": False,
             "east": False,
             "south": False,
@@ -257,28 +243,28 @@ class Metric(UIMMetricInterface):
 
         # Get close proximity pixels (indexes)
         # North
-        close_pixels_north: Tuple[int, int, int, int] = (
+        close_pixels_north: tuple[int, int, int, int] = (
             pixel_y - cls._CONGESTION_CLOSE_PROXIMITY_THRESHOLD,
             pixel_y,
             pixel_x,
             pixel_x + 1,
         )
         # East
-        close_pixels_east: Tuple[int, int, int, int] = (
+        close_pixels_east: tuple[int, int, int, int] = (
             pixel_y,
             pixel_y + 1,
             pixel_x + 1,
             pixel_x + 1 + cls._CONGESTION_CLOSE_PROXIMITY_THRESHOLD,
         )
         # South
-        close_pixels_south: Tuple[int, int, int, int] = (
+        close_pixels_south: tuple[int, int, int, int] = (
             pixel_y + 1,
             pixel_y + 1 + cls._CONGESTION_CLOSE_PROXIMITY_THRESHOLD,
             pixel_x,
             pixel_x + 1,
         )
         # West
-        close_pixels_west: Tuple[int, int, int, int] = (
+        close_pixels_west: tuple[int, int, int, int] = (
             pixel_y,
             pixel_y + 1,
             pixel_x - cls._CONGESTION_CLOSE_PROXIMITY_THRESHOLD,
@@ -292,12 +278,8 @@ class Metric(UIMMetricInterface):
         else:
             n_close_pixels_north: int = np.count_nonzero(
                 img_contours_nparray[
-                    close_pixels_north[cls._Y_START] : close_pixels_north[
-                        cls._Y_STOP
-                    ],
-                    close_pixels_north[cls._X_START] : close_pixels_north[
-                        cls._X_STOP
-                    ],
+                    close_pixels_north[cls._Y_START] : close_pixels_north[cls._Y_STOP],
+                    close_pixels_north[cls._X_START] : close_pixels_north[cls._X_STOP],
                 ]
             )
             if n_close_pixels_north > 0:
@@ -310,12 +292,8 @@ class Metric(UIMMetricInterface):
         else:
             n_close_pixels_east: int = np.count_nonzero(
                 img_contours_nparray[
-                    close_pixels_east[cls._Y_START] : close_pixels_east[
-                        cls._Y_STOP
-                    ],
-                    close_pixels_east[cls._X_START] : close_pixels_east[
-                        cls._X_STOP
-                    ],
+                    close_pixels_east[cls._Y_START] : close_pixels_east[cls._Y_STOP],
+                    close_pixels_east[cls._X_START] : close_pixels_east[cls._X_STOP],
                 ]
             )
             if n_close_pixels_east > 0:
@@ -328,12 +306,8 @@ class Metric(UIMMetricInterface):
         else:
             n_close_pixels_south: int = np.count_nonzero(
                 img_contours_nparray[
-                    close_pixels_south[cls._Y_START] : close_pixels_south[
-                        cls._Y_STOP
-                    ],
-                    close_pixels_south[cls._X_START] : close_pixels_south[
-                        cls._X_STOP
-                    ],
+                    close_pixels_south[cls._Y_START] : close_pixels_south[cls._Y_STOP],
+                    close_pixels_south[cls._X_START] : close_pixels_south[cls._X_STOP],
                 ]
             )
             if n_close_pixels_south > 0:
@@ -346,12 +320,8 @@ class Metric(UIMMetricInterface):
         else:
             n_close_pixels_west: int = np.count_nonzero(
                 img_contours_nparray[
-                    close_pixels_west[cls._Y_START] : close_pixels_west[
-                        cls._Y_STOP
-                    ],
-                    close_pixels_west[cls._X_START] : close_pixels_west[
-                        cls._X_STOP
-                    ],
+                    close_pixels_west[cls._Y_START] : close_pixels_west[cls._Y_STOP],
+                    close_pixels_west[cls._X_START] : close_pixels_west[cls._X_STOP],
                 ]
             )
             if n_close_pixels_west > 0:
@@ -381,9 +351,7 @@ class Metric(UIMMetricInterface):
             Image congested contours data
         """
         # Create empty image data for congested contour pixels to be added
-        img_congested_contours_nparray: np.ndarray = np.zeros(
-            (img_height, img_width), dtype=int
-        )
+        img_congested_contours_nparray: np.ndarray = np.zeros((img_height, img_width), dtype=int)
 
         # Extract contour pixels
         contour_pixels: np.ndarray = np.argwhere(img_contours_nparray != 0)
@@ -400,9 +368,7 @@ class Metric(UIMMetricInterface):
                 contour_pixel_y,
                 contour_pixel_x,
             ):
-                img_congested_contours_nparray[contour_pixel_y][
-                    contour_pixel_x
-                ] = 255
+                img_congested_contours_nparray[contour_pixel_y][contour_pixel_x] = 255
 
         return img_congested_contours_nparray
 
@@ -424,12 +390,8 @@ class Metric(UIMMetricInterface):
         # Compute contour congestion
         try:
             n_contour_pixels: int = np.count_nonzero(img_contours_nparray)
-            n_congested_contour_pixels: int = np.count_nonzero(
-                img_congested_contours_nparray
-            )
-            contour_congestion: float = (
-                n_congested_contour_pixels / n_contour_pixels
-            )
+            n_congested_contour_pixels: int = np.count_nonzero(img_congested_contours_nparray)
+            contour_congestion: float = n_congested_contour_pixels / n_contour_pixels
         except ZeroDivisionError:
             contour_congestion = 0.0
 
@@ -441,9 +403,9 @@ class Metric(UIMMetricInterface):
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_segments: Optional[Dict[str, Any]] = None,
-        gui_url: Optional[HttpUrl] = None,
-    ) -> Optional[List[Union[int, float, str]]]:
+        gui_segments: dict[str, Any] | None = None,
+        gui_url: HttpUrl | None = None,
+    ) -> list[int | float | str] | None:
         """
         Execute the metric.
 
@@ -469,7 +431,7 @@ class Metric(UIMMetricInterface):
         img_rgb_nparray: np.ndarray = np.array(img_rgb)
 
         # Get image dimensions
-        img_shape: Tuple[int, ...] = img_rgb_nparray.shape
+        img_shape: tuple[int, ...] = img_rgb_nparray.shape
         img_height: int = img_shape[0]
         img_width: int = img_shape[1]
 
@@ -479,10 +441,8 @@ class Metric(UIMMetricInterface):
         )
 
         # Detect congested contours
-        img_congested_contours_nparray: np.ndarray = (
-            cls._detect_congested_contours(
-                img_contours_nparray, img_height, img_width
-            )
+        img_congested_contours_nparray: np.ndarray = cls._detect_congested_contours(
+            img_contours_nparray, img_height, img_width
         )
 
         # Compute contour congestion
