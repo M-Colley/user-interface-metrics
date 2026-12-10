@@ -1,0 +1,110 @@
+{
+  "id": "m38",
+  "name": "Use of color",
+  "description": "Checks whether inline links and state indicators (current, selected, pressed) differ from their surroundings or peers only in color, following WCAG 2.2 Success Criterion 1.4.1 and the axe-core rule link-in-text-block.",
+  "category": "Accessibility",
+  "evidence": 3,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": ["desktop", "mobile"],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023. Success Criterion 1.4.1 Use of Color.",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "doi": null
+    },
+    {
+      "citation": "W3C. G183: Using a contrast ratio of 3:1 with surrounding text and providing additional visual cues on focus for links or controls where color alone is used to identify them.",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G183",
+      "doi": null
+    },
+    {
+      "citation": "W3C. F73: Failure of Success Criterion 1.4.1 due to creating links that are not visually evident without color vision.",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/failures/F73",
+      "doi": null
+    },
+    {
+      "citation": "Deque Systems. axe-core rule link-in-text-block, version 4.14.1.",
+      "url": "https://github.com/dequelabs/axe-core",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m38_0",
+      "index": 0,
+      "type": "int",
+      "name": "Links in text",
+      "description": "Inline links inside running text."
+    },
+    {
+      "id": "m38_1",
+      "index": 1,
+      "type": "float",
+      "name": "Links distinguished by color only",
+      "description": "Share of inline links with no non-color style difference, less than 3:1 contrast to the surrounding text, and less than 3:1 background contrast (axe-core link-in-text-block).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [0.0, 0.0],
+          "description": "No link relies on color alone",
+          "icon": ["far", "check-circle"],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [1e-06, 1.0],
+          "description": "Some links are distinguished by color only",
+          "icon": ["fas", "exclamation-triangle"],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m38_2",
+      "index": 2,
+      "type": "int",
+      "name": "State indicators",
+      "description": "Controls with a current, selected, pressed, or checked state."
+    },
+    {
+      "id": "m38_3",
+      "index": 3,
+      "type": "float",
+      "name": "States shown by color only",
+      "description": "Share of rated states that differ from every peer only in color, without a 3:1 luminance cue. States without peers are not rated.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [0.0, 0.0],
+          "description": "No state relies on color alone",
+          "icon": ["far", "check-circle"],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [1e-06, 1.0],
+          "description": "Some states are shown by color only",
+          "icon": ["fas", "exclamation-triangle"],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m38_4",
+      "index": 4,
+      "type": "str",
+      "name": "Shown by color only",
+      "description": "Text of failing links and names of failing states, at most 10 each."
+    },
+    {
+      "id": "m38_5",
+      "index": 5,
+      "type": "b64",
+      "name": "Use of color visualization",
+      "description": "Red: failing link or state. Green: passing link or state."
+    }
+  ]
+}

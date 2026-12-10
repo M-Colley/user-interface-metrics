@@ -1,7 +1,7 @@
 {
   "id": "m19",
   "name": "Distinct RGB values per dynamic cluster",
-  "description": "The ratio of distinct RGB values to the number of dynamic clusters.",
+  "description": "The ratio of distinct RGB values to the number of dynamic clusters (m12). None for GUIs without a dynamic cluster.",
   "category": "Color Perception",
   "evidence": 3,
   "relevance": 3,
@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {

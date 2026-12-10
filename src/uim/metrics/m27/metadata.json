@@ -1,0 +1,80 @@
+{
+  "id": "m27",
+  "name": "Quadtree decomposition",
+  "description": "Balance, symmetry, and equilibrium of the leaves of a color-entropy quadtree decomposition, and the number of leaves as an indicator of visual complexity.",
+  "category": "Aesthetics",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 1,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling interface aesthetics. Information Sciences, 152, 25-46.",
+      "url": "https://doi.org/10.1016/S0020-0255(02)00404-8",
+      "doi": "10.1016/S0020-0255(02)00404-8"
+    },
+    {
+      "citation": "Zheng, X. S., Chakraborty, I., Lin, J. J.-W., and Rauschenberger, R. (2009). Correlating Low-Level Image Statistics with Users' Rapid Aesthetic and Affective Judgments of Web Pages. In Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '09), pp. 1-10. ACM.",
+      "url": "https://doi.org/10.1145/1518701.1518703",
+      "doi": "10.1145/1518701.1518703"
+    },
+    {
+      "citation": "Reinecke, K., Yeh, T., Miratrix, L., Mardiko, R., Zhao, Y., Liu, J., and Gajos, K. Z. (2013). Predicting Users' First Impressions of Website Aesthetics With a Quantification of Perceived Visual Complexity and Colorfulness. In Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '13), pp. 2049-2058. ACM.",
+      "url": "https://doi.org/10.1145/2470654.2481281",
+      "doi": "10.1145/2470654.2481281"
+    }
+  ],
+  "results": [
+    {
+      "id": "m27_0",
+      "index": 0,
+      "type": "float",
+      "name": "Balance",
+      "description": "Balance (Ngo et al.) of the quadtree leaves, each leaf weighted 1: equality of the summed distances from the central axes, left versus right and top versus bottom.",
+      "scores": []
+    },
+    {
+      "id": "m27_1",
+      "index": 1,
+      "type": "float",
+      "name": "Symmetry",
+      "description": "Symmetry (Ngo et al.) of the quadtree leaves across the vertical axis, the horizontal axis, and the center.",
+      "scores": []
+    },
+    {
+      "id": "m27_2",
+      "index": 2,
+      "type": "float",
+      "name": "Equilibrium",
+      "description": "Equilibrium (Ngo et al.) of the quadtree leaves, each leaf weighted 1: closeness of the mean leaf center to the image center.",
+      "scores": []
+    },
+    {
+      "id": "m27_3",
+      "index": 3,
+      "type": "int",
+      "name": "Number of leaves",
+      "description": "Number of leaves of the color-entropy quadtree decomposition.",
+      "scores": []
+    },
+    {
+      "id": "m27_4",
+      "index": 4,
+      "type": "b64",
+      "name": "Quadtree leaves (color entropy)",
+      "description": "Leaf borders of the quadtree decomposition based on hue and saturation entropy."
+    },
+    {
+      "id": "m27_5",
+      "index": 5,
+      "type": "b64",
+      "name": "Decomposition leaves (gray-level standard deviation)",
+      "description": "Leaf borders of a binary decomposition that splits blocks with a gray-level standard deviation of at least 20 along their longer side."
+    }
+  ]
+}

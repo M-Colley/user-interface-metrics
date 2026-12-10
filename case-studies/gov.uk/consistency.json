@@ -1,0 +1,125 @@
+{
+  "pages": [
+    {
+      "name": "gov.uk",
+      "url": "https://www.gov.uk/",
+      "title": "Welcome to GOV.UK",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "gov.uk_browse_benefits",
+      "url": "https://www.gov.uk/browse/benefits",
+      "title": "Benefits - GOV.UK",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "gov.uk_search_news-and-communications",
+      "url": "https://www.gov.uk/search/news-and-communications",
+      "title": "News and communications - GOV.UK",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "button_heights",
+      "name": "Distinct button heights",
+      "value": 5,
+      "judgment": "bad",
+      "description": "Distinct button heights on all pages (clusters of 1 px). More than 3 is a UIM convention without empirical validation.",
+      "details": "25 px: 3; 37 px: 15; 40 px: 1; 50 px: 1; 61 px: 6. Per page: gov.uk 3, gov.uk_browse_benefits 2, gov.uk_search_news-and-communications 4"
+    },
+    {
+      "id": "field_heights",
+      "name": "Distinct form field heights",
+      "value": 2,
+      "judgment": "good",
+      "description": "Distinct heights of text fields and selects on all pages (UIM convention: at most 3).",
+      "details": "40 px: 2; 50 px: 1"
+    },
+    {
+      "id": "button_labels",
+      "name": "Button labels with different sizes",
+      "value": 0,
+      "judgment": "good",
+      "description": "Labels used on buttons of different heights or font sizes on any page (button concordance of SHERLOCK).",
+      "details": ""
+    },
+    {
+      "id": "landmark_positions",
+      "name": "Landmarks that move between pages",
+      "value": 0,
+      "judgment": "good",
+      "description": "Repeated landmarks (header, navigation, search, footer, sidebars) on two or more pages whose left or right edge differs by more than 1 CSS px between pages (margin analysis of SHERLOCK). Unlabeled landmarks are matched by order only if all pages have the same number of them.",
+      "details": "Unlabeled landmarks not matched: search in main (1, 0, 0 per page)"
+    },
+    {
+      "id": "grid_left_edges",
+      "name": "Left edges across pages",
+      "value": 2.308,
+      "judgment": null,
+      "description": "Distinct left edges of the text blocks in the main content on all pages divided by the mean number per page (clusters of 1 px). 1 means that all pages use the same values. Descriptive.",
+      "details": "10 on all pages, 4.3 per page; main content from 0 to 160 px (left) and 1120 to 1280 px (right)"
+    },
+    {
+      "id": "grid_widths",
+      "name": "Widths across pages",
+      "value": 2.526,
+      "judgment": null,
+      "description": "Distinct widths of the text blocks in the main content on all pages divided by the mean number per page (clusters of 1 px). 1 means that all pages use the same values. Descriptive.",
+      "details": "16 on all pages, 6.3 per page; main content from 0 to 160 px (left) and 1120 to 1280 px (right)"
+    },
+    {
+      "id": "navigation_order",
+      "name": "Page pairs with a different navigation order",
+      "value": null,
+      "judgment": null,
+      "description": "Pairs of pages on which navigation links that both pages share appear in a different relative order (WCAG 2.2 SC 3.2.3, Level AA).",
+      "details": ""
+    },
+    {
+      "id": "identification",
+      "name": "Components identified differently",
+      "value": 0,
+      "judgment": "good",
+      "description": "Links to the same destination and icon-only controls with the same glyph in the same repeated landmark (header, navigation, search, footer, sidebars) whose accessible names differ between pages (WCAG 2.2 SC 3.2.4, Level AA).",
+      "details": ""
+    },
+    {
+      "id": "abbreviations",
+      "name": "Terms abbreviated and in full",
+      "value": 0,
+      "judgment": "good",
+      "description": "Terms that are abbreviated on one page and written in full on the same or another page, in the labels of targets and headings (English pages only; see m41).",
+      "details": ""
+    }
+  ],
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "opencv-python-headless": "5.1.0.95",
+      "scikit-image": "0.26.0",
+      "pyrtools": "1.2.0",
+      "matplotlib": "3.11.2",
+      "rapidocr": "3.10.1",
+      "openvino": "2026.5.1",
+      "torch": "2.15.0+cpu",
+      "pyfive": "1.3.1",
+      "playwright": "1.65.3",
+      "textstat": "0.7.13"
+    }
+  }
+}

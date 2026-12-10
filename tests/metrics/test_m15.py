@@ -76,5 +76,8 @@ def test_colorfulness_hassler_susstrunk_desktop(
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and all(isinstance(i, float) for i in result):
-        assert [round(float(i), 6) for i in result] == expected_results
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

@@ -21,6 +21,10 @@ from tests.common.utils import load_expected_result
 
 # First-party modules
 from uim.common import image_utils
+
+# pyrtools is a required dependency without wheels for some platforms
+pytest.importorskip("pyrtools")
+
 from uim.metrics.m8.m8_feature_congestion import Metric
 
 # ----------------------------------------------------------------------------
@@ -41,9 +45,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [3.826612]),
-        ("myhelsinki.fi_website.png", [4.667929]),
-        ("wikipedia.org_website.png", [6.741694]),
+        ("aalto.fi_website.png", [3.826554]),  # AIM 2: 3.826612
+        ("myhelsinki.fi_website.png", [4.667863]),  # AIM 2: 4.667929
+        ("wikipedia.org_website.png", [6.741627]),  # AIM 2: 6.741694
         ("black.png", [1.248283]),
         ("white_50_transparent_50.png", [1.248283]),
         ("red.png", [1.248283]),
@@ -54,7 +58,7 @@ __version__ = "1.1"
         (
             "map.png",
             [
-                3.282042,
+                3.282046,  # AIM 2: 3.282042
                 load_expected_result("m8_1_map.png"),
             ],
         ),
@@ -78,7 +82,9 @@ def test_feature_congestion_desktop(input_value: str, expected_results: list[Any
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and isinstance(result[0], float) and isinstance(result[1], str):
-        assert round(result[0], 6) == expected_results[0]
-        if len(expected_results) == 2:
-            assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
+    assert result is not None
+    assert isinstance(result[0], float)
+    assert result[0] == pytest.approx(expected_results[0], rel=1e-6, abs=1e-12)
+    if len(expected_results) == 2:
+        assert isinstance(result[1], str)
+        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE

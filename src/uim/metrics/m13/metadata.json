@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {
@@ -37,7 +38,7 @@
             "fas",
             "exclamation-triangle"
           ],
-          "judgment": "bad"
+          "judgment": "normal"
         },
         {
           "id": "r2",
@@ -50,7 +51,7 @@
             "far",
             "check-circle"
           ],
-          "judgment": "good"
+          "judgment": "normal"
         },
         {
           "id": "r3",
@@ -63,7 +64,7 @@
             "fas",
             "exclamation-triangle"
           ],
-          "judgment": "bad"
+          "judgment": "normal"
         }
       ]
     }

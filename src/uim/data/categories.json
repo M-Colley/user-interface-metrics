@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Accessibility",
+    "icon": "universal-access"
+  },
+  {
+    "name": "Aesthetics",
+    "icon": "gem"
+  },
+  {
+    "name": "Color Perception",
+    "icon": "palette"
+  },
+  {
+    "name": "Perceptual Fluency",
+    "icon": "brain"
+  },
+  {
+    "name": "Consistency",
+    "icon": "ruler-combined"
+  }
+]

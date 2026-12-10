@@ -1,0 +1,28 @@
+site,check,name,value,judgment,details
+gov.uk,button_heights,Distinct button heights,5.0,bad,"25 px: 3; 37 px: 15; 40 px: 1; 50 px: 1; 61 px: 6. Per page: gov.uk 3, gov.uk_browse_benefits 2, gov.uk_search_news-and-communications 4"
+gov.uk,field_heights,Distinct form field heights,2.0,good,40 px: 2; 50 px: 1
+gov.uk,button_labels,Button labels with different sizes,0.0,good,
+gov.uk,landmark_positions,Landmarks that move between pages,0.0,good,"Unlabeled landmarks not matched: search in main (1, 0, 0 per page)"
+gov.uk,grid_left_edges,Left edges across pages,2.308,,"10 on all pages, 4.3 per page; main content from 0 to 160 px (left) and 1120 to 1280 px (right)"
+gov.uk,grid_widths,Widths across pages,2.526,,"16 on all pages, 6.3 per page; main content from 0 to 160 px (left) and 1120 to 1280 px (right)"
+gov.uk,navigation_order,Page pairs with a different navigation order,,,
+gov.uk,identification,Components identified differently,0.0,good,
+gov.uk,abbreviations,Terms abbreviated and in full,0.0,good,
+en.wikipedia.org_wiki_Main_Page_banner_none,button_heights,Distinct button heights,6.0,bad,"14 px: 1; 16 px: 1; 21 px: 22; 30 px: 1; 32 px: 6; 44 px: 6. Per page: en.wikipedia.org_wiki_Main_Page_banner_none 3, en.wikipedia.org_wiki_Finland_banner_none 6, en.wikipedia.org_wiki_Help_Contents_banner_none 3"
+en.wikipedia.org_wiki_Main_Page_banner_none,field_heights,Distinct form field heights,1.0,good,32 px: 6
+en.wikipedia.org_wiki_Main_Page_banner_none,button_labels,Button labels with different sizes,1.0,bad,"hide (21, 22 px; font 12, 14.1 px)"
+en.wikipedia.org_wiki_Main_Page_banner_none,landmark_positions,Landmarks that move between pages,4.0,bad,"navigation 'appearance': left 1028 to 1040 px, right 1224 to 1236 px; navigation 'namespaces': left 36 to 256 px, right 160 to 352 px; navigation 'page tools': left 980 to 992 px, right 1012 to 1024 px; navigation 'views': left 727 to 747 px, right 980 to 992 px; Unlabeled landmarks not matched: complementary in main (0, 0, 1 per page); navigation (0, 1, 0 per page); navigation in main (0, 9, 1 per page); search in main (0, 0, 2 per page)"
+en.wikipedia.org_wiki_Main_Page_banner_none,grid_left_edges,Left edges across pages,2.702,,"109 on all pages, 40.3 per page; main content from 44 to 264 px (left) and 1236 to 1236 px (right)"
+en.wikipedia.org_wiki_Main_Page_banner_none,grid_widths,Widths across pages,2.511,,"118 on all pages, 47.0 per page; main content from 44 to 264 px (left) and 1236 to 1236 px (right)"
+en.wikipedia.org_wiki_Main_Page_banner_none,navigation_order,Page pairs with a different navigation order,,,
+en.wikipedia.org_wiki_Main_Page_banner_none,identification,Components identified differently,0.0,good,
+en.wikipedia.org_wiki_Main_Page_banner_none,abbreviations,Terms abbreviated and in full,1.0,bad,FAQ / Frequently Asked Questions
+openstreetmap.org_map_13_60.1699_24.9384,button_heights,Distinct button heights,5.0,bad,"23 px: 1; 30 px: 1; 34 px: 16; 38 px: 2; 40 px: 1. Per page: openstreetmap.org_map_13_60.1699_24.9384 5, openstreetmap.org_about 1, openstreetmap.org_copyright 1"
+openstreetmap.org_map_13_60.1699_24.9384,field_heights,Distinct form field heights,1.0,good,34 px: 1
+openstreetmap.org_map_13_60.1699_24.9384,button_labels,Button labels with different sizes,0.0,good,
+openstreetmap.org_map_13_60.1699_24.9384,landmark_positions,Landmarks that move between pages,0.0,good,
+openstreetmap.org_map_13_60.1699_24.9384,grid_left_edges,Left edges across pages,1.312,,"21 on all pages, 16.0 per page"
+openstreetmap.org_map_13_60.1699_24.9384,grid_widths,Widths across pages,1.435,,"22 on all pages, 15.3 per page"
+openstreetmap.org_map_13_60.1699_24.9384,navigation_order,Page pairs with a different navigation order,0.0,good,
+openstreetmap.org_map_13_60.1699_24.9384,identification,Components identified differently,0.0,good,
+openstreetmap.org_map_13_60.1699_24.9384,abbreviations,Terms abbreviated and in full,0.0,good,

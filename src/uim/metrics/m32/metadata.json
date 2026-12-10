@@ -1,0 +1,166 @@
+{
+  "id": "m32",
+  "name": "Target size",
+  "description": "Size and spacing of interactive targets in the first viewport, checked against WCAG 2.2 Success Criteria 2.5.8 (AA, 24 x 24 CSS px with spacing exception) and 2.5.5 (AAA, 44 x 44 CSS px).",
+  "category": "Accessibility",
+  "evidence": 4,
+  "relevance": 5,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    },
+    {
+      "citation": "Parhi, P., Karlson, A. K., and Bederson, B. B. (2006). Target Size Study for One-Handed Thumb Use on Small Touchscreen Devices. In Proceedings of the 8th Conference on Human-Computer Interaction with Mobile Devices and Services (MobileHCI '06), pp. 203-210. ACM.",
+      "url": "https://doi.org/10.1145/1152215.1152260",
+      "doi": "10.1145/1152215.1152260"
+    },
+    {
+      "citation": "Fitts, P. M. (1954). The Information Capacity of the Human Motor System in Controlling the Amplitude of Movement. Journal of Experimental Psychology, 47(6), 381-391.",
+      "url": "https://doi.org/10.1037/h0055392",
+      "doi": "10.1037/h0055392"
+    }
+  ],
+  "results": [
+    {
+      "id": "m32_0",
+      "index": 0,
+      "type": "int",
+      "name": "Number of interactive targets",
+      "description": "Links, buttons, form controls, and elements with interactive roles in the first viewport."
+    },
+    {
+      "id": "m32_1",
+      "index": 1,
+      "type": "float",
+      "name": "Targets failing WCAG 2.2 SC 2.5.8",
+      "description": "Share of targets smaller than 24 x 24 CSS px whose 24 px circle intersects another target or the circle of another undersized target. Inline links in text are exempt.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All targets pass",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some targets are too small and too close to others",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m32_2",
+      "index": 2,
+      "type": "float",
+      "name": "Targets smaller than 44 x 44 CSS px",
+      "description": "Share of targets below the WCAG 2.2 SC 2.5.5 (AAA) size.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All targets are at least 44 x 44 px",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some targets are smaller than 44 x 44 px",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m32_3",
+      "index": 3,
+      "type": "float",
+      "name": "Median target size",
+      "description": "Median of the shorter side of the target bounding boxes, in CSS px.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            23.99
+          ],
+          "description": "Below 24 px",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            24.0,
+            43.99
+          ],
+          "description": "24 to 44 px",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            44.0,
+            null
+          ],
+          "description": "44 px or larger",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m32_4",
+      "index": 4,
+      "type": "b64",
+      "name": "Target size visualization",
+      "description": "Red: fails SC 2.5.8. Orange: smaller than 44 px. Green: 44 px or larger."
+    }
+  ]
+}

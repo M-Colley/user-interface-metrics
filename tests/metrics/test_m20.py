@@ -34,6 +34,16 @@ __version__ = "1.0"
 
 
 # ----------------------------------------------------------------------------
+# Constants
+# ----------------------------------------------------------------------------
+
+# The hue histogram plot depends on the Matplotlib version (text rendering and
+# anti-aliasing). The expected plot was rendered with an older Matplotlib:
+# Matplotlib 3.11 gives idiff 0.0028 for both v1.0 and v2.0 of the metric.
+PLOT_IDIFF_TOLERANCE: float = 0.01
+
+
+# ----------------------------------------------------------------------------
 # Tests
 # ----------------------------------------------------------------------------
 
@@ -70,14 +80,14 @@ def test_color_harmony_desktop(input_value: str, expected_results: list[Any]) ->
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if (
-        result is not None
-        and isinstance(result[0], float)
-        and isinstance(result[1], str)
-        and isinstance(result[2], str)
-    ):
-        assert round(result[0], 6) == expected_results[0]
+    assert result is not None
+    assert len(result) == 3
+    assert isinstance(result[0], float)
+    assert isinstance(result[1], str)
+    assert isinstance(result[2], str)
+    # Floating-point results differ between CPU architectures (1.1e-5 relative on ARM64)
+    assert result[0] == pytest.approx(expected_results[0], rel=1e-4)
 
-        if len(expected_results) == 3:
-            assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
-            assert image_utils.idiff(result[2], expected_results[2]) <= IDIFF_TOLERANCE
+    if len(expected_results) == 3:
+        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
+        assert image_utils.idiff(result[2], expected_results[2]) <= PLOT_IDIFF_TOLERANCE

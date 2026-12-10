@@ -1,0 +1,42 @@
+{
+  "id": "m29",
+  "name": "Fractal dimension",
+  "description": "Box-counting dimension of the Canny contour map: least-squares slope of log N(s) against log(1/s) for box sizes s = 2, 4, ..., 2^k px.",
+  "category": "Aesthetics",
+  "evidence": 2,
+  "relevance": 2,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Mandelbrot, B. B. (1982). The Fractal Geometry of Nature. W. H. Freeman, San Francisco. ISBN 0-7167-1186-9.",
+      "url": null,
+      "doi": null
+    },
+    {
+      "citation": "Spehar, B., Clifford, C. W. G., Newell, B. R., and Taylor, R. P. (2003). Universal aesthetic of fractals. Computers & Graphics, 27(5), 813-820.",
+      "url": "https://doi.org/10.1016/S0097-8493(03)00154-7",
+      "doi": "10.1016/S0097-8493(03)00154-7"
+    },
+    {
+      "citation": "Canny, J. (1986). A Computational Approach to Edge Detection. IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679-698.",
+      "url": "https://doi.org/10.1109/TPAMI.1986.4767851",
+      "doi": "10.1109/TPAMI.1986.4767851"
+    }
+  ],
+  "results": [
+    {
+      "id": "m29_0",
+      "index": 0,
+      "type": "float",
+      "name": "Fractal dimension",
+      "description": "Box-counting dimension of the contour map: 0 for isolated points, 1 for straight lines, up to 2 for contours that fill the image.",
+      "scores": []
+    }
+  ]
+}

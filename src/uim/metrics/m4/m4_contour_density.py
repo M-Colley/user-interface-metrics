@@ -39,7 +39,27 @@ References:
         doi: https://doi.org/10.1167/7.2.17
 
 
+Implementation notes:
+    [3] reports MATLAB edge(I, 'canny') thresholds of 0.11 and 0.27. MATLAB
+    filters with derivatives of a Gaussian (sigma = sqrt(2)) and applies
+    the thresholds to the gradient magnitude divided by its maximum in the
+    image. This implementation, kept from AIM v2.0, blurs with a Gaussian
+    (sigma = 2), runs OpenCV's Canny (3 x 3 Sobel, L1 gradient norm), and
+    uses fixed thresholds of 255 x 0.11 = 28.05 and 255 x 0.27 = 68.85 on
+    the raw gradient magnitude. The two operationalisations are not
+    equivalent; values are not directly comparable with [3].
+
+    UIM uses OpenCV Canny with fixed thresholds on the raw Sobel magnitude,
+    sigma = 2, and the L1 gradient norm. The MATLAB Canny of the papers
+    uses thresholds relative to the image maximum, sigma = sqrt(2), and the
+    L2 norm. For mobile GUIs, the thresholds 50 and 50 are unpublished:
+    [2] states settings identical to [3] (0.11 and 0.27).
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Uses the shared decoded image; no change in results.
+
     v2.0 (2021-02-11)
       * Revised implementation
 
@@ -47,25 +67,19 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import cv2
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -74,7 +88,7 @@ from uim.metrics.interfaces import UIMMetricInterface
 __author__ = "Markku Laine, Thomas Langerak, Yuxi Zhu"
 __date__ = "2021-04-07"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -104,8 +118,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -121,14 +135,10 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Contour density (float, [0, 1])
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (should be RGBA) to L (grayscale) color space
-        img_l: Image.Image = img.convert("L")
-
-        # Get NumPy array
-        img_l_nparray: np.ndarray = np.array(img_l)
+        # Grayscale image (PIL "L": ITU-R 601-2 luma) of the RGB image
+        img_l_nparray: np.ndarray = np.asarray(
+            Image.fromarray(image_utils.rgb_array(gui_image)).convert("L")
+        )
 
         # Gaussian filter parameters
         ksize: tuple[int, int] = cls._GAUSSIAN_KERNEL_SIZE
@@ -180,6 +190,9 @@ class Metric(UIMMetricInterface):
         # Note 2: According to a personal discussion with Miniukovich, both
         # low and high thresholds for mobile GUIs were set to 50 on the 0-255
         # scale. This information is not present in [2].
+        # Note 3 (UIM): OpenCV applies the thresholds to the raw Sobel
+        # gradient magnitude, which can exceed 255; MATLAB applies them to the
+        # gradient magnitude normalised by its maximum. See the module notes.
 
         # Detect edges
         img_contours_nparray: np.ndarray = cv2.Canny(
@@ -189,9 +202,8 @@ class Metric(UIMMetricInterface):
         )
 
         # Calculate contour density
-        img_shape: tuple[int, ...] = img_contours_nparray.shape
-        n_all_pixels: int = img_shape[0] * img_shape[1]  # height * width
-        n_contour_pixels: int = np.count_nonzero(img_contours_nparray)
+        n_all_pixels: int = img_contours_nparray.size  # height * width
+        n_contour_pixels: int = int(np.count_nonzero(img_contours_nparray))
         contour_density: float = n_contour_pixels / n_all_pixels
 
         return [

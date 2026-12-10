@@ -1,0 +1,880 @@
+{
+  "m12_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m12_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_1": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_2": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_3": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_4": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m16_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m19_0": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m19_time": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m1_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m1_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m21_0": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_1": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_2": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_3": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_4": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_5": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_6": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_7": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_8": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_9": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m21_time": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m22_0": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m22_time": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m26_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m26_1": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m26_2": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m26_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m27_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m27_1": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m27_2": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m27_3": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m27_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m28_0": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_1": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_10": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_11": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_12": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_13": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_2": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_3": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_4": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_5": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_6": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_7": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_8": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_9": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m28_time": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m29_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m29_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m2_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m2_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m31_0": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m31_1": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m31_2": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m31_3": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m31_time": {
+    "date": "2026-12-09",
+    "machine": "AMD64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "openvino": "2026.5.1",
+      "pillow": "13.0.0",
+      "playwright": "1.65.3",
+      "pyfive": "1.3.1",
+      "pyrtools": "1.2.0",
+      "rapidocr": "3.10.1",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.1",
+      "textstat": "0.7.13",
+      "torch": "2.15.0+cpu"
+    },
+    "platform": "Windows-11",
+    "python": "3.13.12",
+    "uim_version": "3.0.0"
+  },
+  "m7_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m7_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m8_0": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  },
+  "m8_time": {
+    "date": "2026-12-09",
+    "uim_version": "3.0.0"
+  }
+}

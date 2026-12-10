@@ -1,0 +1,177 @@
+{
+  "id": "m39",
+  "name": "Component consistency",
+  "description": "Number of distinct button heights, form field heights, and button corner radii, and button labels that appear with different sizes. The limit of 3 button heights is a UIM convention without empirical validation.",
+  "category": "Consistency",
+  "evidence": 2,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Mahajan, R., and Shneiderman, B. (1997). Visual and Textual Consistency Checking Tools for Graphical User Interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735.",
+      "url": "https://doi.org/10.1109/32.637386",
+      "doi": "10.1109/32.637386"
+    },
+    {
+      "citation": "Nielsen, J. (1994). Enhancing the Explanatory Power of Usability Heuristics. In Proceedings of CHI '94, pp. 152-158. ACM.",
+      "url": "https://doi.org/10.1145/191666.191729",
+      "doi": "10.1145/191666.191729"
+    },
+    {
+      "citation": "Grudin, J. (1989). The Case Against User Interface Consistency. Communications of the ACM, 32(10), 1164-1173.",
+      "url": "https://doi.org/10.1145/67933.67934",
+      "doi": "10.1145/67933.67934"
+    },
+    {
+      "citation": "IBM Carbon Design System. Button style.",
+      "url": "https://carbondesignsystem.com/components/button/style/",
+      "doi": null
+    },
+    {
+      "citation": "Apple. Human Interface Guidelines: Buttons.",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m39_0",
+      "index": 0,
+      "type": "int",
+      "name": "Buttons",
+      "description": "Buttons, inputs of type button, and links styled as buttons with a height of 12 to 96 CSS px."
+    },
+    {
+      "id": "m39_1",
+      "index": 1,
+      "type": "int",
+      "name": "Distinct button heights",
+      "description": "Number of button height clusters (tolerance 1 CSS px).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            3
+          ],
+          "description": "3 or fewer heights",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            4,
+            null
+          ],
+          "description": "More than 3 heights",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m39_2",
+      "index": 2,
+      "type": "int",
+      "name": "Distinct form field heights",
+      "description": "Number of height clusters of single-line inputs and selects (tolerance 1 CSS px).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            3
+          ],
+          "description": "3 or fewer heights",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            4,
+            null
+          ],
+          "description": "More than 3 heights",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m39_3",
+      "index": 3,
+      "type": "int",
+      "name": "Labels with inconsistent button sizes",
+      "description": "Button labels used by two or more buttons with heights more than 1 px apart or font sizes more than 0.5 px apart.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No label appears with different sizes",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Some labels appear with different sizes",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m39_4",
+      "index": 4,
+      "type": "int",
+      "name": "Distinct button corner radii",
+      "description": "Number of corner radius clusters of buttons (tolerance 1 CSS px)."
+    },
+    {
+      "id": "m39_5",
+      "index": 5,
+      "type": "str",
+      "name": "Button heights",
+      "description": "Button count per height cluster and labels with inconsistent sizes."
+    },
+    {
+      "id": "m39_6",
+      "index": 6,
+      "type": "b64",
+      "name": "Button height visualization",
+      "description": "Buttons in the viewport outlined by height cluster with the height in px."
+    }
+  ]
+}

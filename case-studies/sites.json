@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://www.gov.uk",
+    "pages": [
+      "https://www.gov.uk",
+      "https://www.gov.uk/browse/benefits",
+      "https://www.gov.uk/search/news-and-communications"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+    "pages": [
+      "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+      "https://en.wikipedia.org/wiki/Finland?banner=none",
+      "https://en.wikipedia.org/wiki/Help:Contents?banner=none"
+    ]
+  },
+  {
+    "url": "https://www.openstreetmap.org/#map=13/60.1699/24.9384",
+    "pages": [
+      "https://www.openstreetmap.org/#map=13/60.1699/24.9384",
+      "https://www.openstreetmap.org/about",
+      "https://www.openstreetmap.org/copyright"
+    ]
+  }
+]

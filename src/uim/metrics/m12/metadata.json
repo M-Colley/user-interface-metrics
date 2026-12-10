@@ -1,7 +1,7 @@
 {
   "id": "m12",
   "name": "Dynamic clusters",
-  "description": "The number of dynamic color clusters after color reduction; only RGB values covering more than five pixels are counted. If a difference between two colors in a color cube is less than or equal to three, two colors are united in the same cluster, which continues recursively for all colors.",
+  "description": "The number of dynamic color clusters after color reduction; only RGB values covering more than five pixels are used. Colors are processed from the most to the least frequent; a color joins the first cluster whose center lies within a Euclidean RGB distance of three, and otherwise starts a new cluster. Only clusters with more than five colors are counted.",
   "category": "Color Perception",
   "evidence": 3,
   "relevance": 3,
@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {

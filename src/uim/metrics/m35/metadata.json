@@ -1,0 +1,124 @@
+{
+  "id": "m35",
+  "name": "Readability",
+  "description": "Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose. Prose is text in paragraphs, list items, block quotes, definitions, and figure captions that ends with sentence punctuation.",
+  "category": "Accessibility",
+  "evidence": 3,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Flesch, R. (1948). A New Readability Yardstick. Journal of Applied Psychology, 32(3), 221-233.",
+      "url": "https://doi.org/10.1037/h0057532",
+      "doi": "10.1037/h0057532"
+    },
+    {
+      "citation": "Kincaid, J. P., Fishburne, R. P., Rogers, R. L., and Chissom, B. S. (1975). Derivation of New Readability Formulas (Automated Readability Index, Fog Count and Flesch Reading Ease Formula) for Navy Enlisted Personnel. Research Branch Report 8-75. Naval Technical Training Command.",
+      "url": "https://doi.org/10.21236/ADA006655",
+      "doi": "10.21236/ADA006655"
+    },
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m35_0",
+      "index": 0,
+      "type": "float",
+      "name": "Flesch Reading Ease",
+      "description": "Higher is easier; 60 to 70 corresponds to standard English prose.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            null,
+            49.99
+          ],
+          "description": "Difficult",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            50.0,
+            59.99
+          ],
+          "description": "Fairly difficult",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            60.0,
+            null
+          ],
+          "description": "Standard or easier",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m35_1",
+      "index": 1,
+      "type": "float",
+      "name": "Flesch-Kincaid grade level",
+      "description": "US school grade needed to understand the text. WCAG 2.2 SC 3.1.5 (AAA) refers to the lower secondary level (about grade 9).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            null,
+            9.0
+          ],
+          "description": "Lower secondary level or below",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            9.0001,
+            null
+          ],
+          "description": "Above lower secondary level",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m35_2",
+      "index": 2,
+      "type": "int",
+      "name": "Prose words",
+      "description": "Number of words in the text blocks that count as prose (blocks with sentence-final punctuation)."
+    }
+  ]
+}

@@ -8,7 +8,9 @@ Metric:
 Description:
     A GUI element detection toolkit that leverages old-fashioned computer
     vision algorithms for non-text region extraction, and deep learning
-    models to perform classifications and text detection.
+    models to perform text detection and recognition. The result shows the
+    detected elements on the GUI image: text in red, other elements in
+    green.
 
 
 Funding information and contact:
@@ -32,7 +34,18 @@ References:
         pp. 1202-1214. ACM. doi: https://doi.org/10.1145/3368089.3409691
 
 
+Implementation notes:
+    UIM detects text with RapidOCR (PP-OCR models on OpenVINO) instead
+    of the OCR used in [1]; see uim.segmentation for details. The image
+    classification step of [1] (CNN element classes) is not used.
+
+
 Change log:
+    v1.1 (2026-12-09), modified for UIM by Mark Colley, 2026
+      * Segments without a visualization (for example precomputed segments
+        loaded from JSON) are drawn on the GUI image
+      * Applies to desktop and mobile GUIs (UIED has parameters for both)
+
     v1.0 (2022-08-05)
       * Initial implementation
 """
@@ -45,9 +58,13 @@ Change log:
 from typing import Any
 
 # Third-party modules
+import cv2
+import numpy as np
+from PIL import Image
 from pydantic import HttpUrl
 
 # First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.metrics.interfaces import UIMMetricInterface
 
@@ -55,10 +72,10 @@ from uim.metrics.interfaces import UIMMetricInterface
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "1.1"
 
 
 # ----------------------------------------------------------------------------
@@ -73,6 +90,35 @@ class Metric(UIMMetricInterface):
     Reference:
         Based on Xie et al.'s Python implementation available at https://github.com/MulongXie/UIED.
     """
+
+    # Private constants
+    _COLOR_TEXT_RGB: tuple[int, int, int] = (255, 0, 0)
+    _COLOR_NON_TEXT_RGB: tuple[int, int, int] = (0, 255, 0)
+
+    # Private methods
+    @classmethod
+    def draw_segments(cls, gui_image: str, segments: list) -> str:
+        """
+        Draw the segment boxes on the GUI image (as uim.segmentation does).
+
+        Args:
+            gui_image: GUI image (PNG) encoded in Base64
+            segments: List of GUI elements
+
+        Returns:
+            Image (PNG) encoded in Base64
+        """
+        img: np.ndarray = np.array(image_utils.rgb_image(gui_image))
+        for element in segments:
+            position = element["position"]
+            cv2.rectangle(
+                img,
+                (position["column_min"], position["row_min"]),
+                (position["column_max"], position["row_max"]),
+                cls._COLOR_TEXT_RGB if element["class"] == "Text" else cls._COLOR_NON_TEXT_RGB,
+                1,
+            )
+        return image_utils.to_png_image_base64(Image.fromarray(img))
 
     # Public methods
     @classmethod
@@ -98,11 +144,13 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - UIED segmented image (str, image (PNG) encoded in Base64)
         """
-        # Get all elements
-        if gui_segments is not None:
-            segmented_im_b64: str = gui_segments["img_b64"]
-        else:
+        if gui_segments is None:
             raise ValueError("The value of 'gui_segments' cannot be 'None'.")
+
+        # Use the visualization of the segmentation step if available
+        segmented_im_b64: str | None = gui_segments.get("img_b64")
+        if segmented_im_b64 is None:
+            segmented_im_b64 = cls.draw_segments(gui_image, gui_segments["segments"])
 
         return [
             segmented_im_b64,

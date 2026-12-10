@@ -48,7 +48,14 @@ __version__ = "1.0"
         ),
         (
             "white_50_black_50.png",
-            [50.0, 50.0, -0.001227, 0.001227, 0.002327, 0.002327],
+            [
+                50.0,
+                50.0,
+                -0.0012274689310531883,
+                0.0012274689310531883,
+                0.002326710577027491,
+                0.0023267105770274905,
+            ],
         ),
     ],
 )
@@ -70,5 +77,8 @@ def test_lab_avg_std_desktop(input_value: str, expected_results: list[Any]) -> N
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and all(isinstance(i, float) for i in result):
-        assert [round(float(i), 6) for i in result] == expected_results
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

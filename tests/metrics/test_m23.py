@@ -85,12 +85,8 @@ def test_color_blindness_desktop(input_value: str, expected_results: list[Any]) 
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if (
-        result is not None
-        and isinstance(result[0], str)
-        and isinstance(result[1], str)
-        and isinstance(result[2], str)
-    ):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[2], expected_results[2]) <= IDIFF_TOLERANCE
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, str)
+        assert image_utils.idiff(actual, expected) <= IDIFF_TOLERANCE

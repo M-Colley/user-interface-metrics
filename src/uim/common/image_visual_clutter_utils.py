@@ -34,7 +34,13 @@ __version__ = "1.0"
 
 def rgb2lab(im: np.ndarray) -> np.ndarray:
     """
-    Converts the RGB color space to the CIELab color space.
+    Converts the RGB color space to the Lab color space of the visual clutter code.
+
+    The constants follow RGB2Lab.m of the MATLAB implementation of Rosenholtz
+    et al. (2007), including its 4-digit sRGB-to-XYZ matrix and its white point
+    scaled to 100. XYZ values lie in [0, 1], so white maps to L = 8.99. The
+    values therefore differ from CIE L*a*b*. The feature congestion
+    coefficients (m8) were calibrated on this scale, so it must not change.
 
     Args:
         im: Input RGB image
@@ -56,16 +62,16 @@ def rgb2lab(im: np.ndarray) -> np.ndarray:
     # Observer. = 2°, Illuminant = D65
     matrix = np.array(
         [
-            [0.412453, 0.357580, 0.180423],
-            [0.212671, 0.715160, 0.072169],
-            [0.019334, 0.119193, 0.950227],
+            [0.4124, 0.3576, 0.1805],
+            [0.2126, 0.7152, 0.0722],
+            [0.0193, 0.1192, 0.9505],
         ]
     )
 
     c_im = np.dot(im, matrix.T)
     c_im[:, :, 0] = c_im[:, :, 0] / 95.047
     c_im[:, :, 1] = c_im[:, :, 1] / 100.000
-    c_im[:, :, 2] = c_im[:, :, 2] / 108.833
+    c_im[:, :, 2] = c_im[:, :, 2] / 108.883
 
     mask = c_im >= 0.008856
     c_im[mask] = c_im[mask] ** (1 / 3)
@@ -144,9 +150,7 @@ def RRoverlapconv(kernel: np.ndarray, in_: np.ndarray) -> np.ndarray:
     return out
 
 
-def RRgaussfilter1D(
-    halfsupport: int, sigma: int | float, center: int | float = 0
-) -> np.ndarray:
+def RRgaussfilter1D(halfsupport: int, sigma: int | float, center: int | float = 0) -> np.ndarray:
     """
     Creates a one-dimensional gaussian filter kernel, centered at center
     (default=0), with pixels from a range -halfsupport:halfsupport+1, and

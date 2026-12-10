@@ -1,7 +1,7 @@
 {
   "id": "m11",
   "name": "Static clusters",
-  "description": "The number of static 32-sized color clusters; only clusters with more than five values are counted.",
+  "description": "The number of static color clusters, that is, occupied cells of a 32 x 32 x 32 grid over the RGB color space; only cells with more than five pixels are counted.",
   "category": "Color Perception",
   "evidence": 2,
   "relevance": 3,
@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {

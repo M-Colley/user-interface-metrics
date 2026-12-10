@@ -6,7 +6,7 @@ Metric:
 
 
 Description:
-    The number of distinct values of Hue, Saturation, and Hue in the HSV
+    The number of distinct values of Hue, Saturation, and Value in the HSV
     color space after color reduction; only values covering more than 0.1%
     of image are counted.
 
@@ -36,7 +36,17 @@ References:
         87-95. SPIE. doi: https://doi.org/10.1117/12.477378
 
 
+Implementation notes:
+    HSV values come from PIL's 8-bit conversion (codes 0-255). Achromatic
+    pixels have hue code 0 and count towards that hue value.
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Histograms with numpy.bincount on the shared decoded image (same
+        results).
+
     v2.0 (2022-05-26)
       * Revised implementation
 
@@ -48,28 +58,23 @@ Change log:
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2022-06-15"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -83,9 +88,7 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    _COLOR_REDUCTION_THRESHOLD_RATIO: float = (
-        0.001  # Threshold for minimum occuring of values: 0.1 %
-    )
+    _COLOR_REDUCTION_THRESHOLD_RATIO: float = 0.001  # minimum share of pixels: 0.1 %
 
     # Public methods
     @classmethod
@@ -94,8 +97,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -110,63 +113,27 @@ class Metric(UIMMetricInterface):
         Returns:
             Results (list of measures)
             - Number of distinct Hue values (int, [1, 255])
-            - Number of distinct Saturation values (int, [1, 255])
-            - Number of distinct Value values (int, [1, 255])
+            - Number of distinct Saturation values (int, [1, 256])
+            - Number of distinct Value values (int, [1, 256])
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to HSV color space
+        # Convert image to HSV color space
         # Note that all three values (Hue, Satuation, and Value) are between
         # (0, 255): https://github.com/python-pillow/Pillow/issues/3650
-        img_hsv: Image.Image = img.convert("HSV")
-        img_hsv_arr: np.ndarray = np.array(img_hsv)
+        img_hsv: np.ndarray = np.asarray(
+            Image.fromarray(image_utils.rgb_array(gui_image)).convert("HSV")
+        )
 
-        # Calculate total number of image pixels
-        total_pixels: int = img_hsv.width * img_hsv.height
-
-        # Set color reduction threshold
+        # Set color reduction threshold (pixel count)
+        total_pixels: int = img_hsv.shape[0] * img_hsv.shape[1]
         color_reduction_threshold: int = int(total_pixels * cls._COLOR_REDUCTION_THRESHOLD_RATIO)
 
-        # Get Hue color histogram
-        im_h = Image.fromarray(img_hsv_arr[:, :, 0], "L")
-        h_color_histogram: list[tuple[int, int]] = im_h.getcolors(maxcolors=total_pixels)
-
-        # Get Saturation color histogram
-        im_s = Image.fromarray(img_hsv_arr[:, :, 1], "L")
-        s_color_histogram: list[tuple[int, int]] = im_s.getcolors(maxcolors=total_pixels)
-
-        # Get Value color histogram
-        im_v = Image.fromarray(img_hsv_arr[:, :, 2], "L")
-        v_color_histogram: list[tuple[int, int]] = im_v.getcolors(maxcolors=total_pixels)
-
-        # Color reduction
-        hue_values: list[tuple[int, int]] = list(
-            filter(
-                lambda hist: hist[0] > color_reduction_threshold,
-                h_color_histogram,
-            )
-        )
-        saturation_values: list[tuple[int, int]] = list(
-            filter(
-                lambda hist: hist[0] > color_reduction_threshold,
-                s_color_histogram,
-            )
-        )
-        value_values: list[tuple[int, int]] = list(
-            filter(
-                lambda hist: hist[0] > color_reduction_threshold,
-                v_color_histogram,
-            )
-        )
-
-        # Calculate number of distinct values of Hue, Saturation, and Value after color reduction
-        n_distinct_hue_values: int = len(hue_values)
-        n_distinct_saturation_values: int = len(saturation_values)
-        n_distinct_value_values: int = len(value_values)
-
+        # Number of distinct values per channel after color reduction
         return [
-            n_distinct_hue_values,
-            n_distinct_saturation_values,
-            n_distinct_value_values,
+            int(
+                np.count_nonzero(
+                    np.bincount(img_hsv[:, :, channel].ravel(), minlength=256)
+                    > color_reduction_threshold
+                )
+            )
+            for channel in range(3)
         ]

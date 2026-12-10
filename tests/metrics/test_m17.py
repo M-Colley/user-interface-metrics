@@ -65,5 +65,8 @@ def test_distinct_hsv_values_desktop(input_value: str, expected_results: list[An
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and all(isinstance(i, int) for i in result):
-        assert result == expected_results
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, int)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

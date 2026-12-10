@@ -34,22 +34,13 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import base64
-import gc
-import os
-import pathlib
-import sys
-import warnings
-from io import BytesIO
 from typing import Any
 
 # Third-party modules
 import cv2
 import matplotlib
-import matplotlib.cm as cm
-import matplotlib.pyplot as plt
 import numpy as np
-import scipy
+import scipy.ndimage
 import skimage.transform as skit
 from PIL import Image
 from pydantic import HttpUrl
@@ -58,20 +49,7 @@ from pydantic import HttpUrl
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.metrics.interfaces import UIMMetricInterface
-from uim.metrics.m30.multiduration_models import xception_se_lstm
-
-# isort: off
-# Third-party modules - Ignore Keras outputs and logs
-stderr = sys.stderr
-sys.stderr = open(os.devnull, "w")
-import keras.backend as K  # noqa: E402
-
-sys.stderr = stderr
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-
-warnings.filterwarnings("ignore", category=UserWarning, module="keras.*")
-# isort: on
-
+from uim.metrics.m30.multiduration_models import predict_mdeam
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -99,22 +77,17 @@ class Metric(UIMMetricInterface):
     # Private constants
     _SHAPE_R: int = 240  # input shape (rows) of the model
     _SHAPE_C: int = 320  # input shape (columns) of the model
-    _SHOW: bool = False
     _USE_CV2: bool = False
     _HEATMAP_STYLE: str = "viridis"
 
     # Private methods
     @classmethod
-    def _preprocess_images(
-        cls, original_images: list[Image.Image], show: bool = False
-    ) -> np.ndarray:
+    def _preprocess_images(cls, original_images: list[Image.Image]) -> np.ndarray:
         """
         Preprocess images to the size required by the model.
 
         Args:
             original_images: List of original images
-            show: True, if input visualizations must be shown.
-                  Otherwise, False
 
         Returns:
             Preprocessed image data with the shape of (n_images, rows, columns, channels)
@@ -130,22 +103,6 @@ class Metric(UIMMetricInterface):
 
             padded_image: np.ndarray = cls._padding(img)
             imgs[i] = padded_image
-
-            if show:
-                plt.figure(figsize=[15, 7])
-                plt.subplot(1, 2, 1)
-                if cls._USE_CV2:
-                    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-                else:
-                    plt.imshow(img)
-                plt.title("Original image")
-                plt.subplot(1, 2, 2)
-                if cls._USE_CV2:
-                    plt.imshow(cv2.cvtColor(padded_image, cv2.COLOR_BGR2RGB))
-                else:
-                    plt.imshow(padded_image)
-                plt.title("Input to network")
-                plt.show()
 
         imgs[:, :, :, 0] -= 103.939
         imgs[:, :, :, 1] -= 116.779
@@ -249,7 +206,7 @@ class Metric(UIMMetricInterface):
 
             if blur:
                 sigma: bool = blur
-                prediction = scipy.ndimage.filters.gaussian_filter(prediction, sigma=sigma)
+                prediction = scipy.ndimage.gaussian_filter(prediction, sigma=sigma)
             img: np.ndarray
             if rows_rate > cols_rate:
                 new_cols: int = (prediction_shape[1] * height) // prediction_shape[0]
@@ -303,7 +260,7 @@ class Metric(UIMMetricInterface):
         heatmap_overlay_batch: list[np.ndarray] = []
         for i, original_image in enumerate(original_images):
             heatmap: np.ndarray = heatmaps[i]
-            cm_array: matplotlib.colors.ListedColormap = cm.get_cmap(colmap)
+            cm_array: matplotlib.colors.ListedColormap = matplotlib.colormaps[colmap]
             im_array: np.ndarray = np.asarray(original_image)
             heatmap_norm: np.ndarray = (heatmap - np.min(heatmap)) / float(
                 np.max(heatmap) - np.min(heatmap)
@@ -317,37 +274,6 @@ class Metric(UIMMetricInterface):
             heatmap_overlay_batch.append(res_final)
 
         return heatmap_overlay_batch
-
-    @classmethod
-    def _show_results(
-        cls,
-        original_images: list[Image.Image],
-        heatmaps: list[np.ndarray],
-        heatmap_overlays: list[np.ndarray],
-    ) -> None:
-        """
-        Show results visualized.
-
-        Args:
-            original_images: List of original images
-            heatmaps: Prediction heatmaps
-            heatmap_overlays: Prediction heatmap overlays
-
-        Returns:
-            None
-        """
-        for i, _ in enumerate(original_images):
-            plt.figure(figsize=[15, 7])
-            plt.subplot(1, 3, 1)
-            plt.imshow(original_images[i])
-            plt.title("Original image")
-            plt.subplot(1, 3, 2)
-            plt.imshow(heatmaps[i])
-            plt.title("Prediction heatmap")
-            plt.subplot(1, 3, 3)
-            plt.imshow(heatmap_overlays[i])
-            plt.title("Prediction heatmap overlay")
-            plt.show()
 
     # Public methods
     @classmethod
@@ -374,30 +300,18 @@ class Metric(UIMMetricInterface):
             - UMSI prediction heatmap (str, image (PNG) encoded in Base64)
             - UMSI prediction heatmap overlay (str, image (PNG) encoded in Base64)
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
+        # Decode the image; transparent areas are composited on white
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
 
         # Original images to be predicted
         original_images: list[Image.Image] = []
         original_images.append(img_rgb)
 
         # Preprocess images
-        img_batch: np.ndarray = cls._preprocess_images(original_images, show=cls._SHOW)
+        img_batch: np.ndarray = cls._preprocess_images(original_images)
 
-        # Load model
-        model_filepath: pathlib.Path = pathlib.Path(
-            "aim/metrics/m30/massvis_bucket_500_2000_5000_kl10cc-5nss-1ccmatch3_ep06_valloss1.1899.hdf5"
-        )
-
-        loaded_model = xception_se_lstm(input_shape=(240, 320, 3), n_outs=3, ups=16, verbose=False)
-
-        loaded_model.load_weights(model_filepath)
-
-        # Predict maps
-        predictions: list[np.ndarray] = loaded_model.predict(img_batch)
+        # Predict maps (cached model, inference mode); shape (n, 3, rows, columns, 1)
+        predictions: list[np.ndarray] = [predict_mdeam(img_batch)]
 
         # Postprocess predictions
         heatmap_batch0: list[np.ndarray] = cls._postprocess_predictions(
@@ -421,24 +335,18 @@ class Metric(UIMMetricInterface):
             original_images, heatmap_batch2, colmap=cls._HEATMAP_STYLE
         )
 
-        # Show results
-        if cls._SHOW:
-            cls._show_results(original_images, heatmap_batch0, heatmap_overlay_batch0)
-            cls._show_results(original_images, heatmap_batch1, heatmap_overlay_batch1)
-            cls._show_results(original_images, heatmap_batch2, heatmap_overlay_batch2)
-
         # Prepare final results
         # Apply the color map, rescale to the 0-255 range, convert to
         # 8-bit unsigned integers. Note: Slight loss of accuracy due
         # the float32 to uint8 conversion.
         img_prediction_heatmap0: Image.Image = Image.fromarray(
-            (cm.get_cmap("viridis")(heatmap_batch0[0]) * 255).astype("uint8")
+            (matplotlib.colormaps["viridis"](heatmap_batch0[0]) * 255).astype("uint8")
         ).convert("RGB")
         img_prediction_heatmap1: Image.Image = Image.fromarray(
-            (cm.get_cmap("viridis")(heatmap_batch1[0]) * 255).astype("uint8")
+            (matplotlib.colormaps["viridis"](heatmap_batch1[0]) * 255).astype("uint8")
         ).convert("RGB")
         img_prediction_heatmap2: Image.Image = Image.fromarray(
-            (cm.get_cmap("viridis")(heatmap_batch2[0]) * 255).astype("uint8")
+            (matplotlib.colormaps["viridis"](heatmap_batch2[0]) * 255).astype("uint8")
         ).convert("RGB")
         img_prediction_heatmap0_overlay: Image.Image = Image.fromarray(
             heatmap_overlay_batch0[0]
@@ -461,12 +369,6 @@ class Metric(UIMMetricInterface):
         mdeam_prediction_heatmap2_overlay: str = image_utils.to_png_image_base64(
             img_prediction_heatmap2_overlay
         )
-
-        # Clean up to prevent Keras memory leaks
-        # Source: https://www.thekerneltrip.com/python/keras-memory-leak/
-        del loaded_model
-        K.clear_session()
-        _ = gc.collect()
 
         return [
             mdeam_prediction_heatmap0,  # at 0.5s

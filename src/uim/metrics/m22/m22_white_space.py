@@ -6,7 +6,8 @@ Metric:
 
 
 Description:
-    The proportion of white space.
+    The proportion of white space: the share of GUI pixels that no detected
+    element (UIED segment) covers.
 
     Category: Visual complexity > Layout quality.
     For details, see 'White space' [1].
@@ -25,7 +26,17 @@ References:
         doi: https://doi.org/10.1145/2702123.2702575
 
 
+Implementation notes:
+    The elements come from the UIED segmentation (see uim.segmentation),
+    which differs from the block detection used in [1]. Element boxes cover
+    the pixels [row_min, row_max) x [column_min, column_max).
+
+
 Change log:
+    v1.1 (2026-12-09), modified for UIM by Mark Colley, 2026
+      * Boxes are clipped to the image, so negative coordinates no longer
+        wrap around to the opposite border
+
     v1.0 (2022-08-05)
       * Initial implementation
 """
@@ -49,10 +60,10 @@ from uim.metrics.interfaces import UIMMetricInterface
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "1.1"
 
 
 # ----------------------------------------------------------------------------
@@ -93,24 +104,21 @@ class Metric(UIMMetricInterface):
         if gui_type == GUI_TYPE_MOBILE:
             raise ValueError("The value of 'gui_type' cannot be 1 (mobile).")
 
-        if gui_segments is not None:
-            # Create a binary array (default = 1) with the same size of image
-            height, width, _ = gui_segments["img_shape"]
-            segments: list = gui_segments["segments"]
-            img_binary = np.ones((height, width), dtype=int)
-
-            # Fill the binary array with 0 for the elements
-            for element in segments:
-                position = element["position"]
-                img_binary[
-                    position["row_min"] : position["row_max"],
-                    position["column_min"] : position["column_max"],
-                ] = 0
-
-            # Compute white space (percentage)
-            white_space: float = float(np.mean(img_binary))
-        else:
+        if gui_segments is None:
             raise ValueError("The value of 'gui_segments' cannot be 'None'.")
+
+        # Mark the pixels covered by at least one element
+        height, width = gui_segments["img_shape"][:2]
+        covered = np.zeros((height, width), dtype=bool)
+        for element in gui_segments["segments"]:
+            position = element["position"]
+            covered[
+                max(0, position["row_min"]) : max(0, position["row_max"]),
+                max(0, position["column_min"]) : max(0, position["column_max"]),
+            ] = True
+
+        # Compute white space (proportion of uncovered pixels)
+        white_space: float = float(np.mean(~covered))
 
         return [
             white_space,

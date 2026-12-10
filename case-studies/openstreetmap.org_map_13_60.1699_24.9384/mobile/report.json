@@ -1,0 +1,1453 @@
+{
+  "uim_version": "3.0.0",
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "opencv-python-headless": "5.1.0.95",
+      "scikit-image": "0.26.0",
+      "pyrtools": "1.2.0",
+      "matplotlib": "3.11.2",
+      "rapidocr": "3.10.1",
+      "openvino": "2026.5.1",
+      "torch": "2.15.0+cpu",
+      "pyfive": "1.3.1",
+      "playwright": "1.65.3",
+      "textstat": "0.7.13"
+    }
+  },
+  "started_at": "2026-12-09T20:22:15+00:00",
+  "duration": 10.5208,
+  "gui_type": "mobile",
+  "url": null,
+  "segmentation_time": 0.783,
+  "image": null,
+  "metrics": {
+    "m1": {
+      "metric": "m1",
+      "name": "PNG file size",
+      "execution_time": 0.0312,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m1_0",
+          "name": "PNG file size in bytes",
+          "type": "int",
+          "value": 390155,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m2": {
+      "metric": "m2",
+      "name": "JPEG file size",
+      "execution_time": 0.0076,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m2_0",
+          "name": "JPEG file size in bytes",
+          "type": "int",
+          "value": 76808,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m3": {
+      "metric": "m3",
+      "name": "Distinct RGB values",
+      "execution_time": 0.0134,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m3_0",
+          "name": "Number of distinct RGB values",
+          "type": "int",
+          "value": 2377,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m4": {
+      "metric": "m4",
+      "name": "Contour density",
+      "execution_time": 0.0021,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m4_0",
+          "name": "Contour density",
+          "type": "float",
+          "value": 0.0625744318872281,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m5": {
+      "metric": "m5",
+      "name": "Figure-ground contrast",
+      "execution_time": 0.0063,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m5_0",
+          "name": "Figure-ground contrast",
+          "type": "float",
+          "value": 0.709180679050386,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m6": {
+      "metric": "m6",
+      "name": "Contour congestion",
+      "execution_time": 0.0169,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m6_0",
+          "name": "Contour congestion",
+          "type": "float",
+          "value": 0.8141624186140413,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m7": {
+      "metric": "m7",
+      "name": "Subband entropy",
+      "execution_time": 2.8808,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m7_0",
+          "name": "Subband entropy",
+          "type": "float",
+          "value": 3.917731362203968,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m8": {
+      "metric": "m8",
+      "name": "Feature congestion",
+      "execution_time": 5.0047,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m8_0",
+          "name": "Feature congestion",
+          "type": "float",
+          "value": 8.497806341445186,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m8_1",
+          "name": "Feature congestion visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m10": {
+      "metric": "m10",
+      "name": "Color preference",
+      "execution_time": 0.0061,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m10_0",
+          "name": "Average color preference score across pixels",
+          "type": "float",
+          "value": 0.5383018076117774,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m11": {
+      "metric": "m11",
+      "name": "Static clusters",
+      "execution_time": 0.0095,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m11_0",
+          "name": "Number of static color clusters",
+          "type": "int",
+          "value": 870,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m12": {
+      "metric": "m12",
+      "name": "Dynamic clusters",
+      "execution_time": 0.0129,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m12_0",
+          "name": "Number of dynamic color clusters",
+          "type": "int",
+          "value": 47,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m13": {
+      "metric": "m13",
+      "name": "Luminance standard deviation",
+      "execution_time": 0.0086,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m13_0",
+          "name": "Luminance standard deviation",
+          "type": "float",
+          "value": 38.849804101447525,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m14": {
+      "metric": "m14",
+      "name": "LAB average and standard deviation",
+      "execution_time": 0.0577,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m14_0",
+          "name": "Lightness average",
+          "type": "float",
+          "value": 83.59152878993827,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m14_1",
+          "name": "Lightness standard deviation",
+          "type": "float",
+          "value": 14.422573145180396,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m14_2",
+          "name": "A (green-red) average",
+          "type": "float",
+          "value": -5.107027878397293,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m14_3",
+          "name": "A (green-red) standard deviation",
+          "type": "float",
+          "value": 9.165111329647246,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m14_4",
+          "name": "B (blue-yellow) average",
+          "type": "float",
+          "value": 2.4520484541116634,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m14_5",
+          "name": "B (blue-yellow) standard deviation",
+          "type": "float",
+          "value": 14.258065462318076,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m15": {
+      "metric": "m15",
+      "name": "Colorfulness (Hasler and S\u00fcsstrunk)",
+      "execution_time": 0.0112,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m15_0",
+          "name": "Colorfulness",
+          "type": "float",
+          "value": 43.49298089709363,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m16": {
+      "metric": "m16",
+      "name": "HSV average and standard deviation",
+      "execution_time": 0.0102,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m16_0",
+          "name": "Hue average",
+          "type": "float",
+          "value": 72.53670363170302,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m16_1",
+          "name": "Saturation average",
+          "type": "float",
+          "value": 0.14515648864965847,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m16_2",
+          "name": "Saturation standard deviation",
+          "type": "float",
+          "value": 0.13082980549483705,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m16_3",
+          "name": "Value average",
+          "type": "float",
+          "value": 0.861695021671325,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m16_4",
+          "name": "Value standard deviation",
+          "type": "float",
+          "value": 0.14684316706062223,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m17": {
+      "metric": "m17",
+      "name": "Distinct values of Hue, Saturation, and Value",
+      "execution_time": 0.0082,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m17_0",
+          "name": "Number of distinct Hue values",
+          "type": "int",
+          "value": 90,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m17_1",
+          "name": "Number of distinct Saturation values",
+          "type": "int",
+          "value": 86,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m17_2",
+          "name": "Number of distinct Value values",
+          "type": "int",
+          "value": 89,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m18": {
+      "metric": "m18",
+      "name": "NIMA (Neural IMage Assessment)",
+      "execution_time": 0.1263,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m18_0",
+          "name": "NIMA mean score",
+          "type": "float",
+          "value": 4.573702812194824,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m18_1",
+          "name": "NIMA standard deviation score",
+          "type": "float",
+          "value": 1.6437950134277344,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m19": {
+      "metric": "m19",
+      "name": "Distinct RGB values per dynamic cluster",
+      "execution_time": 0.0159,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m19_0",
+          "name": "Ratio of distinct RGB values to the number of dynamic clusters",
+          "type": "float",
+          "value": 7.1063829787234045,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m20": {
+      "metric": "m20",
+      "name": "Color harmony",
+      "execution_time": 0.9051,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m20_0",
+          "name": "Distance to the closest harmonic template",
+          "type": "float",
+          "value": 1929.7468130251268,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m20_1",
+          "name": "Harmonized image",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m20_2",
+          "name": "Source and target hues",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m23": {
+      "metric": "m23",
+      "name": "Color blindness",
+      "execution_time": 0.1008,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m23_0",
+          "name": "Protanopia",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m23_1",
+          "name": "Deuteranopia",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m23_2",
+          "name": "Tritanopia",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m24": {
+      "metric": "m24",
+      "name": "AIM legacy segmentation",
+      "execution_time": 0.0366,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m24_0",
+          "name": "AIM legacy segmented image",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m25": {
+      "metric": "m25",
+      "name": "UIED segmentation",
+      "execution_time": 0.0002,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m25_0",
+          "name": "UIED segmented image",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m26": {
+      "metric": "m26",
+      "name": "Mirror symmetry (contour pixel)",
+      "execution_time": 0.0645,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m26_0",
+          "name": "Normalized contour symmetry",
+          "type": "float",
+          "value": 1.1114518458564575,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m26_1",
+          "name": "Left-right contour symmetry",
+          "type": "float",
+          "value": 0.6080402010050251,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m26_2",
+          "name": "Top-bottom contour symmetry",
+          "type": "float",
+          "value": 0.5020339794209141,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m27": {
+      "metric": "m27",
+      "name": "Quadtree decomposition",
+      "execution_time": 0.1566,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m27_0",
+          "name": "Balance",
+          "type": "float",
+          "value": 0.9268436093906354,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m27_1",
+          "name": "Symmetry",
+          "type": "float",
+          "value": 0.9175373268230258,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m27_2",
+          "name": "Equilibrium",
+          "type": "float",
+          "value": 0.9810413402830465,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m27_3",
+          "name": "Number of leaves",
+          "type": "int",
+          "value": 925,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m27_4",
+          "name": "Quadtree leaves (color entropy)",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m27_5",
+          "name": "Decomposition leaves (gray-level standard deviation)",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m28": {
+      "metric": "m28",
+      "name": "Layout aesthetics (Ngo et al.)",
+      "execution_time": 0.0041,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m28_0",
+          "name": "Balance",
+          "type": "float",
+          "value": 0.5582650880127052,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_1",
+          "name": "Equilibrium",
+          "type": "float",
+          "value": 0.7517246122538017,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_2",
+          "name": "Symmetry",
+          "type": "float",
+          "value": 0.7589951704261586,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_3",
+          "name": "Sequence",
+          "type": "float",
+          "value": 0.0,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_4",
+          "name": "Cohesion",
+          "type": "float",
+          "value": 0.6399277686685455,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_5",
+          "name": "Unity",
+          "type": "float",
+          "value": 0.2540067052600891,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_6",
+          "name": "Proportion",
+          "type": "float",
+          "value": 0.7982555177742063,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_7",
+          "name": "Simplicity",
+          "type": "float",
+          "value": 0.022900763358778626,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_8",
+          "name": "Density",
+          "type": "float",
+          "value": 0.5971867784663993,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_9",
+          "name": "Regularity",
+          "type": "float",
+          "value": 0.5956825037707391,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_10",
+          "name": "Economy",
+          "type": "float",
+          "value": 0.03571428571428571,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_11",
+          "name": "Homogeneity",
+          "type": "float",
+          "value": 0.39054621848739496,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_12",
+          "name": "Rhythm",
+          "type": "float",
+          "value": 0.6931168861640418,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m28_13",
+          "name": "Order and complexity",
+          "type": "float",
+          "value": 0.4689478691043958,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m29": {
+      "metric": "m29",
+      "name": "Fractal dimension",
+      "execution_time": 0.011,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m29_0",
+          "name": "Fractal dimension",
+          "type": "float",
+          "value": 1.423042440594111,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m31": {
+      "metric": "m31",
+      "name": "Text contrast (image-based)",
+      "execution_time": 0.0427,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m31_0",
+          "name": "Number of text elements analyzed",
+          "type": "int",
+          "value": 26,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m31_1",
+          "name": "Share of text below 4.5:1",
+          "type": "float",
+          "value": 0.19230769230769232,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m31_2",
+          "name": "Share of text below 3:1",
+          "type": "float",
+          "value": 0.038461538461538464,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m31_3",
+          "name": "Median contrast ratio",
+          "type": "float",
+          "value": 9.276160325749423,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m31_4",
+          "name": "Text elements by contrast",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m32": {
+      "metric": "m32",
+      "name": "Target size",
+      "execution_time": 0.0267,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m32_0",
+          "name": "Number of interactive targets",
+          "type": "int",
+          "value": 14,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m32_1",
+          "name": "Targets failing WCAG 2.2 SC 2.5.8",
+          "type": "float",
+          "value": 0.14285714285714285,
+          "percentile": null,
+          "judgment": "bad",
+          "label": "Some targets are too small and too close to others"
+        },
+        {
+          "id": "m32_2",
+          "name": "Targets smaller than 44 x 44 CSS px",
+          "type": "float",
+          "value": 1.0,
+          "percentile": null,
+          "judgment": "normal",
+          "label": "Some targets are smaller than 44 x 44 px"
+        },
+        {
+          "id": "m32_3",
+          "name": "Median target size",
+          "type": "float",
+          "value": 40.0,
+          "percentile": null,
+          "judgment": "normal",
+          "label": "24 to 44 px"
+        },
+        {
+          "id": "m32_4",
+          "name": "Target size visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m33": {
+      "metric": "m33",
+      "name": "Text size",
+      "execution_time": 0.0001,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m33_0",
+          "name": "Median font size",
+          "type": "float",
+          "value": 12.0,
+          "percentile": null,
+          "judgment": "normal",
+          "label": "Medium (12 to 16 px)"
+        },
+        {
+          "id": "m33_1",
+          "name": "Text smaller than 12 CSS px",
+          "type": "float",
+          "value": 0.0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "Legible"
+        },
+        {
+          "id": "m33_2",
+          "name": "Text smaller than 16 CSS px",
+          "type": "float",
+          "value": 0.8354430379746836,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m33_3",
+          "name": "Visible characters",
+          "type": "int",
+          "value": 79,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m34": {
+      "metric": "m34",
+      "name": "Mobile viewport and reflow",
+      "execution_time": 0.0001,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m34_0",
+          "name": "Viewport set to device width",
+          "type": "int",
+          "value": 1,
+          "percentile": null,
+          "judgment": "good",
+          "label": "Present"
+        },
+        {
+          "id": "m34_1",
+          "name": "Horizontal overflow",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "No horizontal scrolling"
+        },
+        {
+          "id": "m34_2",
+          "name": "Zoom disabled",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "Zoom allowed"
+        }
+      ]
+    },
+    "m35": {
+      "metric": "m35",
+      "name": "Readability",
+      "execution_time": 0.0,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m35_0",
+          "name": "Flesch Reading Ease",
+          "type": "float",
+          "value": null,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m35_1",
+          "name": "Flesch-Kincaid grade level",
+          "type": "float",
+          "value": null,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m35_2",
+          "name": "Prose words",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m36": {
+      "metric": "m36",
+      "name": "Text contrast (DOM-based)",
+      "execution_time": 0.0299,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m36_0",
+          "name": "Text failing WCAG 2.2 SC 1.4.3 (AA)",
+          "type": "float",
+          "value": 0.6923076923076923,
+          "percentile": null,
+          "judgment": "bad",
+          "label": "Some text has insufficient contrast"
+        },
+        {
+          "id": "m36_1",
+          "name": "Text failing WCAG 2.2 SC 1.4.6 (AAA)",
+          "type": "float",
+          "value": 0.6923076923076923,
+          "percentile": null,
+          "judgment": "normal",
+          "label": "Some text is below the enhanced contrast"
+        },
+        {
+          "id": "m36_2",
+          "name": "Median contrast ratio",
+          "type": "float",
+          "value": 4.4171577343742126,
+          "percentile": null,
+          "judgment": "bad",
+          "label": "Below 4.5:1"
+        },
+        {
+          "id": "m36_3",
+          "name": "Text with undetermined background",
+          "type": "float",
+          "value": 0.34177215189873417,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m36_4",
+          "name": "Text contrast visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m37": {
+      "metric": "m37",
+      "name": "Icons",
+      "execution_time": 0.0406,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m37_0",
+          "name": "Icons",
+          "type": "int",
+          "value": 11,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m37_1",
+          "name": "Icon-only controls",
+          "type": "int",
+          "value": 10,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m37_2",
+          "name": "Icon-only controls without accessible name",
+          "type": "float",
+          "value": 0.0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "All have a name"
+        },
+        {
+          "id": "m37_3",
+          "name": "Icon-only controls without tooltip",
+          "type": "float",
+          "value": 0.1,
+          "percentile": null,
+          "judgment": "bad",
+          "label": "Some icon-only controls have no tooltip"
+        },
+        {
+          "id": "m37_4",
+          "name": "Icons below 3:1 contrast",
+          "type": "float",
+          "value": 0.0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "All icons reach 3:1"
+        },
+        {
+          "id": "m37_5",
+          "name": "Median perimetric complexity",
+          "type": "float",
+          "value": 38.166803840223366,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m37_6",
+          "name": "Median edge density",
+          "type": "float",
+          "value": 0.15666666666666668,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m37_7",
+          "name": "Glyphs with inconsistent names",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "Consistent names"
+        },
+        {
+          "id": "m37_8",
+          "name": "Controls without tooltip",
+          "type": "str",
+          "value": "Main",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m37_9",
+          "name": "Icon visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m38": {
+      "metric": "m38",
+      "name": "Use of color",
+      "execution_time": 0.0274,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m38_0",
+          "name": "Links in text",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m38_1",
+          "name": "Links distinguished by color only",
+          "type": "float",
+          "value": null,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m38_2",
+          "name": "State indicators",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m38_3",
+          "name": "States shown by color only",
+          "type": "float",
+          "value": null,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m38_4",
+          "name": "Shown by color only",
+          "type": "str",
+          "value": "Links: none. States: none.",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m38_5",
+          "name": "Use of color visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m39": {
+      "metric": "m39",
+      "name": "Component consistency",
+      "execution_time": 0.0236,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m39_0",
+          "name": "Buttons",
+          "type": "int",
+          "value": 3,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m39_1",
+          "name": "Distinct button heights",
+          "type": "int",
+          "value": 3,
+          "percentile": null,
+          "judgment": "good",
+          "label": "3 or fewer heights"
+        },
+        {
+          "id": "m39_2",
+          "name": "Distinct form field heights",
+          "type": "int",
+          "value": null,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m39_3",
+          "name": "Labels with inconsistent button sizes",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "No label appears with different sizes"
+        },
+        {
+          "id": "m39_4",
+          "name": "Distinct button corner radii",
+          "type": "int",
+          "value": 2,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m39_5",
+          "name": "Button heights",
+          "type": "str",
+          "value": "30 px: 1; 35 px: 1; 40 px: 1",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m39_6",
+          "name": "Button height visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m40": {
+      "metric": "m40",
+      "name": "Alignment",
+      "execution_time": 0.0266,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m40_0",
+          "name": "Layout boxes",
+          "type": "int",
+          "value": 16,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m40_1",
+          "name": "Layout complexity per box",
+          "type": "float",
+          "value": 9.872556248918265,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m40_2",
+          "name": "Distinct left edges",
+          "type": "int",
+          "value": 5,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m40_3",
+          "name": "Boxes with near-miss alignment",
+          "type": "float",
+          "value": 0.0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "No near misses"
+        },
+        {
+          "id": "m40_4",
+          "name": "Near misses",
+          "type": "str",
+          "value": "",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m40_5",
+          "name": "Alignment visualization",
+          "type": "b64",
+          "value": "<image>",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    },
+    "m41": {
+      "metric": "m41",
+      "name": "Abbreviation consistency",
+      "execution_time": 0.0002,
+      "error": null,
+      "skipped": false,
+      "results": [
+        {
+          "id": "m41_0",
+          "name": "Abbreviations",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        },
+        {
+          "id": "m41_1",
+          "name": "Terms both abbreviated and written in full",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "No term appears in both forms"
+        },
+        {
+          "id": "m41_2",
+          "name": "Groups mixing abbreviated and full labels",
+          "type": "int",
+          "value": 0,
+          "percentile": null,
+          "judgment": "good",
+          "label": "No group mixes short and full forms"
+        },
+        {
+          "id": "m41_3",
+          "name": "Inconsistent terms",
+          "type": "str",
+          "value": "",
+          "percentile": null,
+          "judgment": null,
+          "label": null
+        }
+      ]
+    }
+  }
+}

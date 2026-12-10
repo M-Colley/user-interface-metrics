@@ -85,5 +85,8 @@ def test_contour_congestion_desktop(input_value: str, expected_results: list[Any
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None:
-        assert result[0] == expected_results[0]
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

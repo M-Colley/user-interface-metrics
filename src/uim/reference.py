@@ -11,10 +11,12 @@ that evaluation; for other results the functions return ``None``.
 import functools
 import importlib.resources
 from io import StringIO
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 DATASET = "alexa500"
 DATASET_DESCRIPTION = (
@@ -24,8 +26,10 @@ DATASET_DESCRIPTION = (
 
 
 @functools.cache
-def reference_table(dataset: str = DATASET) -> pd.DataFrame:
+def reference_table(dataset: str = DATASET) -> "pd.DataFrame":
     """Per-screenshot results of the reference dataset (one row per screenshot)."""
+    import pandas as pd  # imported lazily: pandas adds about 1 s to "import uim"
+
     text = (
         importlib.resources.files("uim.data")
         .joinpath("reference", dataset, "results.csv")
@@ -39,6 +43,8 @@ def reference_values(result_id: str, dataset: str = DATASET) -> np.ndarray | Non
     table = reference_table(dataset)
     if result_id not in table.columns:
         return None
+    import pandas as pd
+
     values = pd.to_numeric(table[result_id], errors="coerce").to_numpy(dtype=float)
     values = values[np.isfinite(values)]
     return values if values.size else None

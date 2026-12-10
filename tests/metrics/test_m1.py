@@ -40,9 +40,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [898817]),
-        ("myhelsinki.fi_website.png", [1410433]),
-        ("wikipedia.org_website.png", [352787]),
+        ("aalto.fi_website.png", [691443]),  # AIM 2 (file as uploaded): 898817
+        ("myhelsinki.fi_website.png", [1140339]),  # AIM 2: 1410433
+        ("wikipedia.org_website.png", [316975]),  # AIM 2: 352787
     ],
 )
 def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) -> None:
@@ -63,5 +63,9 @@ def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) ->
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None:
-        assert result[0] == expected_results[0]
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, int)
+        # zlib-ng compresses differently across platforms and processors (up to 1.7 % here)
+        assert actual == pytest.approx(expected, rel=0.03)

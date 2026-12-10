@@ -1,0 +1,109 @@
+{
+  "id": "m40",
+  "name": "Alignment",
+  "description": "Layout complexity (Bonsiepe, 1968), number of distinct left edges, and share of layout boxes with an edge more than 1 and at most 3 CSS px away from the edge of a nearby box. The near-miss rule is a heuristic without validation.",
+  "category": "Consistency",
+  "evidence": 1,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Bonsiepe, G. (1968). A Method of Quantifying Order in Typographic Design. Journal of Typographic Research, 2(3), 203-220.",
+      "url": "https://journals.uc.edu/index.php/vl/article/view/5026",
+      "doi": null
+    },
+    {
+      "citation": "Tullis, T. S. (1983). The Formatting of Alphanumeric Displays: A Review and Analysis. Human Factors, 25(6), 657-682.",
+      "url": "https://doi.org/10.1177/001872088302500604",
+      "doi": "10.1177/001872088302500604"
+    },
+    {
+      "citation": "Comber, T., and Maltby, J. R. (1997). Layout Complexity: Does It Measure Usability? In Human-Computer Interaction INTERACT '97, pp. 623-626. Springer.",
+      "url": "https://doi.org/10.1007/978-0-387-35175-9_109",
+      "doi": "10.1007/978-0-387-35175-9_109"
+    },
+    {
+      "citation": "Mahajan, R., and Shneiderman, B. (1997). Visual and Textual Consistency Checking Tools for Graphical User Interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735.",
+      "url": "https://doi.org/10.1109/32.637386",
+      "doi": "10.1109/32.637386"
+    }
+  ],
+  "results": [
+    {
+      "id": "m40_0",
+      "index": 0,
+      "type": "int",
+      "name": "Layout boxes",
+      "description": "Layout boxes in the first viewport."
+    },
+    {
+      "id": "m40_1",
+      "index": 1,
+      "type": "float",
+      "name": "Layout complexity per box",
+      "description": "Sum of Bonsiepe's C over left position, top position, width, and height in CSS px classes, divided by the number of boxes. Descriptive."
+    },
+    {
+      "id": "m40_2",
+      "index": 2,
+      "type": "int",
+      "name": "Distinct left edges",
+      "description": "Number of unique rounded left positions of layout boxes. Descriptive."
+    },
+    {
+      "id": "m40_3",
+      "index": 3,
+      "type": "float",
+      "name": "Boxes with near-miss alignment",
+      "description": "Share of layout boxes with an edge more than 1 and at most 3 CSS px away from the edge of a nearby box that is not aligned with it on the same axis (left, center, or right; top, middle, or bottom). Heuristic without validation.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No near misses",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some edges are 1 to 3 px apart",
+          "icon": [
+            "fas",
+            "info-circle"
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m40_4",
+      "index": 4,
+      "type": "str",
+      "name": "Near misses",
+      "description": "Up to 10 near-miss pairs with edge, element, position, and offset."
+    },
+    {
+      "id": "m40_5",
+      "index": 5,
+      "type": "b64",
+      "name": "Alignment visualization",
+      "description": "Red: boxes in near-miss pairs with the offending edges. Gray: other boxes."
+    }
+  ]
+}

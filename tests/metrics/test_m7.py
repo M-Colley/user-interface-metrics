@@ -20,6 +20,10 @@ from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
 
 # First-party modules
 from uim.common import image_utils
+
+# pyrtools is a required dependency without wheels for some platforms
+pytest.importorskip("pyrtools")
+
 from uim.metrics.m7.m7_subband_entropy import Metric
 
 # ----------------------------------------------------------------------------
@@ -40,9 +44,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [3.143037]),
-        ("myhelsinki.fi_website.png", [3.682391]),
-        ("wikipedia.org_website.png", [3.627632]),
+        ("aalto.fi_website.png", [3.142879]),  # AIM 2: 3.143037
+        ("myhelsinki.fi_website.png", [3.682396]),  # AIM 2: 3.682391
+        ("wikipedia.org_website.png", [3.628087]),  # AIM 2: 3.627632
         ("black.png", [0]),
     ],
 )
@@ -64,5 +68,8 @@ def test_subband_entropy_desktop(input_value: str, expected_results: list[Any]) 
     result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
     # Test result
-    if result is not None and isinstance(result[0], float):
-        assert round(result[0], 6) == expected_results[0]
+    assert result is not None
+    assert len(result) == len(expected_results)
+    for actual, expected in zip(result, expected_results, strict=True):
+        assert isinstance(actual, float)
+        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)

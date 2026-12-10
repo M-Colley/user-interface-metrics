@@ -1,0 +1,122 @@
+{
+  "id": "m31",
+  "name": "Text contrast (image-based)",
+  "description": "Contrast ratio between text and background of each text element, estimated from the screenshot pixels, and the shares of text elements below the WCAG 2.2 AA thresholds of 4.5:1 and 3:1 (Success Criterion 1.4.3).",
+  "category": "Accessibility",
+  "evidence": 4,
+  "relevance": 5,
+  "speed": 2,
+  "segmentation_required": true,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    },
+    {
+      "citation": "Otsu, N. (1979). A Threshold Selection Method from Gray-Level Histograms. IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62-66.",
+      "url": "https://doi.org/10.1109/TSMC.1979.4310076",
+      "doi": "10.1109/TSMC.1979.4310076"
+    }
+  ],
+  "results": [
+    {
+      "id": "m31_0",
+      "index": 0,
+      "type": "int",
+      "name": "Number of text elements analyzed",
+      "description": "Text elements of the segmentation with both box sides of at least 3 px inside the image.",
+      "scores": []
+    },
+    {
+      "id": "m31_1",
+      "index": 1,
+      "type": "float",
+      "name": "Share of text below 4.5:1",
+      "description": "Share of analyzed text elements with an estimated contrast ratio below 4.5:1, the AA minimum for text that is not large (SC 1.4.3).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All text reaches 4.5:1",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.0001,
+            1.0
+          ],
+          "description": "Some text below 4.5:1 (passes AA only if large)",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m31_2",
+      "index": 2,
+      "type": "float",
+      "name": "Share of text below 3:1",
+      "description": "Share of analyzed text elements with an estimated contrast ratio below 3:1, the AA minimum for large text (SC 1.4.3).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "No text below 3:1",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            0.0001,
+            1.0
+          ],
+          "description": "Some text below 3:1 (fails AA unless exempt, for example logotypes)",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m31_3",
+      "index": 3,
+      "type": "float",
+      "name": "Median contrast ratio",
+      "description": "Median of the estimated contrast ratios of the analyzed text elements (1 to 21).",
+      "scores": []
+    },
+    {
+      "id": "m31_4",
+      "index": 4,
+      "type": "b64",
+      "name": "Text elements by contrast",
+      "description": "Text element boxes colored green (at least 4.5:1), orange (3:1 to 4.5:1), or red (below 3:1)."
+    }
+  ]
+}

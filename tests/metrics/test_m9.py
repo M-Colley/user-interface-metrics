@@ -16,12 +16,16 @@ from typing import Any
 # Third-party modules
 import pytest
 
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
-from tests.common.utils import load_expected_result
+pytest.importorskip("torch")
+pytest.importorskip("pyfive")
+pytestmark = pytest.mark.slow
+
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE  # noqa: E402
+from tests.common.utils import load_expected_result  # noqa: E402
 
 # First-party modules
-from uim.common import image_utils
-from uim.metrics.m9.m9_umsi import Metric
+from uim.common import image_utils  # noqa: E402
+from uim.metrics.m9.m9_umsi import Metric  # noqa: E402
 
 # ----------------------------------------------------------------------------
 # Metadata

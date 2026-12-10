@@ -9,7 +9,7 @@ Example:
 
 ``evaluate`` accepts an image (path, bytes, PIL image, data URL, or Base64)
 or a URL. URLs are captured with Playwright, which also records the DOM for
-metrics that analyse the rendered document.
+metrics that analyze the rendered document.
 """
 
 import datetime as dt
@@ -26,6 +26,7 @@ import numpy as np
 from uim import reference, registry
 from uim.common import image_utils
 from uim.common.constants import GUIType
+from uim.environment import environment
 from uim.exceptions import ValidationError
 
 log = logging.getLogger(__name__)
@@ -111,11 +112,13 @@ class Evaluation:
     duration: float = 0.0
     segmentation_time: float | None = None
     uim_version: str = ""
+    environment: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self, include_images: bool = False) -> dict[str, Any]:
-        """JSON-serialisable representation. Images are omitted unless requested."""
+        """JSON-serializable representation. Images are omitted unless requested."""
         return {
             "uim_version": self.uim_version,
+            "environment": self.environment,
             "started_at": self.started_at,
             "duration": round(self.duration, 4),
             "gui_type": self.gui_type.name.lower(),
@@ -213,9 +216,13 @@ def _build_results(
         percentile = None
         judgment = label = None
         if meta["type"] != "b64":
-            if gui_type is GUIType.DESKTOP and not spec.dom_required:
+            # Reference distributions and score ranges of image metrics were derived from
+            # desktop screenshots; DOM metrics use standard thresholds (WCAG) for all GUI types.
+            if spec.dom_required:
+                judgment, label = judge(meta, value)
+            elif gui_type is GUIType.DESKTOP:
                 percentile = reference.percentile_rank(meta["id"], value)
-            judgment, label = judge(meta, value)
+                judgment, label = judge(meta, value)
         out.append(
             ResultValue(
                 id=meta["id"],
@@ -235,7 +242,7 @@ def applicable(spec: registry.MetricSpec, gui_type: GUIType, has_dom: bool) -> s
     if not spec.supports(gui_type):
         return f"{spec.id} is not defined for {gui_type.name.lower()} GUIs"
     if spec.dom_required and not has_dom:
-        return f"{spec.id} analyses the rendered document and needs a URL input"
+        return f"{spec.id} analyzes the rendered document and needs a URL input"
     return None
 
 
@@ -251,6 +258,8 @@ def run_metric(
     """Execute one metric and capture its results, runtime, and error."""
     start = time.perf_counter()
     try:
+        spec.load()  # the first import of a metric module can take seconds
+        start = time.perf_counter()
         values = spec.execute(
             image, gui_type=gui_type, gui_segments=segments, gui_url=url, gui_dom=dom
         )
@@ -298,9 +307,9 @@ def evaluate(
         segments: Precomputed UI segmentation (skips the segmentation step)
         dom: Precomputed DOM snapshot (see :func:`uim.capture.capture`)
         capture_options: Keyword arguments for :func:`uim.capture.capture`
-        on_preview: Called with the normalised input image before metrics run
+        on_preview: Called with the normalized input image before metrics run
         on_result: Called after each metric with its :class:`MetricResult`
-        raise_errors: Re-raise metric exceptions instead of recording them
+        raise_errors: Re-raise metric exceptions (default: record them in the report)
 
     Returns:
         :class:`Evaluation` with one :class:`MetricResult` per selected metric
@@ -363,4 +372,5 @@ def evaluate(
         duration=time.perf_counter() - started,
         segmentation_time=segmentation_time,
         uim_version=_version(),
+        environment=environment(),
     )

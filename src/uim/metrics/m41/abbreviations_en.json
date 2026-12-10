@@ -1,0 +1,749 @@
+{
+  "jan": {
+    "expansions": [
+      "january"
+    ],
+    "set": "month"
+  },
+  "feb": {
+    "expansions": [
+      "february"
+    ],
+    "set": "month"
+  },
+  "mar": {
+    "expansions": [
+      "march"
+    ],
+    "period_required": true,
+    "set": "month"
+  },
+  "apr": {
+    "expansions": [
+      "april"
+    ],
+    "set": "month"
+  },
+  "jun": {
+    "expansions": [
+      "june"
+    ],
+    "set": "month"
+  },
+  "jul": {
+    "expansions": [
+      "july"
+    ],
+    "set": "month"
+  },
+  "aug": {
+    "expansions": [
+      "august"
+    ],
+    "set": "month"
+  },
+  "sep": {
+    "expansions": [
+      "september"
+    ],
+    "set": "month"
+  },
+  "sept": {
+    "expansions": [
+      "september"
+    ],
+    "set": "month"
+  },
+  "oct": {
+    "expansions": [
+      "october"
+    ],
+    "set": "month"
+  },
+  "nov": {
+    "expansions": [
+      "november"
+    ],
+    "set": "month"
+  },
+  "dec": {
+    "expansions": [
+      "december"
+    ],
+    "set": "month"
+  },
+  "mon": {
+    "expansions": [
+      "monday"
+    ],
+    "set": "weekday"
+  },
+  "tue": {
+    "expansions": [
+      "tuesday"
+    ],
+    "set": "weekday"
+  },
+  "tues": {
+    "expansions": [
+      "tuesday"
+    ],
+    "set": "weekday"
+  },
+  "wed": {
+    "expansions": [
+      "wednesday"
+    ],
+    "period_required": true,
+    "set": "weekday"
+  },
+  "thu": {
+    "expansions": [
+      "thursday"
+    ],
+    "set": "weekday"
+  },
+  "thur": {
+    "expansions": [
+      "thursday"
+    ],
+    "set": "weekday"
+  },
+  "thurs": {
+    "expansions": [
+      "thursday"
+    ],
+    "set": "weekday"
+  },
+  "fri": {
+    "expansions": [
+      "friday"
+    ],
+    "set": "weekday"
+  },
+  "sat": {
+    "expansions": [
+      "saturday"
+    ],
+    "period_required": true,
+    "set": "weekday"
+  },
+  "sun": {
+    "expansions": [
+      "sunday"
+    ],
+    "period_required": true,
+    "set": "weekday"
+  },
+  "acct": {
+    "expansions": [
+      "account"
+    ]
+  },
+  "addr": {
+    "expansions": [
+      "address"
+    ]
+  },
+  "admin": {
+    "expansions": [
+      "administrator",
+      "administration"
+    ]
+  },
+  "amt": {
+    "expansions": [
+      "amount"
+    ]
+  },
+  "approx": {
+    "expansions": [
+      "approximately"
+    ]
+  },
+  "assoc": {
+    "expansions": [
+      "association"
+    ]
+  },
+  "attr": {
+    "expansions": [
+      "attribute"
+    ]
+  },
+  "auth": {
+    "expansions": [
+      "authentication",
+      "authorization"
+    ]
+  },
+  "ave": {
+    "expansions": [
+      "avenue"
+    ],
+    "period_required": true
+  },
+  "avg": {
+    "expansions": [
+      "average"
+    ]
+  },
+  "bal": {
+    "expansions": [
+      "balance"
+    ],
+    "period_required": true
+  },
+  "bldg": {
+    "expansions": [
+      "building"
+    ]
+  },
+  "blvd": {
+    "expansions": [
+      "boulevard"
+    ]
+  },
+  "btn": {
+    "expansions": [
+      "button"
+    ]
+  },
+  "calc": {
+    "expansions": [
+      "calculator",
+      "calculation"
+    ]
+  },
+  "cat": {
+    "expansions": [
+      "category"
+    ],
+    "period_required": true
+  },
+  "cert": {
+    "expansions": [
+      "certificate"
+    ]
+  },
+  "cfg": {
+    "expansions": [
+      "configuration"
+    ]
+  },
+  "config": {
+    "expansions": [
+      "configuration"
+    ]
+  },
+  "corp": {
+    "expansions": [
+      "corporation"
+    ]
+  },
+  "ctrl": {
+    "expansions": [
+      "control"
+    ]
+  },
+  "cust": {
+    "expansions": [
+      "customer"
+    ]
+  },
+  "db": {
+    "expansions": [
+      "database"
+    ]
+  },
+  "del": {
+    "expansions": [
+      "delete"
+    ]
+  },
+  "dept": {
+    "expansions": [
+      "department"
+    ]
+  },
+  "desc": {
+    "expansions": [
+      "description"
+    ]
+  },
+  "dest": {
+    "expansions": [
+      "destination"
+    ]
+  },
+  "dev": {
+    "expansions": [
+      "developer",
+      "development"
+    ]
+  },
+  "diff": {
+    "expansions": [
+      "difference"
+    ]
+  },
+  "dir": {
+    "expansions": [
+      "directory"
+    ]
+  },
+  "doc": {
+    "expansions": [
+      "document",
+      "documentation"
+    ]
+  },
+  "docs": {
+    "expansions": [
+      "documents",
+      "documentation"
+    ]
+  },
+  "edu": {
+    "expansions": [
+      "education"
+    ]
+  },
+  "env": {
+    "expansions": [
+      "environment"
+    ]
+  },
+  "est": {
+    "expansions": [
+      "estimated"
+    ],
+    "period_required": true
+  },
+  "ext": {
+    "expansions": [
+      "extension"
+    ]
+  },
+  "fav": {
+    "expansions": [
+      "favorite"
+    ]
+  },
+  "favs": {
+    "expansions": [
+      "favorites"
+    ]
+  },
+  "fig": {
+    "expansions": [
+      "figure"
+    ],
+    "period_required": true
+  },
+  "freq": {
+    "expansions": [
+      "frequency"
+    ]
+  },
+  "func": {
+    "expansions": [
+      "function"
+    ]
+  },
+  "fwd": {
+    "expansions": [
+      "forward"
+    ]
+  },
+  "govt": {
+    "expansions": [
+      "government"
+    ]
+  },
+  "hist": {
+    "expansions": [
+      "history"
+    ]
+  },
+  "hr": {
+    "expansions": [
+      "hour"
+    ]
+  },
+  "hrs": {
+    "expansions": [
+      "hours"
+    ]
+  },
+  "img": {
+    "expansions": [
+      "image"
+    ]
+  },
+  "imgs": {
+    "expansions": [
+      "images"
+    ]
+  },
+  "inc": {
+    "expansions": [
+      "incorporated"
+    ],
+    "period_required": true
+  },
+  "incl": {
+    "expansions": [
+      "including"
+    ]
+  },
+  "info": {
+    "expansions": [
+      "information"
+    ]
+  },
+  "intl": {
+    "expansions": [
+      "international"
+    ]
+  },
+  "lang": {
+    "expansions": [
+      "language"
+    ]
+  },
+  "langs": {
+    "expansions": [
+      "languages"
+    ]
+  },
+  "lib": {
+    "expansions": [
+      "library"
+    ]
+  },
+  "ltd": {
+    "expansions": [
+      "limited"
+    ]
+  },
+  "max": {
+    "expansions": [
+      "maximum"
+    ]
+  },
+  "mgmt": {
+    "expansions": [
+      "management"
+    ]
+  },
+  "mgr": {
+    "expansions": [
+      "manager"
+    ]
+  },
+  "min": {
+    "expansions": [
+      "minimum",
+      "minute"
+    ],
+    "period_required": true
+  },
+  "mins": {
+    "expansions": [
+      "minutes"
+    ]
+  },
+  "misc": {
+    "expansions": [
+      "miscellaneous"
+    ]
+  },
+  "mkt": {
+    "expansions": [
+      "market"
+    ]
+  },
+  "mo": {
+    "expansions": [
+      "month"
+    ],
+    "period_required": true
+  },
+  "msg": {
+    "expansions": [
+      "message"
+    ]
+  },
+  "msgs": {
+    "expansions": [
+      "messages"
+    ]
+  },
+  "nav": {
+    "expansions": [
+      "navigation"
+    ]
+  },
+  "natl": {
+    "expansions": [
+      "national"
+    ]
+  },
+  "no": {
+    "expansions": [
+      "number"
+    ],
+    "period_required": true
+  },
+  "notif": {
+    "expansions": [
+      "notification"
+    ]
+  },
+  "notifs": {
+    "expansions": [
+      "notifications"
+    ]
+  },
+  "num": {
+    "expansions": [
+      "number"
+    ]
+  },
+  "opt": {
+    "expansions": [
+      "option"
+    ]
+  },
+  "opts": {
+    "expansions": [
+      "options"
+    ]
+  },
+  "org": {
+    "expansions": [
+      "organization",
+      "organisation"
+    ]
+  },
+  "orig": {
+    "expansions": [
+      "original"
+    ]
+  },
+  "param": {
+    "expansions": [
+      "parameter"
+    ]
+  },
+  "params": {
+    "expansions": [
+      "parameters"
+    ]
+  },
+  "pct": {
+    "expansions": [
+      "percent"
+    ]
+  },
+  "pg": {
+    "expansions": [
+      "page"
+    ],
+    "period_required": true
+  },
+  "pic": {
+    "expansions": [
+      "picture"
+    ]
+  },
+  "pics": {
+    "expansions": [
+      "pictures"
+    ]
+  },
+  "pkg": {
+    "expansions": [
+      "package"
+    ]
+  },
+  "pref": {
+    "expansions": [
+      "preference"
+    ]
+  },
+  "prefs": {
+    "expansions": [
+      "preferences"
+    ]
+  },
+  "prev": {
+    "expansions": [
+      "previous"
+    ]
+  },
+  "prod": {
+    "expansions": [
+      "product"
+    ]
+  },
+  "pwd": {
+    "expansions": [
+      "password"
+    ]
+  },
+  "qty": {
+    "expansions": [
+      "quantity"
+    ]
+  },
+  "ref": {
+    "expansions": [
+      "reference"
+    ]
+  },
+  "refs": {
+    "expansions": [
+      "references"
+    ]
+  },
+  "repo": {
+    "expansions": [
+      "repository"
+    ]
+  },
+  "req": {
+    "expansions": [
+      "request",
+      "requirement"
+    ]
+  },
+  "reqs": {
+    "expansions": [
+      "requirements"
+    ]
+  },
+  "sched": {
+    "expansions": [
+      "schedule"
+    ]
+  },
+  "sec": {
+    "expansions": [
+      "second",
+      "section"
+    ],
+    "period_required": true
+  },
+  "secs": {
+    "expansions": [
+      "seconds"
+    ]
+  },
+  "spec": {
+    "expansions": [
+      "specification"
+    ]
+  },
+  "specs": {
+    "expansions": [
+      "specifications"
+    ]
+  },
+  "src": {
+    "expansions": [
+      "source"
+    ]
+  },
+  "stats": {
+    "expansions": [
+      "statistics"
+    ]
+  },
+  "subj": {
+    "expansions": [
+      "subject"
+    ]
+  },
+  "svc": {
+    "expansions": [
+      "service"
+    ]
+  },
+  "tel": {
+    "expansions": [
+      "telephone"
+    ]
+  },
+  "temp": {
+    "expansions": [
+      "temperature",
+      "temporary"
+    ]
+  },
+  "txt": {
+    "expansions": [
+      "text"
+    ]
+  },
+  "univ": {
+    "expansions": [
+      "university"
+    ]
+  },
+  "usr": {
+    "expansions": [
+      "user"
+    ]
+  },
+  "ver": {
+    "expansions": [
+      "version"
+    ],
+    "period_required": true
+  },
+  "vol": {
+    "expansions": [
+      "volume"
+    ],
+    "period_required": true
+  },
+  "vs": {
+    "expansions": [
+      "versus"
+    ],
+    "period_required": true
+  },
+  "wk": {
+    "expansions": [
+      "week"
+    ]
+  },
+  "wks": {
+    "expansions": [
+      "weeks"
+    ]
+  },
+  "yr": {
+    "expansions": [
+      "year"
+    ]
+  },
+  "yrs": {
+    "expansions": [
+      "years"
+    ]
+  },
+  "apt": {
+    "expansions": [
+      "apartment"
+    ],
+    "period_required": true
+  },
+  "thru": {
+    "expansions": [
+      "through"
+    ]
+  }
+}

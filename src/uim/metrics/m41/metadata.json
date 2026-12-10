@@ -1,0 +1,123 @@
+{
+  "id": "m41",
+  "name": "Abbreviation consistency",
+  "description": "Finds terms that the page abbreviates in one place and writes in full in another place, and groups that mix abbreviated and full labels. Reads the labels of controls, navigation, and headings. Links in running text or directly in the main landmark and texts of more than 6 words are skipped. English pages only.",
+  "category": "Consistency",
+  "evidence": 2,
+  "relevance": 3,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "Smith, S. L., and Mosier, J. N. (1986). Guidelines for Designing User Interface Software (ESD-TR-86-278). The MITRE Corporation. Guidelines 1.0/19, 1.0/20, 2.0/16, 2.0/18.",
+      "url": "https://hcibib.org/sam/",
+      "doi": null
+    },
+    {
+      "citation": "Ehrenreich, S. L. (1985). Computer abbreviations: Evidence and synthesis. Human Factors, 27(2), 143-155.",
+      "url": "https://doi.org/10.1177/001872088502700202",
+      "doi": "10.1177/001872088502700202"
+    },
+    {
+      "citation": "Mahajan, R., and Shneiderman, B. (1997). Visual and textual consistency checking tools for graphical user interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735.",
+      "url": "https://doi.org/10.1109/32.637386",
+      "doi": "10.1109/32.637386"
+    },
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Success Criterion 3.1.4 Abbreviations (AAA).",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/abbreviations.html",
+      "doi": null
+    }
+  ],
+  "results": [
+    {
+      "id": "m41_0",
+      "index": 0,
+      "type": "int",
+      "name": "Abbreviations",
+      "description": "Distinct abbreviations (case-folded) from the dictionary, the period rule, and acronyms with an expansion on the page. None for pages without text and for pages not in English."
+    },
+    {
+      "id": "m41_1",
+      "index": 1,
+      "type": "int",
+      "name": "Terms both abbreviated and written in full",
+      "description": "Distinct terms that occur abbreviated and in full in the labels, for example Info and Information.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No term appears in both forms",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Some terms appear in both forms",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m41_2",
+      "index": 2,
+      "type": "int",
+      "name": "Groups mixing abbreviated and full labels",
+      "description": "Groups (menus, lists, tables) in which one item abbreviates a term and another item writes the same term in full, or another month or weekday in full, for example Jan next to February.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No group mixes short and full forms",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Check: some groups mix short and full forms",
+          "icon": [
+            "fas",
+            "info-circle"
+          ],
+          "judgment": "normal"
+        }
+      ]
+    },
+    {
+      "id": "m41_3",
+      "index": 3,
+      "type": "str",
+      "name": "Inconsistent terms",
+      "description": "Abbreviation and full form pairs, then pairs from mixed groups. Reads Not applicable for other page languages."
+    }
+  ]
+}

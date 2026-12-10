@@ -9,29 +9,34 @@ Tests for the 'UIED segmentation' metric (m25).
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import pathlib
 from typing import Any
 
 # Third-party modules
 import pytest
 
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
-from tests.common.utils import load_expected_result
+from tests.common.constants import IDIFF_TOLERANCE
+from tests.common.utils import load_expected_result, load_input
+from tests.segmentation.utils import (
+    load_segments,
+    requires_ocr,
+    segment_input,
+    without_visualization,
+    x86_64_reference,
+)
 
 # First-party modules
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
 from uim.metrics.m25.m25_uied_segmentation import Metric
-from uim.segmentation.model import Segmentation
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine"
-__date__ = "2022-08-05"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+__version__ = "1.1"
 
 
 # ----------------------------------------------------------------------------
@@ -39,78 +44,74 @@ __version__ = "1.0"
 # ----------------------------------------------------------------------------
 
 
+@pytest.mark.slow
+@requires_ocr
 @pytest.mark.parametrize(
-    ["input_value", "expected_results"],
+    ["input_value", "gui_type", "expected_results"],
     [
-        (
-            "interfacemetrics_aalto.png",
-            [load_expected_result("m25_0_interfacemetrics_aalto.png")],
-        ),
+        ("interfacemetrics_aalto.png", GUI_TYPE_DESKTOP, ["m25_0_interfacemetrics_aalto.png"]),
+        ("uied_mobile.png", GUI_TYPE_MOBILE, ["m25_0_uied_mobile.png"]),
     ],
 )
-def test_uied_segmentation_desktop(input_value: str, expected_results: list[Any]) -> None:
+@x86_64_reference
+def test_uied_segmentation(input_value: str, gui_type: int, expected_results: list[Any]) -> None:
     """
-    Test UIED segmentation (desktop GUIs).
+    Test UIED segmentation (desktop and mobile GUIs).
 
     Args:
         input_value: GUI image file name
-        expected_results: Expected results (list of measures)
+        gui_type: GUI type
+        expected_results: Expected results (list of image file names)
     """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
+    gui_image: str = load_input(input_value)
+    gui_segments: dict[str, Any] = segment_input(input_value, gui_type)
 
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
-
-    # Execute segmentation
-    gui_segments: dict[str, Any] = Segmentation.execute(
-        gui_image=gui_image_png_base64, gui_type=GUI_TYPE_DESKTOP
-    )
-
-    # Execute metric
     result: list[int | float | str] | None = Metric.execute_metric(
-        gui_image_png_base64,
+        gui_image,
         gui_segments=gui_segments,
-        gui_type=GUI_TYPE_DESKTOP,
+        gui_type=gui_type,
     )
 
-    # Test result
-    if result is not None and isinstance(result[0], str):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
+    assert result is not None
+    assert isinstance(result[0], str)
+    assert (
+        image_utils.idiff(result[0], load_expected_result(expected_results[0])) <= IDIFF_TOLERANCE
+    )
+
+    # Without the visualization, the metric draws the same boxes
+    result_drawn = Metric.execute_metric(
+        gui_image, gui_segments=without_visualization(gui_segments), gui_type=gui_type
+    )
+    assert result_drawn is not None
+    assert image_utils.idiff(result_drawn[0], result[0]) == 0.0
 
 
 @pytest.mark.parametrize(
-    ["input_value", "expected_results"],
+    ["input_value", "fixture", "gui_type"],
     [
-        ("uied_mobile.png", [load_expected_result("m25_0_uied_mobile.png")]),
+        ("aalto.fi_website.png", "aalto.fi_website.desktop.json", GUI_TYPE_DESKTOP),
+        ("uied_mobile.png", "uied_mobile.mobile.json", GUI_TYPE_MOBILE),
     ],
 )
-def test_uied_segmentation_mobile(input_value: str, expected_results: list[Any]) -> None:
+def test_uied_segmentation_segments_fixture(input_value: str, fixture: str, gui_type: int) -> None:
     """
-    Test UIED segmentation (mobile GUIs).
+    Test UIED segmentation on stored segments without visualization (no OCR
+    needed).
 
     Args:
         input_value: GUI image file name
-        expected_results: Expected results (list of measures)
+        fixture: Segmentation fixture file name
+        gui_type: GUI type
     """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
+    gui_image: str = load_input(input_value)
 
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
-
-    # Execute segmentation
-    gui_segments: dict[str, Any] = Segmentation.execute(
-        gui_image=gui_image_png_base64, gui_type=GUI_TYPE_MOBILE
-    )
-
-    # Execute metric
     result: list[int | float | str] | None = Metric.execute_metric(
-        gui_image_png_base64,
-        gui_segments=gui_segments,
-        gui_type=GUI_TYPE_MOBILE,
+        gui_image, gui_segments=load_segments(fixture), gui_type=gui_type
     )
 
-    # Test result
-    if result is not None and isinstance(result[0], str):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
+    assert result is not None
+    assert isinstance(result[0], str)
+    drawn = image_utils.base64_to_data(result[0])
+    original = image_utils.base64_to_data(gui_image)
+    assert drawn.shape == original.shape
+    assert (drawn != original).any()

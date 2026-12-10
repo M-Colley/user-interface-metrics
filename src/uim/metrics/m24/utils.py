@@ -86,10 +86,9 @@ def remove_overlaps(contours):
         corners.append(ul)
         corners.append(lr)
 
-    try:
-        tree = spatial.KDTree(np.asarray(corners))
-    except Exception:
-        return 0
+    if len(corners) == 0:
+        return set()
+    tree = spatial.KDTree(np.asarray(corners))
 
     for corner in ulcorners:
         bbox = bbox_map[corner]

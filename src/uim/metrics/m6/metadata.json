@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {
@@ -38,7 +39,7 @@
       "doi": "10.1016/j.visres.2007.12.009"
     },
     {
-      "citation": "Wong, N., carpendale, S., and Greenberg, S. (2003). EdgeLens: An Interactive Method for Managing Edge Congestion in Graphs. In Proceedings of IEEE Symposium on Information Visualization (INFOVIS '03), pp. 51-58. IEEE.",
+      "citation": "Wong, N., Carpendale, S., and Greenberg, S. (2003). EdgeLens: An Interactive Method for Managing Edge Congestion in Graphs. In Proceedings of IEEE Symposium on Information Visualization (INFOVIS '03), pp. 51-58. IEEE.",
       "url": "https://doi.org/10.1109/INFVIS.2003.1249008",
       "doi": "10.1109/INFVIS.2003.1249008"
     }

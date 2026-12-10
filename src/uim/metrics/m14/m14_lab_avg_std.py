@@ -24,7 +24,21 @@ References:
         87-95. SPIE. doi: https://doi.org/10.1117/12.477378
 
 
+Implementation notes:
+    scikit-image converts the 8-bit sRGB values to floats in [0, 1],
+    removes the sRGB gamma, and converts to CIE L*a*b* (D65, 2-degree
+    observer), so L* is in [0, 100] and a*, b* are not offset. OpenCV's
+    8-bit conversion (cv2.COLOR_RGB2Lab) would instead scale L* to
+    [0, 255] and add 128 to a* and b*; it is not used here. Pure white
+    gives a* = -0.0025 and b* = 0.0047 instead of 0 because the sRGB
+    matrix and the D65 white point of scikit-image are rounded
+    independently.
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Uses the shared decoded image; no change in results.
+
     v2.0 (2022-05-25)
       * Revised implementation
 
@@ -32,25 +46,18 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
-from PIL import Image
-from pydantic import HttpUrl
 from skimage import color
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -59,7 +66,7 @@ from uim.metrics.interfaces import UIMMetricInterface
 __author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
 __date__ = "2022-05-25"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -79,8 +86,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -101,23 +108,16 @@ class Metric(UIMMetricInterface):
             - B average (float, [-128, +128))
             - B standard deviation (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Get NumPy array
-        img_rgb_nparray: np.ndarray = np.array(img_rgb)
+        img_rgb_nparray: np.ndarray = image_utils.rgb_array(gui_image)
 
         # Convert to the CIE Lab color space. The color.rgb2lab function gets
         # optional parameters for type of luminance. In the reference, there
         # is no specific type of luminance recommended, so the type is
         # determined based on the legacy implementation. Name of the
-        # illuminant types are: {“A”, “B”, “C”, “D50”, “D55”, “D65”, “D75”,
-        # “E”}. The default value is: "D65" (CIE standard illuminant).
+        # illuminant types are: {"A", "B", "C", "D50", "D55", "D65", "D75",
+        # "E"}. The default value is: "D65" (CIE standard illuminant).
         # The observer parameter is the aperture angle of the observer.
-        # The observer types are: {“2”, “10”, “R”}, The default value is "2".
+        # The observer types are: {"2", "10", "R"}, The default value is "2".
         # Reference: https://en.wikipedia.org/wiki/Standard_illuminant
         lab: np.ndarray = color.rgb2lab(img_rgb_nparray, illuminant="D65", observer="2")
 
@@ -127,18 +127,11 @@ class Metric(UIMMetricInterface):
         B: np.ndarray = lab[:, :, 2]
 
         # Compute average and standard deviation for each value separately
-        L_avg: float = float(np.mean(L))
-        L_std: float = float(np.std(L))
-        A_avg: float = float(np.mean(A))
-        A_std: float = float(np.std(A))
-        B_avg: float = float(np.mean(B))
-        B_std: float = float(np.std(B))
-
         return [
-            L_avg,
-            L_std,
-            A_avg,
-            A_std,
-            B_avg,
-            B_std,
+            float(np.mean(L)),
+            float(np.std(L)),
+            float(np.mean(A)),
+            float(np.std(A)),
+            float(np.mean(B)),
+            float(np.std(B)),
         ]

@@ -1,0 +1,125 @@
+{
+  "pages": [
+    {
+      "name": "en.wikipedia.org_wiki_Main_Page_banner_none",
+      "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+      "title": "Wikipedia, the free encyclopedia",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "en.wikipedia.org_wiki_Finland_banner_none",
+      "url": "https://en.wikipedia.org/wiki/Finland?banner=none",
+      "title": "Finland - Wikipedia",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "en.wikipedia.org_wiki_Help_Contents_banner_none",
+      "url": "https://en.wikipedia.org/wiki/Help:Contents?banner=none",
+      "title": "Help:Contents - Wikipedia",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "button_heights",
+      "name": "Distinct button heights",
+      "value": 6,
+      "judgment": "bad",
+      "description": "Distinct button heights on all pages (clusters of 1 px). More than 3 is a UIM convention without empirical validation.",
+      "details": "14 px: 1; 16 px: 1; 21 px: 22; 30 px: 1; 32 px: 6; 44 px: 6. Per page: en.wikipedia.org_wiki_Main_Page_banner_none 3, en.wikipedia.org_wiki_Finland_banner_none 6, en.wikipedia.org_wiki_Help_Contents_banner_none 3"
+    },
+    {
+      "id": "field_heights",
+      "name": "Distinct form field heights",
+      "value": 1,
+      "judgment": "good",
+      "description": "Distinct heights of text fields and selects on all pages (UIM convention: at most 3).",
+      "details": "32 px: 6"
+    },
+    {
+      "id": "button_labels",
+      "name": "Button labels with different sizes",
+      "value": 1,
+      "judgment": "bad",
+      "description": "Labels used on buttons of different heights or font sizes on any page (button concordance of SHERLOCK).",
+      "details": "hide (21, 22 px; font 12, 14.1 px)"
+    },
+    {
+      "id": "landmark_positions",
+      "name": "Landmarks that move between pages",
+      "value": 4,
+      "judgment": "bad",
+      "description": "Repeated landmarks (header, navigation, search, footer, sidebars) on two or more pages whose left or right edge differs by more than 1 CSS px between pages (margin analysis of SHERLOCK). Unlabeled landmarks are matched by order only if all pages have the same number of them.",
+      "details": "navigation 'appearance': left 1028 to 1040 px, right 1224 to 1236 px; navigation 'namespaces': left 36 to 256 px, right 160 to 352 px; navigation 'page tools': left 980 to 992 px, right 1012 to 1024 px; navigation 'views': left 727 to 747 px, right 980 to 992 px; Unlabeled landmarks not matched: complementary in main (0, 0, 1 per page); navigation (0, 1, 0 per page); navigation in main (0, 9, 1 per page); search in main (0, 0, 2 per page)"
+    },
+    {
+      "id": "grid_left_edges",
+      "name": "Left edges across pages",
+      "value": 2.702,
+      "judgment": null,
+      "description": "Distinct left edges of the text blocks in the main content on all pages divided by the mean number per page (clusters of 1 px). 1 means that all pages use the same values. Descriptive.",
+      "details": "109 on all pages, 40.3 per page; main content from 44 to 264 px (left) and 1236 to 1236 px (right)"
+    },
+    {
+      "id": "grid_widths",
+      "name": "Widths across pages",
+      "value": 2.511,
+      "judgment": null,
+      "description": "Distinct widths of the text blocks in the main content on all pages divided by the mean number per page (clusters of 1 px). 1 means that all pages use the same values. Descriptive.",
+      "details": "118 on all pages, 47.0 per page; main content from 44 to 264 px (left) and 1236 to 1236 px (right)"
+    },
+    {
+      "id": "navigation_order",
+      "name": "Page pairs with a different navigation order",
+      "value": null,
+      "judgment": null,
+      "description": "Pairs of pages on which navigation links that both pages share appear in a different relative order (WCAG 2.2 SC 3.2.3, Level AA).",
+      "details": ""
+    },
+    {
+      "id": "identification",
+      "name": "Components identified differently",
+      "value": 0,
+      "judgment": "good",
+      "description": "Links to the same destination and icon-only controls with the same glyph in the same repeated landmark (header, navigation, search, footer, sidebars) whose accessible names differ between pages (WCAG 2.2 SC 3.2.4, Level AA).",
+      "details": ""
+    },
+    {
+      "id": "abbreviations",
+      "name": "Terms abbreviated and in full",
+      "value": 1,
+      "judgment": "bad",
+      "description": "Terms that are abbreviated on one page and written in full on the same or another page, in the labels of targets and headings (English pages only; see m41).",
+      "details": "FAQ / Frequently Asked Questions"
+    }
+  ],
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "opencv-python-headless": "5.1.0.95",
+      "scikit-image": "0.26.0",
+      "pyrtools": "1.2.0",
+      "matplotlib": "3.11.2",
+      "rapidocr": "3.10.1",
+      "openvino": "2026.5.1",
+      "torch": "2.15.0+cpu",
+      "pyfive": "1.3.1",
+      "playwright": "1.65.3",
+      "textstat": "0.7.13"
+    }
+  }
+}

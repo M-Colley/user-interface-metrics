@@ -1,7 +1,7 @@
 {
   "id": "m10",
-  "name": "WAVE (Weighted Affective Valence Estimates)",
-  "description": "The mean of a mapping of pixel colors to the color preference values.",
+  "name": "Color preference",
+  "description": "The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Achromatic pixels map to chromatic entries without empirical basis.",
   "category": "Color Perception",
   "evidence": 3,
   "relevance": 2,
@@ -9,7 +9,8 @@
   "segmentation_required": false,
   "dom_required": false,
   "gui_types": [
-    "desktop"
+    "desktop",
+    "mobile"
   ],
   "references": [
     {
@@ -23,7 +24,7 @@
       "id": "m10_0",
       "index": 0,
       "type": "float",
-      "name": "Average WAVE score across pixels",
+      "name": "Average color preference score across pixels",
       "description": false,
       "scores": [
         {

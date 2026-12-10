@@ -54,8 +54,6 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
 # Third-party modules
@@ -65,6 +63,7 @@ from PIL import Image
 from pydantic import HttpUrl
 
 # First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.common.image_visual_clutter_utils import entropy, rgb2lab
 from uim.metrics.interfaces import UIMMetricInterface
@@ -144,11 +143,8 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Subband entropy (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
+        # Decode the image; transparent areas are composited on white
+        img_rgb: Image.Image = image_utils.rgb_image(gui_image)
 
         # Get NumPy array
         img_rgb_nparray: np.ndarray = np.array(img_rgb)

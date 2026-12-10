@@ -39,7 +39,36 @@ References:
         doi: https://doi.org/10.1145/2598153.2598173
 
 
+Implementation notes:
+    The papers [1, 2, 3] do not define the clustering algorithm beyond the
+    description above. This implementation keeps the AIM v2.0 algorithm, a
+    sequential leader clustering: colors with more than five pixels are
+    processed in descending order of (pixel count, B, G, R); a color joins
+    the first existing cluster whose center lies within a Euclidean RGB
+    distance of three, and the cluster center moves to the pixel-weighted
+    mean of the cluster (truncated to integers); otherwise the color starts
+    a new cluster. Only clusters with more than five colors are counted.
+    The result depends on the processing order and differs from a
+    transitive (single-linkage) reading of "continues recursively".
+
+    UIM thus uses sequential leader clustering with the Euclidean distance.
+    The papers unite colors recursively with a per-channel criterion ([3]:
+    difference in all color components less than three; [1, 2]: less than
+    or equal to three).
+
+
 Change log:
+    v3.0 (2026-12-09)
+      * Modified for UIM by Mark Colley, 2026.
+      * Bug fix: v2.0 seeded the first cluster with the least frequent
+        color and then processed that color a second time, so one color
+        was counted twice. Every color is now processed once.
+      * Bug fix: images without any color covering more than five pixels
+        raised IndexError; they now have zero clusters.
+      * Color histogram with NumPy and cluster search over a bucket index
+        of cluster centers; clusters are identical to the v2.0 algorithm
+        (about 41 s -> 0.14 s per 1280 x 800 image).
+
     v2.0 (2022-06-09)
       * Revised implementation
 
@@ -47,38 +76,130 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
-from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
 # ----------------------------------------------------------------------------
 
-__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2022-06-09"
+__author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "3.0"
 
 
 # ----------------------------------------------------------------------------
 # Metric
 # ----------------------------------------------------------------------------
+
+
+def color_histogram(img_rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Distinct colors of an RGB image and their pixel counts.
+
+    Args:
+        img_rgb: RGB image data, shape (height, width, 3), uint8
+
+    Returns:
+        Colors (int64, shape (n, 3), sorted by packed RGB value) and pixel
+        counts (int64, shape (n,))
+    """
+    flat: np.ndarray = img_rgb.reshape(-1, 3).astype(np.int64)
+    codes: np.ndarray = (flat[:, 0] << 16) | (flat[:, 1] << 8) | flat[:, 2]
+    unique_codes, counts = np.unique(codes, return_counts=True)
+    colors: np.ndarray = np.stack(
+        [unique_codes >> 16, (unique_codes >> 8) & 0xFF, unique_codes & 0xFF], axis=1
+    )
+    return colors, counts.astype(np.int64)
+
+
+def leader_clustering(
+    colors: np.ndarray, counts: np.ndarray, max_distance: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Sequential leader clustering of colors in the given order.
+
+    A color joins the first (oldest) cluster whose integer center lies
+    within ``max_distance`` (Euclidean, RGB). The center then moves to the
+    pixel-weighted mean of center and color, truncated to integers.
+    Otherwise the color starts a new cluster.
+
+    Cluster centers are indexed in buckets of 8 x 8 x 8 RGB values, so each
+    color is compared only with the centers in the (at most 8) buckets
+    that intersect the cube of half-width ``max_distance`` around it.
+
+    Args:
+        colors: Colors in processing order, shape (n, 3), integer
+        counts: Pixel counts of the colors, shape (n,), integer
+        max_distance: Maximum Euclidean distance between color and center
+
+    Returns:
+        Cluster centers (shape (k, 3)), pixel counts (shape (k,)), and
+        numbers of colors (shape (k,)), in order of creation
+    """
+    shift: int = 3  # bucket edge 2**3 = 8 > 2 * max_distance for max_distance = 3
+    max_distance_squared: int = max_distance * max_distance
+    buckets: dict[tuple[int, int, int], set[int]] = {}
+    center_r: list[int] = []
+    center_g: list[int] = []
+    center_b: list[int] = []
+    pixels: list[int] = []
+    members: list[int] = []
+
+    for (r, g, b), count in zip(colors.tolist(), counts.tolist(), strict=True):
+        # First cluster (smallest index) within max_distance
+        best: int = -1
+        for kr in range((r - max_distance) >> shift, ((r + max_distance) >> shift) + 1):
+            for kg in range((g - max_distance) >> shift, ((g + max_distance) >> shift) + 1):
+                for kb in range((b - max_distance) >> shift, ((b + max_distance) >> shift) + 1):
+                    for j in buckets.get((kr, kg, kb), ()):
+                        if best < 0 or j < best:
+                            dr, dg, db = center_r[j] - r, center_g[j] - g, center_b[j] - b
+                            if dr * dr + dg * dg + db * db <= max_distance_squared:
+                                best = j
+
+        if best < 0:
+            # New cluster
+            buckets.setdefault((r >> shift, g >> shift, b >> shift), set()).add(len(pixels))
+            center_r.append(r)
+            center_g.append(g)
+            center_b.append(b)
+            pixels.append(count)
+            members.append(1)
+            continue
+
+        # Join cluster `best` and move its center to the weighted mean
+        old_r, old_g, old_b, old_count = (
+            center_r[best],
+            center_g[best],
+            center_b[best],
+            pixels[best],
+        )
+        new_count: int = old_count + count
+        new_r: int = (r * count + old_r * old_count) // new_count
+        new_g: int = (g * count + old_g * old_count) // new_count
+        new_b: int = (b * count + old_b * old_count) // new_count
+        old_key = (old_r >> shift, old_g >> shift, old_b >> shift)
+        new_key = (new_r >> shift, new_g >> shift, new_b >> shift)
+        if old_key != new_key:
+            buckets[old_key].discard(best)
+            buckets.setdefault(new_key, set()).add(best)
+        center_r[best], center_g[best], center_b[best] = new_r, new_g, new_b
+        pixels[best] = new_count
+        members[best] += 1
+
+    centers: np.ndarray = np.array([center_r, center_g, center_b], dtype=np.int64).T
+    return centers, np.array(pixels, dtype=np.int64), np.array(members, dtype=np.int64)
 
 
 class Metric(UIMMetricInterface):
@@ -87,145 +208,62 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    # Color points with enough presence: The papers [1,2] do not indicate any
-    # difference between desktop and mobile thresholds, but for mobile a
-    # lower number (e.g., 2) can be used if another source recommends it.
+    # Color points with enough presence: [1, 2] use one threshold for both
+    # GUI types. [2] (p. 37) keeps the five-pixel cut-off for mobile and
+    # argues against a lower one, because trails of rare colors between
+    # real clusters would merge the clusters.
     _COLOR_REDUCTION_THRESHOLD_DESKTOP: int = 5
     _COLOR_REDUCTION_THRESHOLD_MOBILE: int = 5
-    _CLUSTER_REDUCTION_THRESHOLD: int = 5  # only clusters containing more than 5 values are counted
-    _DISTANCE_THRESHOLD: int = 3  # if the distance in all color components is less than 3, two colors are united in the same cluster
+    _CLUSTER_REDUCTION_THRESHOLD: int = 5  # only clusters containing more than 5 colors are counted
+    _DISTANCE_THRESHOLD: int = (
+        3  # colors within a Euclidean RGB distance <= 3 of a cluster center join it
+    )
 
     # Public methods
     @classmethod
     def get_dynamic_clusters(
         cls,
-        img_rgb: Image.Image,
+        img_rgb: np.ndarray,
         gui_type: int = GUI_TYPE_DESKTOP,
-    ) -> list:
+    ) -> list[list[int]]:
         """
         Get dynamic clusters of the input image.
 
         Args:
-            img_rgb: input RGB image
+            img_rgb: RGB image data, shape (height, width, 3), uint8
 
         Kwargs:
             gui_type: GUI type, desktop = 0 (default), mobile = 1
 
         Returns:
-            List of computed dynamic clusters
+            Retained clusters as [R, G, B, pixel count, number of colors]
         """
-        # Set color reduction threshold
         color_reduction_threshold: int = (
             cls._COLOR_REDUCTION_THRESHOLD_MOBILE
             if gui_type == GUI_TYPE_MOBILE
             else cls._COLOR_REDUCTION_THRESHOLD_DESKTOP
         )
 
-        # Calculate total number of image pixels
-        total_pixels: int = img_rgb.width * img_rgb.height
+        # Only colors with enough presence
+        colors, counts = color_histogram(img_rgb)
+        keep: np.ndarray = counts > color_reduction_threshold
+        colors, counts = colors[keep], counts[keep]
 
-        # Get RGB color histogram
-        rgb_color_histogram: list[tuple[int, tuple]] = img_rgb.getcolors(maxcolors=total_pixels)
-        frequency: list = []
+        # Process colors in descending order of (count, B, G, R). The order
+        # changes the result; the papers do not specify it.
+        order: np.ndarray = np.lexsort((colors[:, 0], colors[:, 1], colors[:, 2], counts))[::-1]
+        centers, pixels, members = leader_clustering(
+            colors[order], counts[order], cls._DISTANCE_THRESHOLD
+        )
 
-        # Create list from histogram
-        for h in list(rgb_color_histogram):
-            h_count, h_rgb = h
-            rc, gc, bc = h_rgb
-            add: list = [rc, gc, bc, h_count]
-            frequency.append(add)
-
-        # Only color points with enough presence
-        frequency = list(filter(lambda e: e[3] > color_reduction_threshold, frequency))
-        # Sort the pixels on frequency; this way we can cut the while loop short.
-        # Note: Order of proccesing the clusters may change the result.
-        # The paper does not contain any recommendations. Here the order is fixed as follows:
-        frequency = sorted(frequency, key=lambda e: (e[3], e[2], e[1], e[0]))
-
-        # Create first cluster
-        center_of_clusters: list = []
-        add = [
-            frequency[0][0],
-            frequency[0][1],
-            frequency[0][2],
-            frequency[0][3],
-            1,
+        # Only keep clusters with more than cls._CLUSTER_REDUCTION_THRESHOLD colors
+        retained: np.ndarray = members > cls._CLUSTER_REDUCTION_THRESHOLD
+        return [
+            [int(r), int(g), int(b), int(p), int(m)]
+            for (r, g, b), p, m in zip(
+                centers[retained], pixels[retained], members[retained], strict=True
+            )
         ]
-        center_of_clusters.append(add)
-
-        # Find for all color points of a cluster
-        for k in range(len(frequency) - 1, -1, -1):
-            belong1cluster: bool = False
-
-            # For every color point calculate distance to all clusters
-            for center in range(len(center_of_clusters)):
-                point_freq: np.ndarray = np.array(
-                    [frequency[k][0], frequency[k][1], frequency[k][2]]
-                )
-                point_center: np.ndarray = np.array(
-                    [
-                        center_of_clusters[center][0],
-                        center_of_clusters[center][1],
-                        center_of_clusters[center][2],
-                    ]
-                )
-
-                # If a cluster is close enough, add this color and recalculate the cluster. Now the color goes to
-                # the first cluster fulfilling this. There is no indication in the paper that it should be the first
-                # cluster meeting the requirement or the closest cluster.
-                distance: float = float(np.linalg.norm(point_freq - point_center))
-                if distance <= cls._DISTANCE_THRESHOLD:
-                    new_count: int = int(center_of_clusters[center][3] + frequency[k][3])
-                    new_center: list[int] = [
-                        int(
-                            (
-                                point_freq[0] * frequency[k][3]
-                                + point_center[0] * center_of_clusters[center][3]
-                            )
-                            / new_count
-                        ),
-                        int(
-                            (
-                                point_freq[1] * frequency[k][3]
-                                + point_center[1] * center_of_clusters[center][3]
-                            )
-                            / new_count
-                        ),
-                        int(
-                            (
-                                point_freq[2] * frequency[k][3]
-                                + point_center[2] * center_of_clusters[center][3]
-                            )
-                            / new_count
-                        ),
-                    ]
-
-                    center_of_clusters[center][0] = new_center[0]
-                    center_of_clusters[center][1] = new_center[1]
-                    center_of_clusters[center][2] = new_center[2]
-                    center_of_clusters[center][3] = new_count
-                    center_of_clusters[center][4] += 1
-                    belong1cluster = True
-                    break
-
-            # Create new cluster if the color point is not close enough to other clusters
-            if not belong1cluster:
-                add = [
-                    frequency[k][0],
-                    frequency[k][1],
-                    frequency[k][2],
-                    frequency[k][3],
-                    1,
-                ]
-                center_of_clusters.append(add)
-
-        # Only keep clusters with more than cls._CLUSTER_REDUCTION_THRESHOLD color entries
-        new_center_of_clusters: list = []
-        for x in range(len(center_of_clusters)):
-            if center_of_clusters[x][4] > cls._CLUSTER_REDUCTION_THRESHOLD:
-                new_center_of_clusters.append(center_of_clusters[x])
-
-        return new_center_of_clusters
 
     @classmethod
     def execute_metric(
@@ -233,8 +271,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -250,18 +288,9 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Number of dynamic color clusters (int, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (should be RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Get dynamic clusters of the input image
-        center_of_clusters: list = cls.get_dynamic_clusters(img_rgb, gui_type)
-
-        # Number of dynamic clusters
-        count_dynamic_cluster: int = int(len(center_of_clusters))
+        img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
+        center_of_clusters: list[list[int]] = cls.get_dynamic_clusters(img_rgb, gui_type)
 
         return [
-            count_dynamic_cluster,
+            len(center_of_clusters),
         ]

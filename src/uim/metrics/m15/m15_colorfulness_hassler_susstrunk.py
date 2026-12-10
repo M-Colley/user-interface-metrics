@@ -29,7 +29,17 @@ References:
         87-95. SPIE. doi: https://doi.org/10.1117/12.477378
 
 
+Implementation notes:
+    The measure follows [1]: rg = R - G, yb = (R + G) / 2 - B on the
+    gamma-encoded sRGB values (0-255), and
+    M = sqrt(std(rg)^2 + std(yb)^2) + 0.3 sqrt(mean(rg)^2 + mean(yb)^2),
+    with population standard deviations.
+
+
 Change log:
+    v2.1 (2026-12-09)
+      * Uses the shared decoded image; no change in results.
+
     v2.0 (2022-05-26)
       * Revised implementation
 
@@ -37,24 +47,17 @@ Change log:
       * Initial implementation
 """
 
-
 # ----------------------------------------------------------------------------
 # Imports
 # ----------------------------------------------------------------------------
 
-# Standard library modules
-import base64
-from io import BytesIO
 from typing import Any
 
-# Third-party modules
 import numpy as np
-from PIL import Image
-from pydantic import HttpUrl
 
-# First-party modules
+from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
-from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
 # Metadata
@@ -63,7 +66,7 @@ from uim.metrics.interfaces import UIMMetricInterface
 __author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu"
 __date__ = "2022-06-15"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -77,7 +80,7 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    _CF_COEF: float = 0.3  # a magic coefficient for computing colorfulness
+    _CF_COEF: float = 0.3  # weight of the mean term in [1]
 
     # Public methods
     @classmethod
@@ -86,8 +89,8 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
-    ) -> list[int | float | str] | None:
+        gui_url: str | None = None,
+    ) -> list[MetricValue]:
         """
         Execute the metric.
 
@@ -103,14 +106,7 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - Colorfulness (float, [0, +inf))
         """
-        # Create PIL image
-        img: Image.Image = Image.open(BytesIO(base64.b64decode(gui_image)))
-
-        # Convert image from ??? (e.g., RGBA) to RGB color space
-        img_rgb: Image.Image = img.convert("RGB")
-
-        # Get NumPy array
-        img_rgb_nparray: np.ndarray = np.array(img_rgb).astype(float)
+        img_rgb_nparray: np.ndarray = image_utils.rgb_array(gui_image).astype(float)
 
         # Get RGB
         red: np.ndarray = img_rgb_nparray[:, :, 0]
@@ -121,7 +117,7 @@ class Metric(UIMMetricInterface):
         rg: np.ndarray = red - green
         yb: np.ndarray = 0.5 * (red + green) - blue
 
-        # Compute metrics based on Hassler and Süsstrunk's paper
+        # Compute metrics based on Hasler and SÃ¼sstrunk's paper
         rgyb_avg: float = float(np.sqrt(np.mean(rg) ** 2 + np.mean(yb) ** 2))
         rgyb_std: float = float(np.sqrt(np.std(rg) ** 2 + np.std(yb) ** 2))
         colorfulness: float = float(rgyb_std + cls._CF_COEF * rgyb_avg)
