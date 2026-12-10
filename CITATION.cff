@@ -6,6 +6,7 @@ title: "User Interface Metrics (UIM)"
 type: software
 version: 3.0.0
 date-released: 2026-12-10
+doi: 10.5281/zenodo.25044837
 url: "https://m-colley.github.io/user-interface-metrics/"
 license: MIT
 repository-code: "https://github.com/M-Colley/user-interface-metrics"

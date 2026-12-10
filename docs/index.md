@@ -30,4 +30,4 @@ Each image metric value comes with its percentile in ALEXA_500, a set of 427 scr
 
 ## Citation
 
-Cite UIM, the AIM paper, and the publications of the metrics you report. The [README](https://github.com/M-Colley/user-interface-metrics#citation) contains BibTeX entries.
+Cite UIM ([doi:10.5281/zenodo.25044837](https://doi.org/10.5281/zenodo.25044837)), the AIM paper, and the publications of the metrics you report. The [README](https://github.com/M-Colley/user-interface-metrics#citation) contains BibTeX entries.

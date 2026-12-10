@@ -2,6 +2,13 @@
 
 UIM requires Python 3.12 or newer and is tested on Python 3.12 to 3.15. It runs on Linux, macOS, and Windows.
 
+## From PyPI
+
+```sh
+pip install "user-interface-metrics[all]"
+playwright install chromium
+```
+
 ## From source
 
 ```sh
