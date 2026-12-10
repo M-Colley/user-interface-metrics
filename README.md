@@ -3,20 +3,26 @@
 [![CI](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-User Interface Metrics (UIM) computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, and accessibility. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
+User Interface Metrics (UIM) is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, accessibility, and consistency. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
 
-UIM is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM keeps the AIM metrics, their implementations, and their reference data. Each metric's documentation cites the publication that defines it.
+UIM keeps all AIM metrics and the AIM reference set. Each metric's documentation cites the publication that defines it.
 
-## Changes from AIM 2
+## What is new compared to AIM
 
-- UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
-- UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
-- New metrics analyze the Document Object Model (DOM) of rendered pages. They check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations.
-- `uim consistency` compares several pages of one interface: button and field sizes, the positions of repeated landmarks, the content grid, the order of navigation links, the names of repeated components, and abbreviations.
-- Playwright replaces Selenium and ChromeDriver. RapidOCR on OpenVINO replaces PaddlePaddle, which fixes the Docker build ([aalto-ui/aim#87](https://github.com/aalto-ui/aim/issues/87)). PyTorch replaces TensorFlow 1 and Keras 2.
-- The web application validates image size and type before upload and shows server errors ([aalto-ui/aim#43](https://github.com/aalto-ui/aim/issues/43)). Reference histograms always render and scale their y-axis to the data ([aalto-ui/aim#53](https://github.com/aalto-ui/aim/issues/53), [aalto-ui/aim#54](https://github.com/aalto-ui/aim/issues/54)).
+UIM 3.0 builds on AIM 2 at upstream commit [89cee07](https://github.com/aalto-ui/aim/commit/89cee07f5809a7fb26d11d16822ed0738318b377) (June 2023).
 
-[CHANGELOG.md](CHANGELOG.md) lists all changes, including bug fixes that change metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
+- **Package:** UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
+- **Mobile GUIs:** UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
+- **15 new metrics:** m26 to m29 measure mirror symmetry, quadtree decomposition, layout aesthetics (Ngo et al.), and fractal dimension. m31 measures text contrast in the image. The DOM metrics m32 to m41 check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations.
+- **Checks across pages:** `uim consistency` compares several pages of one interface: button and field sizes, the positions of repeated landmarks, the content grid, the order of navigation links, the names of repeated components, and abbreviations.
+- **Corrected values:** bug fixes change the values of several AIM metrics, for example m12, m16, and m19, and of the GUI element detection under NumPy 2. m1 measures a canonical PNG encoding.
+- **Speed:** vectorized code speeds up eight metrics. m20 takes 1.4 s (AIM 2: 316 s).
+- **Dependencies:** UIM runs on Python 3.12 to 3.15 with NumPy 2. Playwright replaces Selenium and ChromeDriver. RapidOCR on OpenVINO replaces PaddlePaddle, which fixes the Docker build ([aalto-ui/aim#87](https://github.com/aalto-ui/aim/issues/87)). PyTorch replaces TensorFlow 1 and Keras 2.
+- **Reproducibility:** a lock file pins all dependencies. Reports record the versions of Python and of the packages that can change metric values. `uim download-models` verifies the model weights.
+- **Web application:** the web application validates image size and type before upload and shows server errors ([aalto-ui/aim#43](https://github.com/aalto-ui/aim/issues/43)). Reference histograms always render and scale their y-axis to the data ([aalto-ui/aim#53](https://github.com/aalto-ui/aim/issues/53), [aalto-ui/aim#54](https://github.com/aalto-ui/aim/issues/54)).
+- **Documentation:** a metrics reference with score ranges and citations, a migration guide, and case studies of GOV.UK, Wikipedia, and OpenStreetMap.
+
+[CHANGELOG.md](CHANGELOG.md) lists all changes, including each bug fix and its effect on metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
 
 ## Installation
 

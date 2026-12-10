@@ -67,4 +67,5 @@ def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) ->
     assert len(result) == len(expected_results)
     for actual, expected in zip(result, expected_results, strict=True):
         assert isinstance(actual, int)
-        assert actual == pytest.approx(expected, rel=1e-6, abs=1e-12)
+        # zlib-ng compresses differently across platforms and processors (up to 1.7 % here)
+        assert actual == pytest.approx(expected, rel=0.03)

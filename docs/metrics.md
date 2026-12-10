@@ -321,7 +321,7 @@ References:
 
 ### m1 PNG file size
 
-The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel).
+The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel). Sizes vary between zlib builds and processors, by up to 1.7 % on the test screenshots.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 1/5. Relevance: 2/5.
 

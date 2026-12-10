@@ -38,7 +38,7 @@ All notable changes to this project are documented in this file. The format foll
 - The frontend uses Vue 3, Vite 8, and Chart.js 4. It offers a GUI type selector, exports results as JSON and CSV, and keeps partial results after errors.
 - UIM requires Python 3.12 or newer, supports NumPy 2, and is tested on Python 3.12 to 3.15.
 - On Python 3.15, the `segmentation` extra needs a C++ compiler, because pyclipper has no wheels for Python 3.15 yet ([fonttools/pyclipper#68](https://github.com/fonttools/pyclipper/pull/68)).
-- m1 measures the size of a canonical PNG encoding: RGB, Pillow, zlib compression level 6. AIM 2 measured the file as uploaded, so its values depended on the encoder and the color type of the screenshot tool. On the test screenshots, m1 is 10 % to 23 % lower than in AIM 2.
+- m1 measures the size of a canonical PNG encoding: RGB, Pillow, zlib compression level 6. AIM 2 measured the file as uploaded, so its values depended on the encoder and the color type of the screenshot tool. On the test screenshots, m1 is 10 % to 23 % lower than in AIM 2. The compressed size varies between zlib builds and processors, by up to 1.7 % on the test screenshots.
 - m7 and m8 use the constants of RGB2Lab.m from the original MATLAB implementation of Rosenholtz et al. (2007): the 4-digit sRGB-to-XYZ matrix and the white point 108.883 (AIM 2: 108.833). Values change by at most 1.3e-4 relative to AIM 2.
 - The lock file pins CPU builds of PyTorch on Linux and Windows. The Docker image installs the locked versions and uses Python 3.14.
 - The `server` extra no longer includes the `segmentation` extra. The Docker image installs both.

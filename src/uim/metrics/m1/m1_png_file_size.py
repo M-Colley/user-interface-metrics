@@ -39,9 +39,12 @@ References:
 Implementation notes:
     The metric encodes every GUI image the same way before measuring it: RGB
     (transparency composited on white), Pillow PNG encoder, zlib compression
-    level 6. The size then depends on the image content only. AIM 2 measured
-    the file as uploaded, so its values also depended on the encoder, the color
-    type (RGB or RGBA), and the compression level of the screenshot tool.
+    level 6. AIM 2 measured the file as uploaded, so its values also depended
+    on the encoder, the color type (RGB or RGBA), and the compression level of
+    the screenshot tool. The compressed size still varies with the zlib build
+    and the processor. On the three test screenshots, Pillow 13.0 (zlib-ng)
+    gives sizes on a Linux CI runner that differ from those on a Windows PC by
+    up to 1.7 %.
 
 Change log:
     v3.0 (2026-12-09)
@@ -89,8 +92,8 @@ class Metric(UIMMetricInterface):
     Metric: PNG file size.
 
     The size of a canonical PNG encoding of the pixels (RGB, Pillow, zlib
-    compression level IMAGE_COMPRESS_LEVEL_PNG). The value depends on the
-    pixels only.
+    compression level IMAGE_COMPRESS_LEVEL_PNG). The value varies by up to
+    1.7 % between zlib builds and processors.
     """
 
     # Public methods
