@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "user-interface-metrics"
-version = "3.0.0"
+version = "3.1.0"
 description = "User Interface Metrics (UIM): computational evaluation of graphical user interfaces. Successor of Aalto Interface Metrics (AIM)."
 readme = "README.md"
 license = "MIT"
