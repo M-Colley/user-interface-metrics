@@ -4,7 +4,7 @@ message: >-
   Aalto Interface Metrics (AIM), on which UIM is based.
 title: "User Interface Metrics (UIM)"
 type: software
-version: 3.0.0
+version: 3.1.0
 date-released: 2026-12-10
 doi: 10.5281/zenodo.25044837
 url: "https://m-colley.github.io/user-interface-metrics/"
