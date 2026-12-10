@@ -78,7 +78,9 @@ def test_consistent_pages():
     values = {c.id: (c.value, c.judgment) for c in report.checks}
     assert values == {
         "button_heights": (2, "good"),
+        "button_near_duplicates": (0, "good"),
         "field_heights": (None, None),
+        "field_near_duplicates": (None, None),
         "button_labels": (0, "good"),
         "landmark_positions": (0, "good"),
         "grid_left_edges": (1.0, None),
@@ -116,6 +118,10 @@ def test_inconsistent_pages():
     report = compare([a, b], ["home", "docs"])
     assert check(report, "button_heights").value == 5  # 24, 32, 36, 40, 48
     assert check(report, "button_heights").judgment == "bad"
+    assert check(report, "button_near_duplicates").value == 2
+    assert check(report, "button_near_duplicates").details == (
+        "32 and 36 px (+12 %); 36 and 40 px (+11 %)"
+    )
     assert check(report, "button_labels").value == 1  # Sign in: 32 and 36 px
     assert check(report, "landmark_positions").value == 1
     assert "navigation 'main'" in check(report, "landmark_positions").details
@@ -124,6 +130,13 @@ def test_inconsistent_pages():
     assert check(report, "identification").value == 1
     assert "Contact" in check(report, "identification").details
     assert check(report, "abbreviations").value == 1
+
+
+def test_button_height_bands():
+    pages = [page(buttons=[("A", 24), ("B", 32)]), page(buttons=[("C", 40), ("D", 48)])]
+    heights = check(compare(pages), "button_heights")
+    assert (heights.value, heights.judgment) == (4, "normal")
+    assert heights.details.startswith("24 px: 1; 32 px: 1 (+33 %); 40 px: 1 (+25 %)")
 
 
 def test_icon_identification():

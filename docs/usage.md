@@ -52,8 +52,10 @@ uim consistency shots/*_dom.json -o consistency.json
 
 | Check | Judgment |
 | --- | --- |
-| Distinct button heights on all pages | good up to 3 (UIM convention) |
-| Distinct form field heights on all pages | good up to 3 (UIM convention) |
+| Distinct button heights on all pages | good up to 3, normal 4, bad from 5 (UIM convention) |
+| Pairs of adjacent button heights less than 15 % apart | good if 0 (UIM convention) |
+| Distinct form field heights on all pages | good up to 3, normal 4, bad from 5 (UIM convention) |
+| Pairs of adjacent form field heights less than 15 % apart | good if 0 (UIM convention) |
 | Button labels with different sizes | good if 0 |
 | Repeated landmarks (header, navigation, search, footer, sidebars) that move between pages | good if 0 |
 | Left edges and widths of the text blocks in the main content, all pages relative to one page | descriptive; 1 means one shared grid |
