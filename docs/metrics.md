@@ -745,19 +745,21 @@ References:
 
 ### m39 Component consistency
 
-Number of distinct button heights, form field heights, and button corner radii, and button labels that appear with different sizes. The limit of 3 button heights is a UIM convention without empirical validation.
+Number of distinct button heights, form field heights, and button corner radii, button labels that appear with different sizes, and near-duplicate heights less than 15 % apart. The limits are UIM conventions without empirical validation.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m39_0 | Buttons | int | Buttons, inputs of type button, and links styled as buttons with a height of 12 to 96 CSS px. |  |
-| m39_1 | Distinct button heights | int | Number of button height clusters (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>bad: at least 4 (More than 3 heights) |
-| m39_2 | Distinct form field heights | int | Number of height clusters of single-line inputs and selects (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>bad: at least 4 (More than 3 heights) |
+| m39_1 | Distinct button heights | int | Number of button height clusters (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>normal: 4 (4 heights)<br>bad: at least 5 (5 or more heights) |
+| m39_2 | Distinct form field heights | int | Number of height clusters of single-line inputs and selects (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>normal: 4 (4 heights)<br>bad: at least 5 (5 or more heights) |
 | m39_3 | Labels with inconsistent button sizes | int | Button labels used by two or more buttons with heights more than 1 px apart or font sizes more than 0.5 px apart. | good: 0 (No label appears with different sizes)<br>bad: at least 1 (Some labels appear with different sizes) |
 | m39_4 | Distinct button corner radii | int | Number of corner radius clusters of buttons (tolerance 1 CSS px). |  |
-| m39_5 | Button heights | str | Button count per height cluster and labels with inconsistent sizes. |  |
+| m39_5 | Button heights | str | Button count per height cluster with the step from the previous cluster, and labels with inconsistent sizes. |  |
 | m39_6 | Button height visualization | b64 | Buttons in the viewport outlined by height cluster with the height in px. |  |
+| m39_7 | Near-duplicate button heights | int | Pairs of adjacent button height clusters less than 15 % apart, relative to the lower height. | good: 0 (No heights less than 15 % apart)<br>bad: at least 1 (Heights less than 15 % apart) |
+| m39_8 | Near-duplicate form field heights | int | Pairs of adjacent form field height clusters less than 15 % apart, relative to the lower height. | good: 0 (No heights less than 15 % apart)<br>bad: at least 1 (Heights less than 15 % apart) |
 
 References:
 
@@ -766,6 +768,7 @@ References:
 3. Grudin, J. (1989). The Case Against User Interface Consistency. Communications of the ACM, 32(10), 1164-1173. <https://doi.org/10.1145/67933.67934>
 4. IBM Carbon Design System. Button style. <https://carbondesignsystem.com/components/button/style/>
 5. Apple. Human Interface Guidelines: Buttons. <https://developer.apple.com/design/human-interface-guidelines/buttons>
+6. Bootstrap. Buttons (version 5.3). <https://getbootstrap.com/docs/5.3/components/buttons/>
 
 ### m40 Alignment
 

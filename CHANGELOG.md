@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic versioning](https://semver.org/). Version 3.0.0 is the first release of User Interface Metrics (UIM). Earlier versions were released as Aalto Interface Metrics (AIM) at <https://github.com/aalto-ui/aim>.
 
+## [Unreleased]
+
+### Added
+
+- m39 and `uim consistency` count near-duplicate heights: pairs of adjacent button or form field heights less than 15 % apart (m39_7, m39_8). The limit lies below the smallest step between adjacent button sizes in Bootstrap 5.3 (23 %) and IBM Carbon (20 %).
+- The height summaries of m39 and `uim consistency` show the step from the previous height, for example `44 px: 2 (+10 %, near-duplicate)`.
+
+### Changed
+
+- Distinct button and form field heights (m39, `uim consistency`): up to 3 are good, 4 normal, and 5 or more bad. Before, 4 or more were bad.
+
 ## [3.0.0] - 2026-12-10
 
 ### Added

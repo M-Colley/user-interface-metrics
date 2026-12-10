@@ -1,7 +1,7 @@
 {
   "id": "m39",
   "name": "Component consistency",
-  "description": "Number of distinct button heights, form field heights, and button corner radii, and button labels that appear with different sizes. The limit of 3 button heights is a UIM convention without empirical validation.",
+  "description": "Number of distinct button heights, form field heights, and button corner radii, button labels that appear with different sizes, and near-duplicate heights less than 15 % apart. The limits are UIM conventions without empirical validation.",
   "category": "Consistency",
   "evidence": 2,
   "relevance": 3,
@@ -37,6 +37,11 @@
       "citation": "Apple. Human Interface Guidelines: Buttons.",
       "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
       "doi": null
+    },
+    {
+      "citation": "Bootstrap. Buttons (version 5.3).",
+      "url": "https://getbootstrap.com/docs/5.3/components/buttons/",
+      "doi": null
     }
   ],
   "results": [
@@ -71,9 +76,22 @@
           "id": "r2",
           "range": [
             4,
+            4
+          ],
+          "description": "4 heights",
+          "icon": [
+            "fas",
+            "info-circle"
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            5,
             null
           ],
-          "description": "More than 3 heights",
+          "description": "5 or more heights",
           "icon": [
             "fas",
             "exclamation-triangle"
@@ -106,9 +124,22 @@
           "id": "r2",
           "range": [
             4,
+            4
+          ],
+          "description": "4 heights",
+          "icon": [
+            "fas",
+            "info-circle"
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            5,
             null
           ],
-          "description": "More than 3 heights",
+          "description": "5 or more heights",
           "icon": [
             "fas",
             "exclamation-triangle"
@@ -164,7 +195,7 @@
       "index": 5,
       "type": "str",
       "name": "Button heights",
-      "description": "Button count per height cluster and labels with inconsistent sizes."
+      "description": "Button count per height cluster with the step from the previous cluster, and labels with inconsistent sizes."
     },
     {
       "id": "m39_6",
@@ -172,6 +203,76 @@
       "type": "b64",
       "name": "Button height visualization",
       "description": "Buttons in the viewport outlined by height cluster with the height in px."
+    },
+    {
+      "id": "m39_7",
+      "index": 7,
+      "type": "int",
+      "name": "Near-duplicate button heights",
+      "description": "Pairs of adjacent button height clusters less than 15 % apart, relative to the lower height.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No heights less than 15 % apart",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Heights less than 15 % apart",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m39_8",
+      "index": 8,
+      "type": "int",
+      "name": "Near-duplicate form field heights",
+      "description": "Pairs of adjacent form field height clusters less than 15 % apart, relative to the lower height.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "No heights less than 15 % apart",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Heights less than 15 % apart",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
     }
   ]
 }

@@ -19,9 +19,9 @@ several pages:
   repeated landmark have the same accessible names on all pages (WCAG 2.2
   SC 3.2.4, Consistent Identification).
 
-The limit of 3 button heights is a UIM convention without empirical
-validation (see m39). The other judgments follow WCAG 2.2 Level AA or
-report differences without a threshold.
+The limits for distinct and near-duplicate heights are UIM conventions
+without empirical validation (see m39). The other judgments follow WCAG
+2.2 Level AA or report differences without a threshold.
 
 References:
     Mahajan, R., and Shneiderman, B. (1997). Visual and textual consistency
@@ -33,6 +33,7 @@ References:
 """
 
 import itertools
+import math
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass, field
@@ -42,11 +43,16 @@ from urllib.parse import urlsplit, urlunsplit
 from uim.common import dom_utils
 from uim.environment import environment
 from uim.metrics.m39.m39_component_consistency import (
+    BAD_MIN_HEIGHTS,
+    GOOD_MAX_HEIGHTS,
     MAX_BUTTON_HEIGHT,
-    MAX_HEIGHTS,
     MIN_BUTTON_HEIGHT,
+    NEAR_DUPLICATE_PERCENT,
+    cluster_steps,
     cluster_values,
     count_distinct,
+    distribution,
+    height_judgment,
     inconsistent_labels,
     label_groups,
     size_text,
@@ -140,7 +146,46 @@ def _count_check(
 # ---------------------------------------------------------------------------
 
 
-def check_button_heights(doms: Sequence[dict[str, Any]], names: Sequence[str]) -> Check:
+def _height_checks(
+    check_id: str, noun: str, heights: list[float], description: str, per_page: str = ""
+) -> list[Check]:
+    """Distinct heights and near-duplicate heights of one component type on all pages."""
+    name = f"Distinct {noun} heights"
+    near_id = check_id.replace("_heights", "_near_duplicates")
+    near_name = f"Near-duplicate {noun} heights"
+    near_description = (
+        f"Pairs of adjacent {noun} heights on all pages less than {NEAR_DUPLICATE_PERCENT:g} % "
+        "apart (UIM convention without empirical validation)."
+    )
+    if not heights:
+        return [
+            Check(check_id, name, None, None, description),
+            Check(near_id, near_name, None, None, near_description),
+        ]
+    clusters = cluster_values(heights)
+    details = "; ".join(distribution(heights, clusters))
+    if per_page:
+        details += f". Per page: {per_page}"
+    pairs = [
+        f"{round(low)} and {round(high)} px (+{math.floor(step)} %)"
+        for low, high, step in cluster_steps(heights, clusters)
+        if step < NEAR_DUPLICATE_PERCENT
+    ]
+    count = len(clusters)
+    return [
+        Check(check_id, name, count, height_judgment(count), description, details),
+        Check(
+            near_id,
+            near_name,
+            len(pairs),
+            "bad" if pairs else "good",
+            near_description,
+            _listed(pairs),
+        ),
+    ]
+
+
+def check_button_heights(doms: Sequence[dict[str, Any]], names: Sequence[str]) -> list[Check]:
     per_page = [
         [
             float(b["css_height"])
@@ -149,43 +194,26 @@ def check_button_heights(doms: Sequence[dict[str, Any]], names: Sequence[str]) -
         ]
         for d in doms
     ]
-    heights = [h for page in per_page for h in page]
     description = (
-        f"Distinct button heights on all pages (clusters of {TOLERANCE_PX:g} px). "
-        f"More than {MAX_HEIGHTS} is a UIM convention without empirical validation."
+        f"Distinct button heights on all pages (clusters of {TOLERANCE_PX:g} px). Up to "
+        f"{GOOD_MAX_HEIGHTS} are good and {BAD_MIN_HEIGHTS} or more bad "
+        "(UIM convention without empirical validation)."
     )
-    if not heights:
-        return Check("button_heights", "Distinct button heights", None, None, description)
-    clusters = cluster_values(heights)
-    sizes = "; ".join(f"{round(min(heights[i] for i in c))} px: {len(c)}" for c in clusters)
     counts = ", ".join(
         f"{n} {count_distinct(p) if p else 0}" for n, p in zip(names, per_page, strict=True)
     )
-    return Check(
-        "button_heights",
-        "Distinct button heights",
-        len(clusters),
-        "good" if len(clusters) <= MAX_HEIGHTS else "bad",
-        description,
-        f"{sizes}. Per page: {counts}",
-    )
+    heights = [h for page in per_page for h in page]
+    return _height_checks("button_heights", "button", heights, description, counts)
 
 
-def check_field_heights(doms: Sequence[dict[str, Any]], names: Sequence[str]) -> Check:
+def check_field_heights(doms: Sequence[dict[str, Any]], names: Sequence[str]) -> list[Check]:
     heights = [float(f["css_height"]) for d in doms for f in d["fields"]]
-    description = f"Distinct heights of text fields and selects on all pages (UIM convention: at most {MAX_HEIGHTS})."
-    if not heights:
-        return Check("field_heights", "Distinct form field heights", None, None, description)
-    clusters = cluster_values(heights)
-    sizes = "; ".join(f"{round(min(heights[i] for i in c))} px: {len(c)}" for c in clusters)
-    return Check(
-        "field_heights",
-        "Distinct form field heights",
-        len(clusters),
-        "good" if len(clusters) <= MAX_HEIGHTS else "bad",
-        description,
-        sizes,
+    description = (
+        "Distinct heights of text fields and selects on all pages. Up to "
+        f"{GOOD_MAX_HEIGHTS} are good and {BAD_MIN_HEIGHTS} or more bad "
+        "(UIM convention without empirical validation)."
     )
+    return _height_checks("field_heights", "form field", heights, description)
 
 
 def check_button_labels(doms: Sequence[dict[str, Any]], names: Sequence[str]) -> Check:
