@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/M-Colley/user-interface-metrics/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/user-interface-metrics)](https://pypi.org/project/user-interface-metrics/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25044837.svg)](https://doi.org/10.5281/zenodo.25044837)
 
 User Interface Metrics (UIM) is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, accessibility, and consistency. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
 
@@ -26,7 +28,14 @@ UIM 3.0 builds on AIM 2 at upstream commit [89cee07](https://github.com/aalto-ui
 
 ## Installation
 
-UIM requires Python 3.12 or newer and is tested on Python 3.12 to 3.15. Install it from a clone of this repository:
+UIM requires Python 3.12 or newer and is tested on Python 3.12 to 3.15. Install it from PyPI:
+
+```sh
+pip install "user-interface-metrics[all]"
+playwright install chromium
+```
+
+For development, install it from a clone of this repository:
 
 ```sh
 git clone https://github.com/M-Colley/user-interface-metrics.git
@@ -132,7 +141,7 @@ The documentation at <https://m-colley.github.io/user-interface-metrics/> covers
 
 ## Citation
 
-If you use UIM, cite the software ([CITATION.cff](https://github.com/M-Colley/user-interface-metrics/blob/main/CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them.
+If you use UIM, cite the version you used ([CITATION.cff](https://github.com/M-Colley/user-interface-metrics/blob/main/CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them. The entry below cites UIM 3.0.0. The DOI [10.5281/zenodo.25044837](https://doi.org/10.5281/zenodo.25044837) resolves to the latest version, and its Zenodo page lists the DOI of each version.
 
 ```bibtex
 @software{colley2026uim,
@@ -140,6 +149,7 @@ If you use UIM, cite the software ([CITATION.cff](https://github.com/M-Colley/us
   title   = {User Interface Metrics (UIM)},
   version = {3.0.0},
   year    = {2026},
+  doi     = {10.5281/zenodo.25044838},
   url     = {https://github.com/M-Colley/user-interface-metrics},
   license = {MIT}
 }
