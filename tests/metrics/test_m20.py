@@ -85,7 +85,8 @@ def test_color_harmony_desktop(input_value: str, expected_results: list[Any]) ->
     assert isinstance(result[0], float)
     assert isinstance(result[1], str)
     assert isinstance(result[2], str)
-    assert result[0] == pytest.approx(expected_results[0], rel=1e-6, abs=1e-12)
+    # Floating-point results differ between CPU architectures (1.1e-5 relative on ARM64)
+    assert result[0] == pytest.approx(expected_results[0], rel=1e-4)
 
     if len(expected_results) == 3:
         assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE

@@ -15,7 +15,12 @@ from typing import Any
 # Third-party modules
 import pytest
 
-from tests.segmentation.utils import load_segments, requires_ocr, segment_input
+from tests.segmentation.utils import (
+    load_segments,
+    requires_ocr,
+    segment_input,
+    x86_64_reference,
+)
 
 # First-party modules
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
@@ -48,6 +53,7 @@ __version__ = "1.1"
         ("black.png", [1.0]),
     ],
 )
+@x86_64_reference
 def test_white_space_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test White space (desktop GUIs).

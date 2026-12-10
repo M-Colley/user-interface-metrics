@@ -28,6 +28,7 @@ from tests.segmentation.utils import (
     load_segments,
     requires_ocr,
     segment_input,
+    x86_64_reference,
 )
 
 # First-party modules
@@ -126,6 +127,7 @@ def test_segmentation_schema(
     ["input_value", "gui_type", "expected_result"],
     [(key[0], key[1], filenames[0]) for key, filenames in EXPECTED_VISUALIZATIONS.items()],
 )
+@x86_64_reference
 def test_segmentation_visualization(input_value: str, gui_type: int, expected_result: str) -> None:
     """
     Test the visualization of the segmentation.
@@ -150,6 +152,7 @@ def test_segmentation_visualization(input_value: str, gui_type: int, expected_re
     ["input_value", "gui_type", "fixture"],
     [(key[0], key[1], filename) for key, filename in SEGMENTS_FIXTURES.items()],
 )
+@x86_64_reference
 def test_segmentation_matches_fixture(input_value: str, gui_type: int, fixture: str) -> None:
     """
     Test the segmentation against the stored JSON fixture. Positions may

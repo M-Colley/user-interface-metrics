@@ -21,6 +21,7 @@ from tests.segmentation.utils import (
     requires_ocr,
     segment_input,
     without_visualization,
+    x86_64_reference,
 )
 
 # First-party modules
@@ -52,6 +53,7 @@ __version__ = "1.1"
         ("uied_mobile.png", GUI_TYPE_MOBILE, ["m25_0_uied_mobile.png"]),
     ],
 )
+@x86_64_reference
 def test_uied_segmentation(input_value: str, gui_type: int, expected_results: list[Any]) -> None:
     """
     Test UIED segmentation (desktop and mobile GUIs).

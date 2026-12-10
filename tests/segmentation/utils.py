@@ -18,6 +18,7 @@ change of the segmentation with::
 import copy
 import functools
 import json
+import platform
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,13 @@ from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
 from uim.segmentation.model import Segmentation, ocr_models_available
 
 SEGMENTS_DIR: Path = DATA_DIR / "segments"
+
+# The expected segments come from x86-64. On ARM64, GUI element detection finds slightly
+# different elements (docs/methods.md), so tests that compare with them are skipped there.
+x86_64_reference = pytest.mark.skipif(
+    platform.machine().lower() in {"arm64", "aarch64"},
+    reason="expected segments come from x86-64; element detection differs slightly on ARM64",
+)
 
 requires_ocr = pytest.mark.skipif(
     not ocr_models_available(),

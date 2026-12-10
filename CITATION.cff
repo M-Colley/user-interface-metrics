@@ -5,13 +5,16 @@ message: >-
 title: "User Interface Metrics (UIM)"
 type: software
 version: 3.0.0
+date-released: 2026-12-10
+url: "https://m-colley.github.io/user-interface-metrics/"
 license: MIT
 repository-code: "https://github.com/M-Colley/user-interface-metrics"
 abstract: >-
   User Interface Metrics (UIM) computes metrics of graphical user interfaces
   from screenshots and rendered web pages. It covers visual complexity,
-  color perception, aesthetics, saliency, and accessibility, and reports
-  each value against a reference distribution of 427 popular websites.
+  color perception, aesthetics, saliency, accessibility, and consistency.
+  It reports each image metric against a reference distribution of 427
+  popular websites.
   UIM continues Aalto Interface Metrics (AIM).
 keywords:
   - human-computer interaction

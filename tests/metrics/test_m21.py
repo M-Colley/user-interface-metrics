@@ -15,7 +15,12 @@ from typing import Any
 # Third-party modules
 import pytest
 
-from tests.segmentation.utils import load_segments, requires_ocr, segment_input
+from tests.segmentation.utils import (
+    load_segments,
+    requires_ocr,
+    segment_input,
+    x86_64_reference,
+)
 
 # First-party modules
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
@@ -67,6 +72,7 @@ def check_results(result: list[Any] | None, expected_results: list[Any]) -> None
         ("black.png", [0, 0, 0, 0, 0, 0, 0.0, 0.0, 0, 0]),
     ],
 )
+@x86_64_reference
 def test_grid_quality_desktop(input_value: str, expected_results: list[Any]) -> None:
     """
     Test Grid quality (desktop GUIs).

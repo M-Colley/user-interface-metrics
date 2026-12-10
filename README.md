@@ -1,7 +1,7 @@
 # User Interface Metrics (UIM)
 
 [![CI](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Colley/user-interface-metrics/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/M-Colley/user-interface-metrics/blob/main/LICENSE)
 
 User Interface Metrics (UIM) is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, accessibility, and consistency. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
 
@@ -22,7 +22,7 @@ UIM 3.0 builds on AIM 2 at upstream commit [89cee07](https://github.com/aalto-ui
 - **Web application:** the web application validates image size and type before upload and shows server errors ([aalto-ui/aim#43](https://github.com/aalto-ui/aim/issues/43)). Reference histograms always render and scale their y-axis to the data ([aalto-ui/aim#53](https://github.com/aalto-ui/aim/issues/53), [aalto-ui/aim#54](https://github.com/aalto-ui/aim/issues/54)).
 - **Documentation:** a metrics reference with score ranges and citations, a migration guide, and case studies of GOV.UK, Wikipedia, and OpenStreetMap.
 
-[CHANGELOG.md](CHANGELOG.md) lists all changes, including each bug fix and its effect on metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
+[CHANGELOG.md](https://github.com/M-Colley/user-interface-metrics/blob/main/CHANGELOG.md) lists all changes, including each bug fix and its effect on metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
 
 ## Installation
 
@@ -132,7 +132,7 @@ The documentation at <https://m-colley.github.io/user-interface-metrics/> covers
 
 ## Citation
 
-If you use UIM, cite the software ([CITATION.cff](CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them.
+If you use UIM, cite the software ([CITATION.cff](https://github.com/M-Colley/user-interface-metrics/blob/main/CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them.
 
 ```bibtex
 @software{colley2026uim,
@@ -158,4 +158,4 @@ If you use UIM, cite the software ([CITATION.cff](CITATION.cff)), the AIM paper,
 
 ## License
 
-UIM is released under the [MIT License](LICENSE). The copyright of the AIM code remains with the User Interfaces group at Aalto University. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the licenses of adapted code and of the model weights, which UIM downloads separately.
+UIM is released under the [MIT License](https://github.com/M-Colley/user-interface-metrics/blob/main/LICENSE). The copyright of the AIM code remains with the User Interfaces group at Aalto University. [THIRD_PARTY_NOTICES.md](https://github.com/M-Colley/user-interface-metrics/blob/main/THIRD_PARTY_NOTICES.md) lists the licenses of adapted code and of the model weights, which UIM downloads separately.

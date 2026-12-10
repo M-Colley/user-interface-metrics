@@ -84,7 +84,8 @@ For the DOM metrics, the labels follow WCAG 2.2 success criteria and the Lightho
 - Every report contains the UIM version (`uim_version`) and the versions of Python and of the packages that can change results (`environment`). URL captures also record the capture time and the user agent.
 - The deep learning metrics run on the CPU by default. CPU inference reproduces the AIM 2 reference values. GPU inference (`UIM_DEVICE=cuda`) changes NIMA values by up to 0.002.
 - UIM downloads model weights from a fixed AIM commit and verifies their SHA-256 checksums.
-- GUI element detection runs RapidOCR on OpenVINO with f32 precision and up to 8 threads (`UIM_OCR_THREADS`). Thread counts from 1 to 16 gave bitwise identical results on one CPU. Results on other CPU architectures have not been compared.
+- GUI element detection runs RapidOCR on OpenVINO with f32 precision and up to 8 threads (`UIM_OCR_THREADS`). Thread counts from 1 to 16 gave bitwise identical results on one CPU. On ARM64 (the macOS CI runner), the detected elements differ slightly from x86-64: on the test screenshots, m22 differs by up to 0.5 %, some counts of m21 change, and the m25 visualizations differ in up to 0.2 % of the pixels.
+- Floating-point results of other metrics can differ in the last digits between CPU architectures. m20 differs by 1.1e-5 (relative) between x86-64 and ARM64.
 - Live pages change between visits through new content, advertisements, experiments, and personalization. Capture each page once with `uim capture --dom`, evaluate the stored files, and publish them with the analysis where the license of the content permits.
 - Font rendering differs between operating systems. Capture all pages of a study on one platform, for example in the Docker image.
 

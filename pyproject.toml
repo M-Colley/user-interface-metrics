@@ -81,6 +81,7 @@ uim = "uim.cli:main"
 Homepage = "https://github.com/M-Colley/user-interface-metrics"
 Documentation = "https://m-colley.github.io/user-interface-metrics/"
 Issues = "https://github.com/M-Colley/user-interface-metrics/issues"
+Changelog = "https://github.com/M-Colley/user-interface-metrics/blob/main/CHANGELOG.md"
 "Original project (AIM)" = "https://github.com/aalto-ui/aim"
 
 [dependency-groups]
@@ -109,7 +110,15 @@ torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
 packages = ["src/uim"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/uim", "tests", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff"]
+include = [
+  "src/uim",
+  "tests",
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "CITATION.cff",
+]
 
 [tool.ruff]
 line-length = 100
