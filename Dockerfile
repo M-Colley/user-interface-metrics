@@ -2,7 +2,7 @@
 # UIM web application: docker compose up --build, then open http://localhost:8888
 
 # Frontend build
-FROM node:24-slim AS frontend
+FROM node:25-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
