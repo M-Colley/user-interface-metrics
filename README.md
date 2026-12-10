@@ -141,15 +141,15 @@ The documentation at <https://m-colley.github.io/user-interface-metrics/> covers
 
 ## Citation
 
-If you use UIM, cite the version you used ([CITATION.cff](https://github.com/M-Colley/user-interface-metrics/blob/main/CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them. The entry below cites UIM 3.0.0. The DOI [10.5281/zenodo.25044837](https://doi.org/10.5281/zenodo.25044837) resolves to the latest version, and its Zenodo page lists the DOI of each version.
+If you use UIM, cite the version you used ([CITATION.cff](https://github.com/M-Colley/user-interface-metrics/blob/main/CITATION.cff)), the AIM paper, and the publications of the metrics you report. The metrics reference lists them. The entry below cites UIM 3.1.0. The DOI [10.5281/zenodo.25044837](https://doi.org/10.5281/zenodo.25044837) resolves to the latest version, and its Zenodo page lists the DOI of each version.
 
 ```bibtex
 @software{colley2026uim,
   author  = {Colley, Mark},
   title   = {User Interface Metrics (UIM)},
-  version = {3.0.0},
+  version = {3.1.0},
   year    = {2026},
-  doi     = {10.5281/zenodo.25044838},
+  doi     = {10.5281/zenodo.25049308},
   url     = {https://github.com/M-Colley/user-interface-metrics},
   license = {MIT}
 }
