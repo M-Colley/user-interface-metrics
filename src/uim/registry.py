@@ -1,25 +1,35 @@
 """
 Metric registry.
 
-Discovers metric packages (``uim/metrics/m<number>/``), reads their
+Discovers metric packages (``uim/metrics/m<number>/``) and the metrics of
+installed add-ons (entry point group ``uim.metrics``), reads their
 ``metadata.json``, and imports implementations lazily, so that listing
 metrics never loads heavy optional dependencies such as PyTorch.
 """
 
 import functools
 import importlib
+import importlib.metadata
 import importlib.resources
 import inspect
 import json
 import re
+import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from importlib.resources.abc import Traversable
 from typing import Any
 
 from uim.common.constants import GUIType
 from uim.exceptions import MissingDependencyError, UnknownMetricError
 
+ENTRY_POINT_GROUP = "uim.metrics"
+
 _METRIC_DIR = re.compile(r"^m(\d+)$")
+# Names of add-ons and of the metric folders of add-ons
+_ADDON_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+# Icon of an add-on category without an icon in its categories.json
+_ADDON_ICON = "puzzle-piece"
 
 # Optional dependency -> pip extra that installs it
 _EXTRAS: dict[str, str] = {
@@ -49,10 +59,14 @@ class MetricSpec:
     id: str
     module_name: str
     metadata: dict[str, Any] = field(repr=False, compare=False, hash=False)
+    addon: str | None = None
+    """Name of the add-on that provides the metric; None for built-in metrics."""
 
     @property
-    def number(self) -> int:
-        return int(self.id[1:])
+    def number(self) -> int | None:
+        """Number of a built-in metric (4 for ``m4``); None for add-on metrics."""
+        match = _METRIC_DIR.match(self.id)
+        return int(match.group(1)) if match else None
 
     @property
     def name(self) -> str:
@@ -119,12 +133,14 @@ def _load_class(module_name: str, metric_id: str) -> type:
     return module.Metric
 
 
-@functools.cache
-def _registry() -> dict[str, MetricSpec]:
-    root = importlib.resources.files("uim.metrics")
+def _scan(
+    root: Traversable, package: str, pattern: re.Pattern[str], addon: str | None = None
+) -> list[MetricSpec]:
+    """Metrics in the folders of ``root`` that hold ``metadata.json`` and ``<folder>_<name>.py``."""
+    prefix = f"{addon}." if addon else ""
     specs: list[MetricSpec] = []
     for entry in root.iterdir():
-        if not (entry.is_dir() and _METRIC_DIR.match(entry.name)):
+        if not (entry.is_dir() and pattern.match(entry.name)):
             continue
         metadata_file = entry / "metadata.json"
         if not metadata_file.is_file():
@@ -137,9 +153,97 @@ def _registry() -> dict[str, MetricSpec]:
         if not modules:
             continue
         metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
-        specs.append(MetricSpec(entry.name, f"uim.metrics.{entry.name}.{modules[0]}", metadata))
-    specs.sort(key=lambda s: s.number)
-    return {s.id: s for s in specs}
+        module_name = f"{package}.{entry.name}.{modules[0]}"
+        specs.append(MetricSpec(prefix + entry.name, module_name, metadata, addon))
+    return specs
+
+
+@dataclass(frozen=True)
+class Addon:
+    """An installed package that provides metrics through the ``uim.metrics`` entry point group."""
+
+    name: str
+    package: str
+    distribution: str | None
+    version: str | None
+    metrics: tuple[MetricSpec, ...]
+    categories: tuple[dict[str, Any], ...]
+
+
+def _entry_points() -> list[importlib.metadata.EntryPoint]:
+    eps = importlib.metadata.entry_points(group=ENTRY_POINT_GROUP)
+    return sorted(eps, key=lambda ep: ep.name)
+
+
+def _natural_key(text: str) -> list[int | str]:
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", text)]
+
+
+def _load_addon(ep: importlib.metadata.EntryPoint) -> Addon:
+    root = importlib.resources.files(ep.module)
+    metrics = []
+    for spec in sorted(
+        _scan(root, ep.module, _ADDON_NAME, ep.name), key=lambda s: _natural_key(s.id)
+    ):
+        if spec.metadata.get("id") == spec.id:
+            metrics.append(spec)
+        else:
+            warnings.warn(
+                f"Skipped the metric {spec.id} of the add-on '{ep.name}': "
+                f"its metadata.json has the id '{spec.metadata.get('id')}'",
+                stacklevel=4,
+            )
+    categories_file = root / "categories.json"
+    extra = (
+        json.loads(categories_file.read_text(encoding="utf-8")) if categories_file.is_file() else []
+    )
+    extra = [c for c in extra if isinstance(c, dict) and isinstance(c.get("name"), str)]
+    dist = ep.dist
+    return Addon(
+        ep.name,
+        ep.module,
+        dist.name if dist else None,
+        dist.version if dist else None,
+        tuple(metrics),
+        tuple(extra),
+    )
+
+
+@functools.cache
+def addons() -> tuple[Addon, ...]:
+    """
+    Installed add-ons, sorted by name.
+
+    An add-on registers a package in the entry point group ``uim.metrics``,
+    for example ``biomech = "uim_biomech.uim_metrics"``. Each metric is a
+    folder of that package with the layout of a built-in metric and has the
+    ID ``<add-on name>.<folder>``. An optional ``categories.json`` in the
+    package adds categories. A broken add-on is skipped with a warning.
+    """
+    found: dict[str, Addon] = {}
+    for ep in _entry_points():
+        if not _ADDON_NAME.match(ep.name) or ep.name in found:
+            warnings.warn(
+                f"Skipped the add-on '{ep.name}' ({ep.value}): add-on names must be "
+                f"unique and match {_ADDON_NAME.pattern}",
+                stacklevel=3,
+            )
+            continue
+        try:
+            found[ep.name] = _load_addon(ep)
+        except Exception as err:  # a broken add-on must not break UIM
+            warnings.warn(f"Skipped the add-on '{ep.name}' ({ep.value}): {err!r}", stacklevel=3)
+    return tuple(found.values())
+
+
+@functools.cache
+def _registry() -> dict[str, MetricSpec]:
+    builtin = _scan(importlib.resources.files("uim.metrics"), "uim.metrics", _METRIC_DIR)
+    builtin.sort(key=lambda s: int(s.id[1:]))
+    specs = {s.id: s for s in builtin}
+    for addon in addons():
+        specs.update((s.id, s) for s in addon.metrics)
+    return specs
 
 
 def list_metrics(
@@ -186,12 +290,19 @@ def resolve_metrics(selection: str | Iterable[str] | None) -> list[MetricSpec]:
 
 @functools.cache
 def categories() -> list[dict[str, Any]]:
-    """Categories with the ids of their metrics, in display order."""
+    """Categories with the ids of their metrics, in display order; add-on categories follow."""
     data = json.loads(
         importlib.resources.files("uim.data")
         .joinpath("categories.json")
         .read_text(encoding="utf-8")
     )
+    names = {cat["name"] for cat in data}
+    used = [s.category for s in _registry().values()]
+    candidates = [*(c for a in addons() for c in a.categories), *({"name": n} for n in used)]
+    for cat in candidates:
+        if cat["name"] in used and cat["name"] not in names:
+            names.add(cat["name"])
+            data.append({"icon": _ADDON_ICON, **cat})
     for cat in data:
         cat["metrics"] = [s.id for s in _registry().values() if s.category == cat["name"]]
     return data

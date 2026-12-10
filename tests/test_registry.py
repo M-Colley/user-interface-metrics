@@ -9,7 +9,8 @@ import pytest
 from uim import registry
 
 CATEGORIES = {c["name"] for c in registry.categories()}
-SPECS = registry.list_metrics()
+# Built-in metrics; installed add-ons have their own tests
+SPECS = [s for s in registry.list_metrics() if s.addon is None]
 
 
 def test_metrics_are_discovered():
@@ -44,14 +45,14 @@ def test_metadata_schema(spec):
 
 def test_resolve_metrics():
     assert [s.id for s in registry.resolve_metrics("m4, m1,m4")] == ["m1", "m4"]
-    assert len(registry.resolve_metrics("all")) == len(SPECS)
+    assert len(registry.resolve_metrics("all")) == len(registry.list_metrics())
     with pytest.raises(KeyError):
         registry.resolve_metrics(["m999"])
 
 
 def test_categories_cover_all_metrics():
     listed = {m for c in registry.categories() for m in c["metrics"]}
-    assert listed == {s.id for s in SPECS}
+    assert listed == {s.id for s in registry.list_metrics()}
 
 
 def test_metadata_is_json_serialisable():
