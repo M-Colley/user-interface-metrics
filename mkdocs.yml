@@ -44,6 +44,7 @@ nav:
   - Web application and API: web-api.md
   - Methods and limitations: methods.md
   - Metrics reference: metrics.md
+  - Case studies: case-studies.md
   - Migrating from AIM: migration.md
   - Contributing: contributing.md
   - Changelog: changelog.md

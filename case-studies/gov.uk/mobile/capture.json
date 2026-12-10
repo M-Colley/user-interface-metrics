@@ -1,0 +1,10 @@
+{
+  "url": "https://www.gov.uk",
+  "final_url": "https://www.gov.uk/",
+  "gui_type": "mobile",
+  "captured_at": "2026-12-09T20:14:50+00:00",
+  "user_agent": "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "status": 200,
+  "title": "Welcome to GOV.UK",
+  "uim_version": "3.0.0"
+}

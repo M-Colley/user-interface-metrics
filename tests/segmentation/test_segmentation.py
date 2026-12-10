@@ -10,6 +10,9 @@ Tests for the 'Segmentation'.
 
 # Standard library modules
 import json
+import os
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -211,12 +214,14 @@ def test_segment_api_and_engine_reuse() -> None:
 
 
 @requires_ocr
-def test_ocr_engine_uses_bundled_models(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ocr_engine_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Test that the OCR engine is created from the models bundled with
-    rapidocr, so RapidOCR never downloads models.
+    rapidocr, so RapidOCR never downloads models, and that it runs them on
+    OpenVINO with f32 precision and UIM_OCR_THREADS threads.
     """
     import rapidocr
+    from rapidocr import EngineType
 
     captured: dict[str, Any] = {}
 
@@ -225,12 +230,58 @@ def test_ocr_engine_uses_bundled_models(monkeypatch: pytest.MonkeyPatch) -> None
             captured.update(params)
 
     monkeypatch.setattr(rapidocr, "RapidOCR", FakeRapidOCR)
+    monkeypatch.setenv("UIM_OCR_THREADS", "3")
     model._create_ocr_engine()
 
     for task in ("Det", "Cls", "Rec"):
         path = captured[f"{task}.model_path"]
         assert path.endswith(".onnx")
         assert model._ocr_model_paths()[task].samefile(path)
+        assert captured[f"{task}.engine_type"] is EngineType.OPENVINO
+    assert captured["EngineConfig.openvino.inference_precision_hint"] == "f32"
+    assert captured["EngineConfig.openvino.inference_num_threads"] == min(3, os.cpu_count() or 1)
+
+
+@pytest.mark.slow
+@requires_ocr
+def test_ocr_engine_loaded_models() -> None:
+    """
+    Test that the shared engine has loaded its models with f32 precision and
+    reads the character list embedded in the recognition model. RapidOCR
+    downloads a character list only when the engine cannot read it.
+    """
+    import openvino
+
+    engine = model.get_ocr_engine()
+
+    # Loaders that _load_ocr_models calls at engine creation
+    for name in ("_load_det_model", "_load_cls_model", "_load_rec_model"):
+        assert callable(getattr(engine, name, None))
+    for task in (engine.text_det, engine.text_cls, engine.text_rec):
+        assert task is not None
+        compiled = task.session.session.get_compiled_model()
+        assert compiled.get_property("INFERENCE_PRECISION_HINT") == openvino.Type.f32
+    assert engine.text_rec.session.have_key()
+
+
+def test_load_ocr_models() -> None:
+    """Test that the models are loaded at engine creation if the engine supports it."""
+    calls: list[str] = []
+
+    class FakeEngine:
+        def _load_det_model(self) -> None:
+            calls.append("det")
+
+        def _load_cls_model(self) -> None:
+            calls.append("cls")
+
+        def _load_rec_model(self) -> None:
+            calls.append("rec")
+
+    model._load_ocr_models(FakeEngine())
+    model._load_ocr_models(object())  # engines without loaders are left alone
+
+    assert calls == ["det", "cls", "rec"]
 
 
 def test_is_block_sums_rows_as_integers() -> None:
@@ -275,3 +326,21 @@ def test_rm_line() -> None:
 
     assert not result[10:12].any()
     assert np.array_equal(result[30:40], binary[30:40])
+
+
+@requires_ocr
+def test_openvino_telemetry_is_off() -> None:
+    # A new process, because OpenVINO decides on telemetry when it is first imported
+    code = (
+        "import os\n"
+        "from uim.segmentation import model\n"
+        "model._create_ocr_engine()\n"
+        "import openvino.tools.ovc as ovc\n"
+        "telemetry = getattr(ovc, 'telemetry', None)\n"
+        "print(os.environ['OPENVINO_TELEMETRY_OPTOUT'], getattr(telemetry, 'consent', False))\n"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "OPENVINO_TELEMETRY_OPTOUT"}
+    result = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.split() == ["1", "False"]

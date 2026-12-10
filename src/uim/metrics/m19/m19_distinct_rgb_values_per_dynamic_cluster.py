@@ -31,6 +31,10 @@ References:
 
 
 Change log:
+    v3.1 (2026-12-09)
+      * None for GUIs without a dynamic cluster (was 0.0); the ratio is
+        undefined.
+
     v3.0 (2026-12-09)
       * Modified for UIM by Mark Colley, 2026.
       * Uses the corrected and vectorised dynamic clusters of m12 v3.0 (each
@@ -63,7 +67,7 @@ from uim.metrics.m12.m12_dynamic_clusters import Metric as m12
 __author__ = "Amir Hossein Kargaran, Markku Laine, Thomas Langerak, Yuxi Zhu, Mark Colley"
 __date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "3.0"
+__version__ = "3.1"
 
 
 # ----------------------------------------------------------------------------
@@ -99,7 +103,8 @@ class Metric(UIMMetricInterface):
         Returns:
             Results (list of measures)
             - Ratio of distinct RGB values to the number of dynamic clusters
-              (float, [0, +inf)); 0.0 if there is no dynamic cluster
+              (float, [0, +inf)); None if there is no dynamic cluster, because
+              the ratio is then undefined
         """
         img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
         center_of_clusters: list[list[int]] = m12.get_dynamic_clusters(img_rgb, gui_type)
@@ -109,8 +114,8 @@ class Metric(UIMMetricInterface):
         num_distinct_rgb: int = sum(cluster[4] for cluster in center_of_clusters)
 
         # Ratio of distinct RGB values to the number of dynamic clusters
-        ratio_unq_colors_dynamic_cluster: float = (
-            num_distinct_rgb / count_dynamic_cluster if count_dynamic_cluster > 0 else 0.0
+        ratio_unq_colors_dynamic_cluster: float | None = (
+            num_distinct_rgb / count_dynamic_cluster if count_dynamic_cluster > 0 else None
         )
 
         return [

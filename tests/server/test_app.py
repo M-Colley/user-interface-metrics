@@ -100,6 +100,13 @@ def test_websocket_rejects_foreign_origin(client):
             ws.receive_json()
 
 
+def test_websocket_accepts_same_origin(tmp_path):
+    # The served frontend runs on the server's own origin, whatever the port
+    app = create_app(Settings(store_dir=tmp_path, allowed_origins=[]))
+    with TestClient(app).websocket_connect("/ws", headers={"origin": "http://testserver"}) as ws:
+        ws.send_json({"type": "ping"})
+
+
 def test_post_evaluate(client):
     resp = client.post(
         "/api/evaluate",

@@ -133,3 +133,100 @@ def test_private_addresses_can_be_blocked(page_url):
         validate_url(page_url, allow_private=False)
     with pytest.raises(ValidationError):
         validate_url("file:///etc/passwd")
+
+
+V2_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>v2</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; color: #222; }
+  p a.plain { color: #333; text-decoration: none; }
+  p a.underlined { color: #0645ad; text-decoration: underline; }
+  [role=tab] { border: 0; background: #fff; color: #555; padding: 8px 12px; font: inherit; }
+  [role=tab][aria-selected=true] { color: #1a73e8; }
+  .b1 { height: 24px } .b2 { height: 32px } .b3 { height: 40px } .b4 { height: 48px }
+  .tip { position: absolute; background: #000; color: #fff; font-size: 12px; padding: 2px 4px; }
+</style></head>
+<body>
+<header><nav aria-label="Main"><ul>
+  <li><a href="/info">Info</a></li><li><a href="/about">About us</a></li>
+  <li><a href="/contact" aria-current="page" style="font-weight: 700">Contact</a></li>
+</ul></nav></header>
+<main>
+  <h1>Information</h1>
+  <p>Read the <a class="plain" href="/a">plain link</a> and the <a class="underlined" href="/b">underlined
+  link</a> in this sentence of running text.</p>
+  <div role="tablist"><button role="tab" aria-selected="true">One</button><button role="tab"
+    aria-selected="false">Two</button><button role="tab" aria-selected="false">Three</button></div>
+  <button class="b1">Small</button><button class="b2">Medium</button>
+  <button class="b3">Large</button><button class="b4">Huge</button>
+  <button id="svgbtn"><svg width="20" height="20" viewBox="0 0 20 20"><title>Search</title>
+    <path d="M2 2h16v16H2z"/></svg></button>
+  <button id="jsbtn" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="8"/></svg></button>
+  <button id="bare" aria-label="Close"><i>&#xe5cd;</i></button>
+  <button id="noname"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 2L18 18"
+    stroke="#000" stroke-width="2"/></svg></button>
+  <button aria-label="Menu"><span style="font-family: 'Material Icons'">menu</span></button>
+  <p style="font-family: system-ui, sans-serif, 'Segoe UI Symbol'">Thanks to our <a
+    href="/p">partners</a>.</p>
+</main>
+<footer><a href="/info">Information</a></footer>
+<script>
+  const b = document.getElementById('jsbtn');
+  b.addEventListener('mouseenter', () => {
+    const t = document.createElement('div');
+    t.className = 'tip'; t.setAttribute('role', 'tooltip'); t.textContent = 'Settings';
+    const r = b.getBoundingClientRect();
+    t.style.left = r.left + 'px'; t.style.top = (r.bottom + 4) + 'px';
+    document.body.appendChild(t);
+    b.addEventListener('mouseleave', () => t.remove(), { once: true });
+  });
+</script>
+</body></html>
+"""
+
+
+def test_snapshot_v2(page_url, channel, tmp_path):
+    (tmp_path / "v2.html").write_text(V2_PAGE, encoding="utf-8")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.log_message = lambda *args: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/v2.html"
+        dom = capture(url, browser_channel=channel, settle_ms=0).dom
+    finally:
+        server.shutdown()
+    assert dom["snapshot_version"] == 2
+    by_id = {t["name"]: t for t in dom["targets"]}
+    assert by_id["Search"]["icon_only"] and by_id["Search"]["tooltip"] == "svg-title"
+    assert by_id["Settings"]["tooltip"] == "hover-role"  # rendered by a script on hover
+    assert by_id["Close"]["icon_only"] and by_id["Close"]["tooltip"] is None
+    assert by_id["Close"]["tooltip_probed"]
+    assert dom["icons"][by_id["Close"]["icon"]]["kind"] == "font"
+    assert dom["icons"][by_id["Menu"]["icon"]]["kind"] == "font"  # ligature icon font
+    # Font stacks often end in a symbol font; a one-word link is no ligature icon
+    assert by_id["partners"]["icon"] is None and not by_id["partners"]["icon_only"]
+    nameless = [t for t in dom["targets"] if t["icon_only"] and not t["name"]]
+    assert len(nameless) == 1
+    assert by_id["Info"]["href"].endswith("/info") and by_id["Contact"]["state"] == "current"
+    assert len(dom["icons"]) == 5 and len({i["key"] for i in dom["icons"]}) == 5
+    plain, underlined = dom["text_links"]
+    assert (plain["decoration"], underlined["decoration"]) == (False, True)
+    in_text = {t["text"] for t in dom["targets"] if t["in_text"]}
+    assert in_text == {"plain link", "underlined link"}  # nav items are no running text
+    tab = next(s for s in dom["states"] if s["state"] == "selected")
+    assert len(tab["peers"]) == 2 and tab["style"]["color"] != tab["peers"][0]["style"]["color"]
+    assert tab["style"]["font_weight"] == tab["peers"][0]["style"]["font_weight"]
+    heights = sorted({round(b["css_height"]) for b in dom["buttons"] if b["text"]})
+    assert heights[-4:] == [24, 32, 40, 48]
+    assert all(b["text"] not in {"One", "Two", "Three"} for b in dom["buttons"])  # tabs
+    assert [lm["role"] for lm in dom["landmarks"]] == [
+        "banner",
+        "navigation",
+        "main",
+        "contentinfo",
+    ]
+    assert any(lb["text"] == "Information" and lb["tag"] == "h1" for lb in dom["labels"])
+    assert {b["kind"] for b in dom["boxes"]} >= {"text", "control"}
+    assert dom["tooltip_probes"]["probed"] >= 3

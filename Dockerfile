@@ -10,25 +10,33 @@ COPY frontend/ ./
 RUN npm run build
 
 # Application
-FROM python:3.13-slim-trixie
-COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
+# Python 3.14: pyclipper, a dependency of rapidocr, has no Python 3.15 wheels yet
+# (fonttools/pyclipper#68), and the slim image has no compiler to build it.
+FROM python:3.14-slim-trixie
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
 # Optional dependency groups; add ",ml" for NIMA, UMSI, and MD-EAM (about 1 GB more)
-ARG UIM_EXTRAS=server,text
+ARG UIM_EXTRAS=server,segmentation,text
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
-    UV_TORCH_BACKEND=cpu \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/uim/.venv \
+    PATH=/opt/uim/.venv/bin:$PATH \
     UIM_HOST=0.0.0.0 \
     UIM_PORT=8888 \
     UIM_FRONTEND_DIR=/opt/uim/frontend \
     UIM_WEIGHTS_DIR=/data/weights
 
 WORKDIR /opt/uim
-COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
+COPY pyproject.toml uv.lock README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY src ./src
-RUN uv pip install --system --no-cache ".[${UIM_EXTRAS}]" \
+# Install the locked dependency versions (uv.lock) with the selected extras
+RUN uv sync --locked --no-dev --no-editable \
+        $(for extra in $(echo "${UIM_EXTRAS}" | tr ',' ' '); do printf -- "--extra %s " "$extra"; done) \
     && playwright install --with-deps --only-shell chromium \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=frontend /frontend/dist ./frontend

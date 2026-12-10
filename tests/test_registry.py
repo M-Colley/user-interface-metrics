@@ -36,7 +36,7 @@ def test_metadata_schema(spec):
     for index, result in enumerate(meta["results"]):
         assert result["id"] == f"{spec.id}_{index}"
         assert result["index"] == index
-        assert result["type"] in ("int", "float", "b64")
+        assert result["type"] in ("int", "float", "str", "b64")
         for score in result.get("scores", []):
             assert len(score["range"]) == 2
             assert score["judgment"] in ("good", "normal", "bad")

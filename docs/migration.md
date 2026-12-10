@@ -32,14 +32,20 @@ The `execute` message keeps its fields `input`, `url`, `data`, `filename`, and `
 
 ## Changes in results
 
+- m1 measures a canonical PNG encoding (RGB, Pillow, zlib compression level 6). On the test screenshots, it is 10 % to 23 % lower than in AIM 2, which measured the uploaded file.
 - m5 and m6 return 0 for images whose edge count does not change between thresholds, as AIM 2 did under NumPy 1. The AIM 2 code returns NaN for these images under NumPy 2.
+- m7 and m8 change by at most 1.3e-4 relative, because they use the constants of the original MATLAB implementation.
 - m12 counts one cluster less where AIM 2 counted the seed color twice (2 of 41 test screenshots). It returns 0 for GUIs without a color above the size threshold, where AIM 2 raised an error.
-- m16 converts hue with 360/255 instead of 359/255. Mean hue changes by up to 3.24 degrees.
+- m16 converts hue with the factor 360/255 (AIM 2: 359/255). Mean hue changes by up to 3.24 degrees.
 - m19 changes by up to 0.059 (0.4 %), following the m12 fix.
+- m19 returns None for GUIs without a dynamic cluster, where AIM 2 returned 0. The ratio is undefined for these GUIs.
 - m20 keeps its distance values. Exact ties between templates are resolved deterministically, which can change the harmonized image.
 - m21, m22, and m25 depend on the text boxes of RapidOCR. On the test screenshots, m21 changes by up to 9 alignment points and m22 by up to 0.055. m24 is unchanged.
 - Transparent pixels count as white in all metrics.
 - NIMA (m18) on the CPU reproduces the AIM 2 values.
 - The result IDs of m30 are consecutive (`m30_0` to `m30_5`). AIM 2 used `m30_0` and `m30_2` to `m30_6`.
 - Image metrics report percentiles and labels for desktop GUIs only.
+- m10 is named Color preference. Its values are unchanged.
+- m28 returns a regularity of 0.5 for a single object and computes homogeneity from whole objects per quadrant.
+- m13 has no judgments.
 - The other image metrics reproduce the AIM 2 values within a relative difference of 10<sup>-9</sup>.

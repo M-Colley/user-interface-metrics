@@ -14,6 +14,12 @@ Description:
     In the reference, there is no specific type of luminance recommended,
     so the type is determined based on the legacy implementation.
 
+    [1] gives no formula for this measure. The authors dropped it: it
+    loaded on neither factor and was excluded from further analysis
+    (AVI '14, p. 157). Later papers by the authors do not include it.
+    The value ranges in the metadata carry no judgment because no
+    published result supports one.
+
 
 Funding information and contact:
     This work was funded by Technology Industries of Finland in a three-year
@@ -31,8 +37,8 @@ References:
 Implementation notes:
     The coefficients are the ITU-R BT.709 luma coefficients. They are
     applied to the gamma-encoded sRGB values (0-255), so the result is the
-    standard deviation of Rec. 709 luma Y', not of CIE relative luminance
-    Y, which would require linearised RGB values. [1] does not specify the
+    standard deviation of Rec. 709 luma Y'. CIE relative luminance Y would
+    require linearised RGB values. [1] does not specify the
     luminance definition. m4 and m5 use a different grayscale conversion
     (PIL "L", ITU-R 601-2 luma).
 

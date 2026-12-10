@@ -38,8 +38,8 @@ Change log:
         only computed when _BOUNDING_BOX is enabled; with the default
         settings they did not affect the output (same image, about 8x
         faster)
-      * remove_overlaps returns an empty set instead of 0 for fewer than
-        one box
+      * remove_overlaps returns an empty set for fewer than one box (AIM 2
+        returned 0)
       * Removed the OpenCV debug window
 
     v2.0 (2022-08-05)
@@ -124,7 +124,7 @@ class Metric(UIMMetricInterface):
             rank.gradient(denoised, disk(1)),
             # Upstream casts the absolute Sobel response to uint8 (wraps above 255)
             np.uint8(np.absolute(cv2.Sobel(img_grey, cv2.CV_64F, 1, 0, ksize=5))),
-            img_as_ubyte(canny(img_grey)),
+            img_as_ubyte(canny(img_grey, mode="constant")),
         ]
         contours: tuple = ()
         for edge_map in edge_maps:

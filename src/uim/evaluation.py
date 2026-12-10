@@ -14,6 +14,7 @@ recorded per screenshot, and screenshots can be evaluated in parallel.
 """
 
 import datetime as dt
+import json
 import logging
 from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -23,6 +24,7 @@ from typing import Any
 import pandas as pd
 
 from uim.common.constants import EVALUATOR_EXCLUDE_FILENAME, GUIType
+from uim.environment import environment
 
 log = logging.getLogger(__name__)
 
@@ -73,9 +75,12 @@ def _order_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def save_tables(rows: list[dict[str, Any]], output_dir: Path) -> pd.DataFrame:
-    """Write results.csv and quantiles.csv and return the results table."""
+    """Write results.csv, quantiles.csv, and environment.json; return the results table."""
     df = _order_columns(pd.DataFrame(rows)).sort_values("filename")
     df.to_csv(output_dir / "results.csv", index=False)
+    (output_dir / "environment.json").write_text(
+        json.dumps(environment(), indent=2) + "\n", encoding="utf-8"
+    )
     numeric = df.select_dtypes("number")
     if not numeric.empty:
         numeric.quantile([0.25, 0.5, 0.75]).round(4).to_csv(

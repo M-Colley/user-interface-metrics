@@ -44,9 +44,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [3.143037]),
-        ("myhelsinki.fi_website.png", [3.682391]),
-        ("wikipedia.org_website.png", [3.627632]),
+        ("aalto.fi_website.png", [3.142879]),  # AIM 2: 3.143037
+        ("myhelsinki.fi_website.png", [3.682396]),  # AIM 2: 3.682391
+        ("wikipedia.org_website.png", [3.628087]),  # AIM 2: 3.627632
         ("black.png", [0]),
     ],
 )

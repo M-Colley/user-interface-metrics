@@ -35,7 +35,7 @@ References:
 
 
 Implementation notes:
-    UIM detects text with RapidOCR (PP-OCR models on ONNX Runtime) instead
+    UIM detects text with RapidOCR (PP-OCR models on OpenVINO) instead
     of the OCR used in [1]; see uim.segmentation for details. The image
     classification step of [1] (CNN element classes) is not used.
 

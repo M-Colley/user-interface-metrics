@@ -1,6 +1,6 @@
 # Installation
 
-UIM requires Python 3.12 or newer. It runs on Linux, macOS, and Windows.
+UIM requires Python 3.12 or newer and is tested on Python 3.12 to 3.15. It runs on Linux, macOS, and Windows.
 
 ## From source
 
@@ -20,13 +20,17 @@ The base package computes all image metrics that need no deep learning. Extras a
 | Extra | Adds | Dependencies |
 | --- | --- | --- |
 | `capture` | Screenshots and DOM snapshots of URLs | Playwright |
-| `segmentation` | GUI element detection for metrics that need segments | RapidOCR, ONNX Runtime |
-| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, Keras 3 |
+| `segmentation` | GUI element detection for metrics that need segments | RapidOCR, OpenVINO |
+| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
-| `server` | Web application | FastAPI, Uvicorn, plus `capture` and `segmentation` |
+| `server` | Web application | FastAPI, Uvicorn, plus `capture` |
 | `all` | All of the above | |
 
 A metric whose dependencies are missing reports an error that names the extra to install. The other metrics still run.
+
+The web application computes the metrics that need segments only if the `segmentation` extra is installed. The Docker image installs both extras.
+
+On Python 3.15, the `segmentation` extra builds pyclipper, a dependency of RapidOCR, from source, because pyclipper 1.4.0 has no wheels for Python 3.15 ([fonttools/pyclipper#68](https://github.com/fonttools/pyclipper/pull/68)). The build needs a C++ compiler: the Microsoft C++ Build Tools on Windows, the Xcode command line tools on macOS, or g++ on Linux.
 
 ## Browser for URL capture
 
@@ -42,10 +46,12 @@ uim download-models
 
 The weights are stored in the user cache folder. Set `UIM_WEIGHTS_DIR` to use another folder, for example a shared cache on a cluster.
 
+OpenVINO runs the text detection of the segmentation extra. By default, OpenVINO sends a usage event to Google Analytics when it is imported and stores a client ID in the user profile. UIM sets `OPENVINO_TELEMETRY_OPTOUT=1` before it imports OpenVINO, unless the variable is already set. With this setting, OpenVINO sends nothing and writes no files. UIM itself collects no usage data.
+
 PyTorch installs CUDA builds on Linux by default. CPU builds are smaller and reproduce the AIM reference values exactly:
 
 ```sh
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
 ## Docker

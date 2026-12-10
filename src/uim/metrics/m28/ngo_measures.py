@@ -1,54 +1,59 @@
 """
-Layout aesthetics measures of Ngo, Teo, and Byrne (2003).
+Layout aesthetics measures of Ngo et al.
 
-Vectorized implementations of the fourteen measures of [1] for rectangular
-screen objects. The functions take object centers, sizes, and weights as
-NumPy arrays, so that the layout aesthetics metric (m28) and the quadtree
-decomposition metric (m27) share one implementation. Coordinates are in
-pixels with the origin at the top-left corner of the frame; y grows
+Vectorized implementations of the fourteen measures of [1, 2] for
+rectangular screen objects. The functions take object centers, sizes, and
+weights as NumPy arrays, so that the layout aesthetics metric (m28) and the
+quadtree decomposition metric (m27) share one implementation. Coordinates
+are in pixels with the origin at the top-left corner of the frame; y grows
 downwards. Every measure is in [0, 1], where 1 is the most aesthetic value.
 
 Quadrants are indexed 0 = upper left (UL), 1 = upper right (UR),
 2 = lower left (LL), and 3 = lower right (LR). An object centered exactly on
 a central axis belongs to the right or lower side.
 
-Deviations from the equations printed in [1] (see notes/wp-c-new-metrics.md):
+Sources of the equations: [1] (AMCS 2000) for symmetry, sequence, cohesion,
+regularity, homogeneity, and rhythm; [2] (AMCS 2001) for balance,
+equilibrium, unity, proportion, simplicity, density, and economy.
 
-* Equilibrium omits the factor 1/n in the denominator of EM_x and EM_y
-  (Eq. 5-6 of [1] as reproduced in aalto-ui/aim pull request #77). With it,
-  |EM_x| <= 1/n, so the measure tends to 1 as the number of objects grows.
-  [1] describes equilibrium as the offset of the center of mass from the
-  frame center.
-* The symmetry term Theta of [1] uses the ratio |y - yc| / |x - xc|, which is
-  unbounded for objects centered on the vertical axis. UIM uses the angle
-  arctan(|y - yc| / |x - xc|) in [0, pi/2].
-* Normalized quadrant values (X', Y', H', B', Theta', R', A') are the values
-  divided by their maximum over the four quadrants; [1] does not specify the
-  normalization.
-* Homogeneity evaluates (n/4)! with the gamma function and accepts
-  fractional object counts per quadrant.
+Deviations from the printed equations:
+
+* Equilibrium follows Eqs. 5-7 of [2] (p. 518), which have no factor n in
+  the denominator of EM_x and EM_y. Ngo, Teo, and Byrne (2000, Visual
+  Mathematics 2(4), Eqs. 7-8) print the factor n; with it, |EM_x| <= 1/n and
+  EM >= 1 - 1/n.
+* The symmetry term Theta of [1] (Eq. 9) sums the ratio |y - yc| / |x - xc|,
+  which is unbounded for objects centered on the vertical axis. UIM uses
+  the angle arctan(|y - yc| / |x - xc|) in [0, pi/2].
+* Objects that cross a central axis are split at the axis for balance,
+  symmetry, sequence, and rhythm (m28); the papers give no rule.
 * Sequence breaks ties between quadrant weights in reading order.
+* The alignment and size tolerances (m28) are not part of the papers.
 
 References:
-    1.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling
+    1.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2000). A method for
+        determining the properties of multi-screen interfaces. International
+        Journal of Applied Mathematics and Computer Science, 10(2), 413-427.
+
+    2.  Ngo, D. C. L. and Byrne, J. G. (2001). Another look at a model for
+        evaluating interface aesthetics. International Journal of Applied
+        Mathematics and Computer Science, 11(2), 515-535.
+
+    3.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling
         interface aesthetics. Information Sciences, 152, 25-46.
         doi: https://doi.org/10.1016/S0020-0255(02)00404-8
-
-    2.  Zen, M. and Vanderdonckt, J. (2014). Towards an evaluation of
-        graphical user interfaces aesthetics based on metrics. In 2014 IEEE
-        Eighth International Conference on Research Challenges in Information
-        Science (RCIS), pp. 1-12. IEEE.
-        doi: https://doi.org/10.1109/RCIS.2014.6861050
+        The standard reference for the 14 measures. It was not available for
+        verification; the equations follow [1] and [2].
 
 Author: Mark Colley. License: MIT.
 """
 
 import itertools
+import math
 
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
-from scipy.special import gammaln
 
 # Reading-order weights q_j of the sequence measure for UL, UR, LL, LR
 READING_ORDER_WEIGHTS: np.ndarray = np.array([4.0, 3.0, 2.0, 1.0])
@@ -176,7 +181,7 @@ def equilibrium(
     EM_x = 2 sum_i w_i (x_i - x_c) / (b_frame sum_i w_i), likewise EM_y with
     h_frame: the offset of the weighted center of mass from the frame center,
     relative to half the frame size. [1] uses the object area as weight and
-    prints an additional factor n in the denominator (omitted here).
+    Eqs. 5-7 of [2] have no factor n; Visual Mathematics 2(4) prints it.
     """
     weight = np.asarray(weight, dtype=float)
     total = weight.sum()
@@ -304,14 +309,16 @@ def regularity(
     """
     Regularity RM = (|RM_alignment| + |RM_spacing|) / 2.
 
-    For n > 1, RM_alignment = 1 - (n_vap + n_hap) / (2 n) and
-    RM_spacing = 1 - (n_spacing - 1) / (2 (n - 1)); both are 1 for n = 1.
-    n_spacing - 1 is bounded below by 0 so that RM_spacing <= 1.
+    RM_alignment = 1 - (n_vap + n_hap) / (2 n) and
+    RM_spacing = 1 - (n_spacing - 1) / (2 (n - 1)) for n > 1, bounded to
+    [0, 1]; RM_spacing = 1 for n = 1. Eq. 24 of [1] has no case for n = 1,
+    so one object gives RM_alignment = 0 and RM = 0.5.
     """
-    if n_objects <= 1:
-        return 1.0
     rm_alignment = 1.0 - (n_vertical_alignment + n_horizontal_alignment) / (2.0 * n_objects)
-    rm_spacing = 1.0 - max(n_spacings - 1, 0) / (2.0 * (n_objects - 1))
+    if n_objects <= 1:
+        rm_spacing = 1.0
+    else:
+        rm_spacing = float(np.clip(1.0 - (n_spacings - 1) / (2.0 * (n_objects - 1)), 0.0, 1.0))
     return (abs(rm_alignment) + abs(rm_spacing)) / 2.0
 
 
@@ -325,12 +332,15 @@ def homogeneity(counts: np.ndarray) -> float:
     Homogeneity HM = W / W_max.
 
     W = n! / (n_UL! n_UR! n_LL! n_LR!) and W_max = n! / ((n/4)!)^4, so
-    HM = ((n/4)!)^4 / prod_j n_j!. Factorials are evaluated with the gamma
-    function, which admits fractional counts.
+    HM = ((n/4)!)^4 / prod_j n_j!. As on p. 421 of [1], n/4 is rounded down
+    to the integer floor(n/4). ``counts`` are the integer numbers of
+    objects per quadrant (each object assigned by its center).
     """
-    counts = np.asarray(counts, dtype=float)
-    n = counts.sum()
-    return float(np.exp(4.0 * gammaln(n / 4.0 + 1.0) - gammaln(counts + 1.0).sum()))
+    counts = np.rint(np.asarray(counts, dtype=float)).astype(int)
+    n = int(counts.sum())
+    numerator = math.factorial(n // 4) ** 4
+    denominator = math.prod(math.factorial(int(c)) for c in counts)
+    return numerator / denominator
 
 
 def rhythm(cx: np.ndarray, cy: np.ndarray, area: np.ndarray, xc: float, yc: float) -> float:

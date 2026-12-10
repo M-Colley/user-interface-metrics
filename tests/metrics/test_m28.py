@@ -3,8 +3,8 @@
 """
 Tests for the 'Layout aesthetics (Ngo et al.)' metric (m28).
 
-Expected values are derived by hand from the equations of Ngo et al. (2003)
-for synthetic layouts. Result order: balance, equilibrium, symmetry,
+Expected values are derived by hand from the equations of Ngo et al. (AMCS
+2000 and 2001) for synthetic layouts. Result order: balance, equilibrium, symmetry,
 sequence, cohesion, unity, proportion, simplicity, density, regularity,
 economy, homogeneity, rhythm, order and complexity.
 """
@@ -68,9 +68,6 @@ def run(width: int, height: int, segments: list[dict[str, Any]]) -> list[Any]:
     return Metric.execute_metric(gui_image, gui_segments=gui_segments)
 
 
-GAMMA_125_POW4 = math.gamma(1.25) ** 4  # homogeneity of one object in one quadrant
-
-
 # ----------------------------------------------------------------------------
 # Tests
 # ----------------------------------------------------------------------------
@@ -78,7 +75,8 @@ GAMMA_125_POW4 = math.gamma(1.25) ** 4  # homogeneity of one object in one quadr
 
 def test_single_centered_square() -> None:
     """A 50 x 50 square centered in a 100 x 100 frame is ideal except for density (25 % covered)."""
-    expected = [1.0] * 8 + [0.5] + [1.0] * 4
+    # RM: 0.5 (was 1.0): Eq. 24 of Ngo et al. (2000) gives RM_alignment = 0 for one object
+    expected = [1.0] * 8 + [0.5, 0.5] + [1.0] * 3
     expected.append(sum(expected) / 13)
     assert run(100, 100, [element(0, 25, 25, 75, 75)]) == pytest.approx(expected)
 
@@ -99,9 +97,11 @@ def test_object_in_upper_left_quadrant() -> None:
     # EM: EM_x = 2 * (50 - 100) / 200 = -0.5, EM_y = 2 * (25 - 50) / 100 = -0.5 -> 0.5
     # SYM: normalized quadrant values (1, 0, 0, 0) -> each component 0.5 -> 0.5
     # SQM: UL has the largest weight, ties in reading order -> 1
-    # CM, UM, PM (ratio 1/2), SMM, RM, ECM: 1; DM: 1 - 2 |0.5 - 0.25| = 0.5
-    # HM: (1/4)!^4 / 1! = Gamma(1.25)^4; RHM: 1 - 0.5 = 0.5
-    expected = [0.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 1.0, 1.0, GAMMA_125_POW4, 0.5]
+    # CM, UM, PM (ratio 1/2), SMM, ECM: 1; DM: 1 - 2 |0.5 - 0.25| = 0.5
+    # RM: 0.5 (was 1.0): RM_alignment = 0 for one object (Eq. 24 of Ngo et al. 2000)
+    # HM: floor(1/4)! ^ 4 / 1! = 1 (was Gamma(1.25)^4 = 0.9; see p. 421 of Ngo et al. 2000)
+    # RHM: 1 - 0.5 = 0.5
+    expected = [0.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0, 0.5]
     expected.append(sum(expected) / 13)
     assert run(200, 100, [element(0, 0, 0, 100, 50)]) == pytest.approx(expected)
 
@@ -115,8 +115,9 @@ def test_full_width_header_is_split_at_vertical_axis() -> None:
     assert result[1] == pytest.approx(0.6)
     # SYM: vertical component 0, horizontal and radial components 1 -> 1 - 2 / 3
     assert result[2] == pytest.approx(1.0 / 3.0)
-    # HM: counts (0.5, 0.5, 0, 0) -> Gamma(1.25)^4 / Gamma(1.5)^2
-    assert result[11] == pytest.approx(GAMMA_125_POW4 / math.gamma(1.5) ** 2)
+    # HM: the object is assigned whole to the quadrant of its center (UR): counts (0, 1, 0, 0)
+    # -> 1 (was Gamma(1.25)^4 / Gamma(1.5)^2 = 0.86 with area shares (0.5, 0.5, 0, 0))
+    assert result[11] == pytest.approx(1.0)
     # PM: object ratio 0.1 -> 1 - 0.4 / 0.5 = 0.2; layout is the object -> (0.2 + 0.2) / 2
     assert result[6] == pytest.approx(0.2)
     # CM: layout ratio 0.1 against frame ratio 0.5 -> 0.2; object equals layout -> 1
@@ -163,6 +164,21 @@ def test_homogeneity_even_distribution() -> None:
     assert ngo.homogeneity(np.array([3.0, 3.0, 3.0, 3.0])) == pytest.approx(1.0)
     # n = 4 in one quadrant: W = 1, W_max = 4! / 1 = 24
     assert ngo.homogeneity(np.array([4.0, 0.0, 0.0, 0.0])) == pytest.approx(1.0 / 24.0)
+
+
+def test_homogeneity_rounds_down() -> None:
+    """Integer counts and floor(n/4), as on p. 421 of Ngo et al. (2000)."""
+    # n = 5: floor(5/4)! ^ 4 / (2! 1! 1! 1!) = 1 / 2 (the gamma function gave 0.82)
+    assert ngo.homogeneity(np.array([2, 1, 1, 1])) == pytest.approx(0.5)
+    # n = 3: floor(3/4) = 0 -> 1 / (1! 1! 1! 0!) = 1
+    assert ngo.homogeneity(np.array([1, 1, 1, 0])) == pytest.approx(1.0)
+
+
+def test_regularity_single_object_and_spacing_bound() -> None:
+    """RM = 0.5 for n = 1; RM_spacing is bounded to [0, 1]."""
+    assert ngo.regularity(1, 1, 0, 1) == pytest.approx(0.5)
+    # n = 3, aligned in one column, no spacing: RM_spacing = 1 (not above 1), RM_alignment = 1 - 4/6
+    assert ngo.regularity(1, 3, 0, 3) == pytest.approx((1 - 4 / 6 + 1.0) / 2.0)
 
 
 def test_no_objects() -> None:

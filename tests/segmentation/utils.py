@@ -36,7 +36,7 @@ SEGMENTS_DIR: Path = DATA_DIR / "segments"
 
 requires_ocr = pytest.mark.skipif(
     not ocr_models_available(),
-    reason="rapidocr with its bundled OCR models is not installed",
+    reason="rapidocr with its bundled OCR models or OpenVINO is not installed",
 )
 
 # (input image, GUI type) -> fixture file in SEGMENTS_DIR

@@ -2,7 +2,7 @@
 UI element detection.
 
 Wraps the UIED pipeline (Xie et al., 2020) in :mod:`uim.segmentation.model`.
-Text lines come from RapidOCR (PP-OCR models on ONNX Runtime); importing this
+Text lines come from RapidOCR (PP-OCR models on OpenVINO); importing this
 package does not load the OCR models.
 """
 

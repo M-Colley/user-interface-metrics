@@ -1,7 +1,7 @@
 {
   "id": "m35",
   "name": "Readability",
-  "description": "Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose.",
+  "description": "Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose. Prose is text in paragraphs, list items, block quotes, definitions, and figure captions that ends with sentence punctuation.",
   "category": "Accessibility",
   "evidence": 3,
   "relevance": 3,
@@ -118,7 +118,7 @@
       "index": 2,
       "type": "int",
       "name": "Prose words",
-      "description": "Number of words in paragraphs, list items, block quotes, definitions, and figure captions."
+      "description": "Number of words in the text blocks that count as prose (blocks with sentence-final punctuation)."
     }
   ]
 }

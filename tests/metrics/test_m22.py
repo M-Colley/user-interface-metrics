@@ -44,7 +44,7 @@ __version__ = "1.1"
         # AIM 2 (PaddleOCR): 0.2663, 0.884, 0.3033, 1.0
         ("aalto.fi_website.png", [0.2649]),
         ("myhelsinki.fi_website.png", [0.8728]),
-        ("wikipedia.org_website.png", [0.2485]),
+        ("wikipedia.org_website.png", [0.2761]),  # rapidocr 3.9.2: 0.2485
         ("black.png", [1.0]),
     ],
 )

@@ -58,7 +58,7 @@
             0.0,
             0.5786
           ],
-          "description": "Low",
+          "description": "Strong edges dominate (high figure-ground contrast)",
           "icon": [
             "fas",
             "exclamation-triangle"
@@ -84,7 +84,7 @@
             0.6856,
             1.0
           ],
-          "description": "High",
+          "description": "Weak edges dominate (low figure-ground contrast)",
           "icon": [
             "far",
             "check-circle"

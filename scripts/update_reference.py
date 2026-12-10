@@ -26,6 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 import uim
+from uim.environment import environment
 from uim.evaluation import evaluate_directory
 
 REFERENCE_DIR = (
@@ -59,17 +60,23 @@ def main() -> None:
         raise SystemExit(f"Metric errors in the new results; see columns {errors}")
     reference = reference.drop(columns=[c for c in replaced if c in reference.columns])
     reference = reference.merge(new[["filename", *replaced]], on="filename", how="left")
-    reference.to_csv(REFERENCE_DIR / "results.csv", index=False)
+    reference.to_csv(REFERENCE_DIR / "results.csv", index=False, lineterminator="\n")
     numeric = reference.select_dtypes("number")
     numeric.quantile([0.25, 0.5, 0.75]).round(4).to_csv(
-        REFERENCE_DIR / "quantiles.csv", index=True, index_label="quantile"
+        REFERENCE_DIR / "quantiles.csv", index=True, index_label="quantile", lineterminator="\n"
     )
 
     provenance_file = REFERENCE_DIR / "provenance.json"
     provenance = json.loads(provenance_file.read_text("utf-8")) if provenance_file.is_file() else {}
-    stamp = {"uim_version": uim.__version__, "date": dt.date.today().isoformat()}
+    stamp = {
+        "uim_version": uim.__version__,
+        "date": dt.date.today().isoformat(),
+        **environment(),
+    }
     provenance.update({column: stamp for column in replaced})
-    provenance_file.write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n", "utf-8")
+    provenance_file.write_text(
+        json.dumps(provenance, indent=2, sort_keys=True) + "\n", "utf-8", newline="\n"
+    )
     print(f"Replaced {len(replaced)} columns: {', '.join(replaced)}")
 
 

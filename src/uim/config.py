@@ -42,6 +42,11 @@ class Settings(BaseSettings):
         None, description="Playwright browser channel, e.g. 'chrome' to use an installed Chrome"
     )
     capture_timeout_ms: int = Field(30_000, description="Page load timeout for URL capture")
+    tooltip_probes: int = Field(
+        10,
+        description="Icon-only controls without a static tooltip that URL capture hovers to "
+        "detect tooltips; 0 disables hovering",
+    )
     warm_up: bool = Field(
         True, description="Load the OCR models in the background when the server starts"
     )

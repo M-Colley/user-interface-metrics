@@ -45,9 +45,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [3.826612]),
-        ("myhelsinki.fi_website.png", [4.667929]),
-        ("wikipedia.org_website.png", [6.741694]),
+        ("aalto.fi_website.png", [3.826554]),  # AIM 2: 3.826612
+        ("myhelsinki.fi_website.png", [4.667863]),  # AIM 2: 4.667929
+        ("wikipedia.org_website.png", [6.741627]),  # AIM 2: 6.741694
         ("black.png", [1.248283]),
         ("white_50_transparent_50.png", [1.248283]),
         ("red.png", [1.248283]),
@@ -58,7 +58,7 @@ __version__ = "1.1"
         (
             "map.png",
             [
-                3.282042,
+                3.282046,  # AIM 2: 3.282042
                 load_expected_result("m8_1_map.png"),
             ],
         ),

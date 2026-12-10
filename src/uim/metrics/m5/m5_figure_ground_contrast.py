@@ -57,6 +57,20 @@ Implementation notes:
     magnitude normalised by its maximum; values are therefore not directly
     comparable with [2, 3].
 
+    UIM uses OpenCV Canny with fixed thresholds on the raw Sobel magnitude,
+    sigma = 2, and the L1 gradient norm. The MATLAB Canny of the papers
+    uses thresholds relative to the image maximum, sigma = sqrt(2), and the
+    L2 norm.
+
+    Weights: UIM uses the weights of [3] (AVI '14), 1 - (l - 1)/6 for the
+    seven threshold levels l. [1] (CHI '15) prints other weights (1, 0.8,
+    0.6, 0.4, 0.2, 0).
+
+    Direction: edge pixels found only at the lowest threshold level receive
+    the highest weight. High values mean that weak edges dominate, which is
+    low figure-ground contrast. [3] and [2] report positive correlations of
+    this value with aesthetics ratings, hence the judgments in the metadata.
+
 
 Change log:
     v2.1 (2026-12-09)

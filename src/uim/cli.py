@@ -37,6 +37,13 @@ ChannelOpt = Annotated[
     str | None,
     typer.Option(help="Playwright browser channel, e.g. 'chrome' for an installed Chrome."),
 ]
+ProbesOpt = Annotated[
+    int,
+    typer.Option(
+        help="Icon-only controls without a static tooltip that are hovered per page to detect "
+        "tooltips (0 disables)."
+    ),
+]
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -107,6 +114,7 @@ def evaluate(
         ),
     ] = None,
     browser_channel: ChannelOpt = None,
+    tooltip_probes: ProbesOpt = 10,
 ) -> None:
     """Evaluate one screenshot or web page."""
     import uim
@@ -120,7 +128,11 @@ def evaluate(
             gui_type=gui_type,
             normalize=normalize,
             dom=json.loads(dom.read_text(encoding="utf-8")) if dom is not None else None,
-            capture_options={"browser_channel": browser_channel} if is_url else None,
+            capture_options=(
+                {"browser_channel": browser_channel, "tooltip_probes": tooltip_probes}
+                if is_url
+                else None
+            ),
         )
     except uim.exceptions.UIMError as err:
         typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
@@ -155,11 +167,10 @@ def capture(
     full_page: Annotated[bool, typer.Option(help="Also save a full-page screenshot.")] = False,
     dom: Annotated[bool, typer.Option(help="Save the DOM snapshot as JSON.")] = False,
     browser_channel: ChannelOpt = None,
+    tooltip_probes: ProbesOpt = 10,
 ) -> None:
     """Capture screenshots of web pages (replaces the AIM screenshoter)."""
-    from urllib.parse import urlparse
-
-    from uim.capture import capture_many
+    from uim.capture import capture_many, url_slug
     from uim.common import image_utils
     from uim.exceptions import CaptureError
 
@@ -175,6 +186,7 @@ def capture(
             full_page=full_page,
             collect_dom=dom,
             browser_channel=browser_channel,
+            tooltip_probes=tooltip_probes,
         ),
         strict=True,
     ):
@@ -182,7 +194,7 @@ def capture(
             failures += 1
             typer.secho(f"Failed: {url}: {result}", fg=typer.colors.RED, err=True)
             continue
-        stem = urlparse(url).hostname or "page"
+        stem = url_slug(url)
         image_utils.write_image(result.image, output_dir / f"{stem}.png")
         if result.full_page_image:
             image_utils.write_image(result.full_page_image, output_dir / f"{stem}_full.png")
@@ -191,6 +203,69 @@ def capture(
         typer.echo(f"Captured {url} -> {stem}.png")
     if failures:
         raise typer.Exit(1)
+
+
+@app.command()
+def consistency(
+    sources: Annotated[
+        list[str],
+        typer.Argument(
+            help="Two or more URLs or DOM snapshots (JSON from 'uim capture --dom'), "
+            "or a text file with one URL per line."
+        ),
+    ],
+    gui_type: GuiTypeOpt = "desktop",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write a JSON report.")
+    ] = None,
+    browser_channel: ChannelOpt = None,
+) -> None:
+    """Check the consistency of several pages of one interface."""
+    from uim.capture import capture_many, url_slug
+    from uim.consistency import compare
+    from uim.exceptions import CaptureError
+
+    if len(sources) == 1 and Path(sources[0]).is_file() and Path(sources[0]).suffix != ".json":
+        sources = [u.strip() for u in Path(sources[0]).read_text().splitlines() if u.strip()]
+    urls = [s for s in sources if s.startswith(("http://", "https://"))]
+    captured = {}
+    if urls:
+        for url, result in zip(
+            urls,
+            capture_many(
+                urls,
+                gui_type,
+                collect_dom=True,
+                browser_channel=browser_channel,
+                tooltip_probes=0,
+            ),
+            strict=True,
+        ):
+            if isinstance(result, CaptureError):
+                typer.secho(f"Failed: {url}: {result}", fg=typer.colors.RED, err=True)
+                continue
+            captured[url] = result.dom
+    doms, names = [], []
+    for source in sources:
+        if source in captured:
+            doms.append(captured[source])
+            names.append(url_slug(source))
+        elif not source.startswith(("http://", "https://")):
+            doms.append(json.loads(Path(source).read_text(encoding="utf-8")))
+            names.append(Path(source).stem.removesuffix("_dom"))
+    try:
+        report = compare(doms, names)
+    except ValueError as err:
+        typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from err
+    colors = {"good": typer.colors.GREEN, "bad": typer.colors.RED, "normal": typer.colors.YELLOW}
+    for check in report.checks:
+        value = "n/a" if check.value is None else check.value
+        typer.secho(f"{check.name}: {value}", fg=colors.get(check.judgment or ""))
+        if check.details:
+            typer.echo(f"    {check.details}")
+    if output is not None:
+        output.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
 
 
 @app.command()

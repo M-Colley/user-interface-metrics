@@ -16,7 +16,8 @@ from typing import Any
 # Third-party modules
 import pytest
 
-pytest.importorskip("keras")
+pytest.importorskip("torch")
+pytest.importorskip("pyfive")
 pytestmark = pytest.mark.slow
 
 from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE  # noqa: E402

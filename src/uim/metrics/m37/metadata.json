@@ -1,0 +1,246 @@
+{
+  "id": "m37",
+  "name": "Icons",
+  "description": "Accessible names, tooltips, contrast, complexity, and naming consistency of icons and icon-only controls, computed from the DOM snapshot and the screenshot.",
+  "category": "Accessibility",
+  "evidence": 3,
+  "relevance": 4,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": true,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "references": [
+    {
+      "citation": "W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023.",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "doi": null
+    },
+    {
+      "citation": "McDougall, S. J. P., Curry, M. B., and de Bruijn, O. (1999). Measuring symbol and icon characteristics: Norms for concreteness, complexity, meaningfulness, familiarity, and semantic distance for 239 symbols. Behavior Research Methods, Instruments, & Computers, 31(3), 487-519.",
+      "url": "https://doi.org/10.3758/BF03200730",
+      "doi": "10.3758/BF03200730"
+    },
+    {
+      "citation": "McDougall, S. J. P., de Bruijn, O., and Curry, M. B. (2000). Exploring the effects of icon characteristics on user performance: The role of icon concreteness, complexity, and distinctiveness. Journal of Experimental Psychology: Applied, 6(4), 291-306.",
+      "url": "https://doi.org/10.1037/1076-898X.6.4.291",
+      "doi": "10.1037/1076-898X.6.4.291"
+    },
+    {
+      "citation": "Forsythe, A., Sheehy, N., and Sawey, M. (2003). Measuring icon complexity: An automated analysis. Behavior Research Methods, Instruments, & Computers, 35(2), 334-342.",
+      "url": "https://doi.org/10.3758/BF03202562",
+      "doi": "10.3758/BF03202562"
+    },
+    {
+      "citation": "Pelli, D. G., Burns, C. W., Farell, B., and Moore-Page, D. C. (2006). Feature detection and letter identification. Vision Research, 46(28), 4646-4674.",
+      "url": "https://doi.org/10.1016/j.visres.2006.04.023",
+      "doi": "10.1016/j.visres.2006.04.023"
+    },
+    {
+      "citation": "Watson, A. B. (2012). Perimetric complexity of binary digital images. The Mathematica Journal, 14.",
+      "url": "https://doi.org/10.3888/tmj.14-5",
+      "doi": "10.3888/tmj.14-5"
+    },
+    {
+      "citation": "Wiedenbeck, S. (1999). The use of icons and labels in an end user application program: An empirical study of learning and retention. Behaviour & Information Technology, 18(2), 68-82.",
+      "url": "https://doi.org/10.1080/014492999119129",
+      "doi": "10.1080/014492999119129"
+    },
+    {
+      "citation": "Kendrick, A. (2019, updated 2024). Tooltip Guidelines. Nielsen Norman Group.",
+      "url": "https://www.nngroup.com/articles/tooltip-guidelines/",
+      "doi": null
+    },
+    {
+      "citation": "Byrne, M. D. (1993). Using icons to find documents: Simplicity is critical. In Proceedings of INTERCHI '93, pp. 446-453. ACM.",
+      "url": "https://doi.org/10.1145/169059.169369",
+      "doi": "10.1145/169059.169369"
+    }
+  ],
+  "results": [
+    {
+      "id": "m37_0",
+      "index": 0,
+      "type": "int",
+      "name": "Icons",
+      "description": "Icons on the page that are not obscured."
+    },
+    {
+      "id": "m37_1",
+      "index": 1,
+      "type": "int",
+      "name": "Icon-only controls",
+      "description": "Interactive targets with an icon and no visible text that are not obscured."
+    },
+    {
+      "id": "m37_2",
+      "index": 2,
+      "type": "float",
+      "name": "Icon-only controls without accessible name",
+      "description": "Share of icon-only controls with an empty accessible name (WCAG 2.2 SC 1.1.1 and 4.1.2). The name is approximated from the DOM.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All have a name",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some icon-only controls have no accessible name",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m37_3",
+      "index": 3,
+      "type": "float",
+      "name": "Icon-only controls without tooltip",
+      "description": "Share of determined icon-only controls without a tooltip. Tooltips are detected from title and SVG title elements, ARIA tooltips, tooltip library attributes, and by hovering during capture. Hover detection covers up to 10 controls per page. Controls that were not hovered and have no static tooltip are excluded. Icon links next to a text link to the same URL are excluded.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All determined controls have a tooltip",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some icon-only controls have no tooltip",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m37_4",
+      "index": 4,
+      "type": "float",
+      "name": "Icons below 3:1 contrast",
+      "description": "Share of informative icons whose contrast ratio is below 3:1 (WCAG 2.2 SC 1.4.11). The icon of an icon-only control is informative; other icons are informative if they are outside controls and not decorative. Contrast comes from DOM paint colors or, without them, from the screenshot.",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            0.0
+          ],
+          "description": "All icons reach 3:1",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1e-06,
+            1.0
+          ],
+          "description": "Some icons are below 3:1",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m37_5",
+      "index": 5,
+      "type": "float",
+      "name": "Median perimetric complexity",
+      "description": "Median of perimeter squared over ink area (Pelli et al., 2006) of icons in the viewport that are at least 8 x 8 px. Descriptive."
+    },
+    {
+      "id": "m37_6",
+      "index": 6,
+      "type": "float",
+      "name": "Median edge density",
+      "description": "Median share of pixels marked by the Canny detector (sigma 1) in icons in the viewport that are at least 8 x 8 px. Descriptive."
+    },
+    {
+      "id": "m37_7",
+      "index": 7,
+      "type": "int",
+      "name": "Glyphs with inconsistent names",
+      "description": "Icon glyphs used with two or more different names plus names used with two or more different glyphs among icon-only controls (WCAG 2.2 SC 3.2.4, checked on one page).",
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0,
+            0
+          ],
+          "description": "Consistent names",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1,
+            null
+          ],
+          "description": "Same icon with different names or same name with different icons",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        }
+      ]
+    },
+    {
+      "id": "m37_8",
+      "index": 8,
+      "type": "str",
+      "name": "Controls without tooltip",
+      "description": "Names of the determined icon-only controls without a tooltip, at most 20."
+    },
+    {
+      "id": "m37_9",
+      "index": 9,
+      "type": "b64",
+      "name": "Icon visualization",
+      "description": "Red: icon-only control without name. Orange: without tooltip. Purple: icon below 3:1. Green: icon-only control that passes. Gray: other icons."
+    }
+  ]
+}

@@ -31,7 +31,7 @@ uim capture https://example.org https://example.com -o shots/ --dom
 uim capture urls.txt -o shots/ --gui-type mobile --dom --full-page
 ```
 
-For each URL, `uim capture` writes `<host>.png` (the first viewport), `<host>_dom.json` with `--dom`, and `<host>_full.png` with `--full-page`. A text file with one URL per line can replace the list of URLs.
+For each URL, `uim capture` writes `<name>.png` (the first viewport), `<name>_dom.json` with `--dom`, and `<name>_full.png` with `--full-page`. The name joins the host without `www.`, the path, and the query, for example `gov.uk_browse_benefits`. With `--dom`, capture also hovers up to 10 icon-only controls without a static tooltip to detect tooltips that scripts show on hover; `--tooltip-probes 0` disables this. A text file with one URL per line can replace the list of URLs.
 
 Captured files can be evaluated later with the same results as a live evaluation:
 
@@ -40,6 +40,36 @@ uim evaluate shots/example.org.png --dom shots/example.org_dom.json -o report.js
 ```
 
 Storing captures makes an analysis reproducible, because live pages change between visits.
+
+### Check consistency across pages
+
+```sh
+uim consistency https://example.org https://example.org/about https://example.org/contact
+uim consistency shots/*_dom.json -o consistency.json
+```
+
+`uim consistency` compares two or more pages of one interface, captured live or stored with `uim capture --dom`. Capture all pages with the same GUI type. The command reports:
+
+| Check | Judgment |
+| --- | --- |
+| Distinct button heights on all pages | good up to 3 (UIM convention) |
+| Distinct form field heights on all pages | good up to 3 (UIM convention) |
+| Button labels with different sizes | good if 0 |
+| Repeated landmarks (header, navigation, search, footer, sidebars) that move between pages | good if 0 |
+| Left edges and widths of the text blocks in the main content, all pages relative to one page | descriptive; 1 means one shared grid |
+| Page pairs whose shared navigation links appear in a different order (WCAG 2.2 SC 3.2.3) | good if 0 |
+| Repeated components with different accessible names on different pages (WCAG 2.2 SC 3.2.4) | good if 0 |
+| Terms abbreviated on one page and written in full on another (English) | good if 0 |
+
+The same checks are available in Python:
+
+```python
+from uim.consistency import compare, compare_urls
+
+report = compare_urls(["https://example.org", "https://example.org/about"])
+for check in report.checks:
+    print(check.name, check.value, check.judgment, check.details)
+```
 
 ### Evaluate a folder
 
@@ -94,8 +124,8 @@ for metric in report.metrics.values():
     for result in metric.results:
         print(result.id, result.value, result.percentile, result.label)
 
-report.to_dict()         # JSON-serializable report
-report.to_record()       # flat dict for a pandas row
+report.to_dict()  # JSON-serializable report
+report.to_record()  # flat dict for a pandas row
 report.save_images("out/")
 ```
 

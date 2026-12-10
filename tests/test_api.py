@@ -90,3 +90,11 @@ def test_normalization_composites_transparency_on_white():
     large = Image.new("RGBA", (2560, 1600), (0, 0, 0, 0))
     normalized = image_utils.crop_image(image_utils.to_png_image_base64(large))
     assert image_utils.rgb_array(normalized).min() == 255
+
+
+def test_report_records_environment():
+    from uim.environment import environment
+
+    env = environment()
+    assert env["python"].count(".") == 2
+    assert "numpy" in env["packages"]

@@ -1,7 +1,7 @@
 {
   "id": "m28",
   "name": "Layout aesthetics (Ngo et al.)",
-  "description": "The 14 layout aesthetics measures of Ngo, Teo, and Byrne (2003), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.",
+  "description": "The 14 layout aesthetics measures of Ngo et al. (2003), with the equations of Ngo et al. (2000) and Ngo and Byrne (2001), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.",
   "category": "Aesthetics",
   "evidence": 3,
   "relevance": 3,
@@ -14,14 +14,15 @@
   ],
   "references": [
     {
+      "citation": "Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2000). A method for determining the properties of multi-screen interfaces. International Journal of Applied Mathematics and Computer Science, 10(2), 413-427."
+    },
+    {
+      "citation": "Ngo, D. C. L. and Byrne, J. G. (2001). Another look at a model for evaluating interface aesthetics. International Journal of Applied Mathematics and Computer Science, 11(2), 515-535."
+    },
+    {
       "citation": "Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling interface aesthetics. Information Sciences, 152, 25-46.",
       "url": "https://doi.org/10.1016/S0020-0255(02)00404-8",
       "doi": "10.1016/S0020-0255(02)00404-8"
-    },
-    {
-      "citation": "Zen, M. and Vanderdonckt, J. (2014). Towards an evaluation of graphical user interfaces aesthetics based on metrics. In 2014 IEEE Eighth International Conference on Research Challenges in Information Science (RCIS), pp. 1-12. IEEE.",
-      "url": "https://doi.org/10.1109/RCIS.2014.6861050",
-      "doi": "10.1109/RCIS.2014.6861050"
     }
   ],
   "results": [

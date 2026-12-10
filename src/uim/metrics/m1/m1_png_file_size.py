@@ -36,7 +36,18 @@ References:
         doi: https://doi.org/10.1145/2598153.2598173
 
 
+Implementation notes:
+    The metric encodes every GUI image the same way before measuring it: RGB
+    (transparency composited on white), Pillow PNG encoder, zlib compression
+    level 6. The size then depends on the image content only. AIM 2 measured
+    the file as uploaded, so its values also depended on the encoder, the color
+    type (RGB or RGBA), and the compression level of the screenshot tool.
+
 Change log:
+    v3.0 (2026-12-09)
+      * Measure a canonical PNG encoding of the pixels (v2.1 measured the
+        uploaded file).
+
     v2.1 (2026-12-09)
       * UIM type hints; no change in behaviour.
 
@@ -51,9 +62,11 @@ Change log:
 # Imports
 # ----------------------------------------------------------------------------
 
+import base64
 from typing import Any
 
-from uim.common.constants import GUI_TYPE_DESKTOP
+from uim.common import image_utils
+from uim.common.constants import GUI_TYPE_DESKTOP, IMAGE_COMPRESS_LEVEL_PNG
 from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 
 # ----------------------------------------------------------------------------
@@ -61,9 +74,9 @@ from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 # ----------------------------------------------------------------------------
 
 __author__ = "Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2021-03-19"
+__date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.1"
+__version__ = "3.0"
 
 
 # ----------------------------------------------------------------------------
@@ -75,9 +88,9 @@ class Metric(UIMMetricInterface):
     """
     Metric: PNG file size.
 
-    The size is that of the PNG file as provided. It therefore depends on the
-    encoder and compression settings that produced the file, not only on the
-    pixels.
+    The size of a canonical PNG encoding of the pixels (RGB, Pillow, zlib
+    compression level IMAGE_COMPRESS_LEVEL_PNG). The value depends on the
+    pixels only.
     """
 
     # Public methods
@@ -105,7 +118,10 @@ class Metric(UIMMetricInterface):
         """
         # Calculate PNG file size in bytes according to:
         # https://blog.aaronlenoir.com/2017/11/10/get-original-length-from-base-64-string/
-        png_file_size_in_bytes: int = int((3 * (len(gui_image) / 4)) - (gui_image.count("=", -2)))
+        png_image_base64: str = image_utils.to_png_image_base64(
+            image_utils.rgb_image(gui_image), png_image_compress_level=IMAGE_COMPRESS_LEVEL_PNG
+        )
+        png_file_size_in_bytes: int = len(base64.b64decode(png_image_base64))
 
         return [
             png_file_size_in_bytes,

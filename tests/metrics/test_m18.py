@@ -5,7 +5,6 @@ Tests for m18 (NIMA).
 import pytest
 
 pytest.importorskip("torch")
-pytest.importorskip("torchvision")
 
 from tests.common.utils import load_input
 from tests.conftest import require_weights

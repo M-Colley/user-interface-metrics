@@ -50,7 +50,8 @@ def main() -> int:
                 except urllib.error.URLError as err:
                     problems.append(f"{meta['id']}: DOI {doi} does not resolve ({err})")
                     continue
-            match = re.search(r"title\s*=\s*\{(.+?)\},\s*\n", records[doi], re.S)
+            # Brace-aware: a record may be on one line, and a title may hold {braced} words
+            match = re.search(r"\btitle\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}", records[doi])
             title = normalize(match.group(1)) if match else ""
             similarity = max(
                 (
@@ -59,11 +60,16 @@ def main() -> int:
                 ),
                 default=0.0,
             )
-            if similarity < 0.85:
+            # Titles with inner periods or a trailing "?" are split by the heuristic above
+            compact = title.replace(" ", "")
+            contained = len(compact) >= 10 and compact in normalize(ref["citation"]).replace(
+                " ", ""
+            )
+            if similarity < 0.85 and not contained:
                 problems.append(
                     f"{meta['id']}: title mismatch for DOI {doi}: record title '{title}'"
                 )
-    BIB.write_text("\n\n".join(records.values()) + "\n", encoding="utf-8")
+    BIB.write_text("\n\n".join(records.values()) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(records)} records written to {BIB.relative_to(ROOT)}")
     for line in without_doi:
         print("no DOI:", line)

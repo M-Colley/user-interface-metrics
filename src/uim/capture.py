@@ -19,7 +19,9 @@ import base64
 import datetime as dt
 import functools
 import ipaddress
+import re
 import socket
+import time
 import urllib.parse
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -88,7 +90,24 @@ DOM_SNAPSHOT_JS = r"""
     in_viewport: inViewport(r), obscured: obscured(el, r),
   });
 
+  // Nearest block ancestor of an inline link if that block holds running text, that is, at
+  // least 20 characters outside links (used for targets and for links in text)
+  const textBlockOf = (a, cs) => {
+    if (cs.display !== 'inline') return null;
+    let block = a.parentElement;
+    while (block && /^inline|^contents$/.test(getComputedStyle(block).display)) block = block.parentElement;
+    if (!block) return null;
+    let other = 0;
+    const tw = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode() && other < 20) {
+      const n = tw.currentNode;
+      if (n.parentElement && !n.parentElement.closest('a')) other += n.nodeValue.replace(/\s+/g, '').length;
+    }
+    return other >= 20 ? block : null;
+  };
+
   const targets = [];
+  const targetEls = [];
   const selector = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, ' +
     '[role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], ' +
     '[role="tab"], [role="menuitem"], [role="option"]';
@@ -98,11 +117,13 @@ DOM_SNAPSHOT_JS = r"""
     if (!visible(cs, r) || el.closest('[aria-hidden="true"]')) continue;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
     if (r.width * s < 2 || r.height * s < 2) continue;  // visually hidden (screen-reader only)
+    targetEls.push(el);
     targets.push({
       tag: el.tagName.toLowerCase(),
       role: el.getAttribute('role'),
       inline: cs.display === 'inline' && el.parentElement !== null &&
         /^(P|LI|TD|DD|SPAN|LABEL|BLOCKQUOTE)$/.test(el.parentElement.tagName),
+      in_text: el.tagName === 'A' && textBlockOf(el, cs) !== null,
       label: (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || '')
         .replace(/\s+/g, ' ').trim().slice(0, 80),
       ...box(el, r),
@@ -111,6 +132,7 @@ DOM_SNAPSHOT_JS = r"""
 
   const texts = [];
   const chunks = [];
+  const blockChars = new Map();  // characters of visible text per nearest block-level element
   let total = 0;
   const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -124,6 +146,11 @@ DOM_SNAPSHOT_JS = r"""
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect();
     if (!visible(cs, r)) continue;
+    let block = el;
+    while (block.parentElement && /^inline|^contents$/.test(getComputedStyle(block).display)) {
+      block = block.parentElement;
+    }
+    blockChars.set(block, (blockChars.get(block) || 0) + content.length);
     const bg = background(el);
     texts.push({
       chars: content.length,
@@ -163,9 +190,462 @@ DOM_SNAPSHOT_JS = r"""
     proseTotal += content.length;
   }
 
+  // ---- Snapshot version 2: icons, controls, states, layout boxes, landmarks, and labels ----
+  const PUA = /[-]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/;  // private use area (icon fonts)
+  const ICON_FONT = /icon|symbol|awesome|glyph|fontello|ionicons|feather|remixicon|tabler|lucide|codicon|dashicons|octicon|icomoon|phosphor/i;
+  const ICON_CLASS = /(^|[\s_-])(icon|icons|fa|fas|far|fal|fab|fad|bi|glyphicon|material-icons|material-symbols-\w+|mdi|ti|ri|ion|codicon|dashicons|octicon|las|lar|lab)([\s_-]|$)/i;
+  const TOOLTIP_ATTRS = ['data-tooltip', 'data-tip', 'data-tooltip-content', 'data-tooltip-id',
+    'data-tippy-content', 'data-original-title', 'data-bs-original-title', 'data-bs-title', 'data-title',
+    'data-hint', 'data-balloon', 'data-microtip-position', 'mattooltip', 'uk-tooltip', 'data-uk-tooltip',
+    'data-pr-tooltip', 'ptooltip'];
+  const TOOLTIP_CLASS = /(^|\s)(tooltipped|has-tooltip|tooltip-trigger|js-tooltip|mat-mdc-tooltip-trigger|mat-tooltip-trigger|v-popper--has-tooltip|hint--[\w-]+)(\s|$)/i;
+  const hash = (str) => {  // FNV-1a, identifies identical glyphs
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const lbox = (r) => ({ x: r.left * s, y: r.top * s, width: r.width * s, height: r.height * s, in_viewport: inViewport(r) });
+  const cls = (el) => el.getAttribute('class') || '';
+  const clean = (t, n) => (t || '').replace(/[-]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const iconSize = (r) => r.width >= 6 && r.height >= 6 && r.width <= 64 && r.height <= 64;
+  const visibleBorder = (cs) => ['Top', 'Right', 'Bottom', 'Left'].map((side) => {
+    const w = parseFloat(cs['border' + side + 'Width']) || 0;
+    const style = cs['border' + side + 'Style'];
+    const c = parseColor(cs['border' + side + 'Color']);
+    return w > 0 && style !== 'none' && style !== 'hidden' && c && c[3] > 0 ? { width: w, style, color: c } : null;
+  });
+  // Text hidden with clip, clip-path, or a 1 px box is read by screen readers but not seen.
+  const clipped = (el, stop) => {
+    for (let n = el; n && n !== stop; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.clip && cs.clip !== 'auto' && /absolute|fixed/.test(cs.position)) return true;
+      if (cs.clipPath && /inset\(\s*(50|100)%/.test(cs.clipPath)) return true;
+      if (cs.overflow !== 'visible') {
+        const r = n.getBoundingClientRect();
+        if (r.width <= 1 || r.height <= 1) return true;
+      }
+    }
+    return false;
+  };
+
+  // Icons: small inline SVGs and images, icon-font glyphs, and CSS mask or background icons
+  const icons = [];
+  const iconEls = [];
+  const iconSet = new Set();
+  const iconName = (el) => {
+    const by = el.getAttribute('aria-labelledby');
+    if (by) {
+      const t = by.split(/\s+/).map((id) => (document.getElementById(id) || {}).textContent || '').join(' ');
+      if (t.trim()) return clean(t, 80);
+    }
+    const title = el.tagName.toLowerCase() === 'svg' ? el.querySelector(':scope > title') : null;
+    return clean(el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('title') ||
+      (title ? title.textContent : ''), 80);
+  };
+  const svgPaints = (svg) => {
+    const found = new Map();
+    for (const n of [...svg.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon, use, text')].slice(0, 80)) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      for (const prop of ['fill', 'stroke']) {
+        const v = cs[prop];
+        if (!v || v === 'none' || v.startsWith('url(')) continue;
+        if (prop === 'stroke' && !(parseFloat(cs.strokeWidth) > 0)) continue;
+        const c = parseColor(v);
+        if (c && c[3] > 0) found.set(c.join(','), c);
+      }
+    }
+    return [...found.values()].slice(0, 4);
+  };
+  const addIcon = (el, kind, key, r, paints) => {
+    iconSet.add(el);
+    iconEls.push(el);
+    icons.push({
+      kind,
+      key: key ? kind + ':' + hash(key) : null,
+      paints: paints.filter(Boolean),
+      background: background(kind === 'mask' ? (el.parentElement || el) : el).rgb,
+      decorative: el.closest('[aria-hidden="true"]') !== null ||
+        /^(presentation|none)$/.test(el.getAttribute('role') || '') ||
+        (el.tagName === 'IMG' && el.getAttribute('alt') === ''),
+      name: iconName(el),
+      target: null,
+      css_width: r.width,
+      css_height: r.height,
+      ...box(el, r),
+    });
+  };
+  for (const svg of document.querySelectorAll('svg')) {
+    if (svg.parentElement && svg.parentElement.closest('svg')) continue;
+    const r = svg.getBoundingClientRect();
+    if (!iconSize(r) || !visible(getComputedStyle(svg), r)) continue;
+    let sig = (svg.getAttribute('viewBox') || '') + '|';
+    for (const n of svg.querySelectorAll('use, path, circle, ellipse, rect, line, polyline, polygon')) {
+      sig += n.tagName === 'use'
+        ? 'use:' + (n.getAttribute('href') || n.getAttribute('xlink:href') || '') + ';'
+        : n.tagName + ':' + ['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'points']
+          .map((a) => n.getAttribute(a) || '').join(',') + ';';
+      if (sig.length > 50000) break;
+    }
+    addIcon(svg, 'svg', sig.length > 1 ? sig : null, r, svgPaints(svg));
+  }
+  for (const img of document.querySelectorAll('img, input[type="image"]')) {
+    const r = img.getBoundingClientRect();
+    if (!iconSize(r) || !visible(getComputedStyle(img), r)) continue;
+    addIcon(img, 'img', img.currentSrc || img.src || null, r, []);
+  }
+  for (const el of document.querySelectorAll('i, span, em, b, a, button, div, li, label')) {
+    if (el.childElementCount > 0 || iconSet.has(el) || el.closest('svg')) continue;
+    const r = el.getBoundingClientRect();
+    if (!iconSize(r)) continue;
+    const text = (el.textContent || '').trim();
+    if (text.length > 40) continue;
+    const cs = getComputedStyle(el);
+    if (!visible(cs, r)) continue;
+    const iconClass = ICON_CLASS.test(cls(el));
+    let kind = null, key = null, paints = [];
+    // Ligature icon fonts are the first family; text font stacks often end in symbol fonts
+    if (text && (PUA.test(text) || (ICON_FONT.test(cs.fontFamily.split(',')[0]) && /^[a-z0-9_]+$/.test(text)))) {
+      kind = 'font';
+      key = cs.fontFamily.split(',')[0] + '|' + cs.fontWeight + '|' + text;
+      paints = [parseColor(cs.color)];
+    } else if (!text) {
+      for (const pseudo of ['::before', '::after']) {
+        const ps = getComputedStyle(el, pseudo);
+        const content = ps.content || '';
+        if (PUA.test(content) || (iconClass && /^["'].{1,2}["']$/u.test(content))) {
+          kind = 'font';
+          key = ps.fontFamily.split(',')[0] + '|' + ps.fontWeight + '|' + content;
+          paints = [parseColor(ps.color)];
+          break;
+        }
+      }
+      const mask = cs.webkitMaskImage || cs.maskImage;
+      if (!kind && mask && mask !== 'none') {
+        kind = 'mask';
+        key = mask + (cs.webkitMaskPosition || '');
+        paints = [parseColor(cs.backgroundColor)];
+      } else if (!kind && iconClass && cs.backgroundImage.startsWith('url(')) {
+        kind = 'background';
+        key = cs.backgroundImage + cs.backgroundPosition;
+      }
+    }
+    if (kind) addIcon(el, kind, key, r, paints);
+  }
+  const visibleText = (el) => {
+    let out = '';
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode() && out.length < 200) {
+      const node = tw.currentNode;
+      if (!node.nodeValue.trim()) continue;
+      const p = node.parentElement;
+      if (!p || p.closest('svg')) continue;
+      let inIcon = false;
+      for (let a = p; a && a !== el.parentElement; a = a.parentElement) if (iconSet.has(a)) { inIcon = true; break; }
+      if (inIcon) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || getComputedStyle(p).visibility === 'hidden') continue;
+      if (clipped(p, el.parentElement)) continue;
+      out += ' ' + node.nodeValue;
+    }
+    return clean(out, 200);
+  };
+  // Accessible name, approximated after the W3C Accessible Name and Description Computation
+  const accName = (el) => {
+    const by = el.getAttribute('aria-labelledby');
+    if (by) {
+      const t = by.split(/\s+/).map((id) => (document.getElementById(id) || {}).textContent || '').join(' ');
+      if (t.trim()) return clean(t, 80);
+    }
+    if ((el.getAttribute('aria-label') || '').trim()) return clean(el.getAttribute('aria-label'), 80);
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
+      if (el.labels && el.labels.length) return clean([...el.labels].map((l) => l.textContent).join(' '), 80);
+      if (/^(button|submit|reset)$/.test(el.type)) return clean(el.value, 80);
+      if (el.type === 'image') return clean(el.getAttribute('alt') || el.getAttribute('title'), 80);
+      return clean(el.getAttribute('title') || el.getAttribute('placeholder'), 80);
+    }
+    const parts = [];
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let n = tw.currentNode; n && parts.join(' ').length < 120; n = tw.nextNode()) {
+      if (n.nodeType === 3) {
+        const p = n.parentElement;
+        if (p && !p.closest('[aria-hidden="true"]') && p.closest('svg') === null &&
+            getComputedStyle(p).display !== 'none') parts.push(n.nodeValue);
+      } else if (n !== el && !n.closest('[aria-hidden="true"]')) {
+        if (n.tagName === 'IMG' || n.getAttribute('role') === 'img') parts.push(n.getAttribute('aria-label') || n.getAttribute('alt') || '');
+        else if (n.tagName.toLowerCase() === 'svg') parts.push(iconName(n));
+      }
+    }
+    const t = clean(parts.join(' '), 80);
+    return t || clean(el.getAttribute('title'), 80);
+  };
+  const staticTooltip = (el) => {
+    const desc = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (desc.some((id) => (document.getElementById(id) || { getAttribute: () => null }).getAttribute('role') === 'tooltip')) {
+      return 'aria-tooltip';
+    }
+    const nodes = [el, ...[...el.querySelectorAll('*')].slice(0, 40)];
+    if (el.parentElement) nodes.push(el.parentElement);
+    for (const n of nodes) {
+      if (n.tagName.toLowerCase() === 'title' && n.closest('svg') && n.textContent.trim()) return 'svg-title';
+      if ((n.getAttribute('title') || '').trim()) return 'title';
+      if (TOOLTIP_ATTRS.some((a) => n.hasAttribute(a))) return 'library';
+      if (/tooltip/i.test(n.getAttribute('data-toggle') || n.getAttribute('data-bs-toggle') || '')) return 'library';
+      if (TOOLTIP_CLASS.test(cls(n))) return 'library';
+    }
+    return null;
+  };
+
+  // Landmarks, list-like groups, and states of the interactive targets
+  const LANDMARK_ROLES = /^(banner|navigation|main|contentinfo|complementary|search)$/;
+  const landmarks = [];
+  const landmarkIds = new Map();
+  for (const el of document.querySelectorAll('header, nav, main, footer, aside, [role="banner"], [role="navigation"], [role="main"], [role="contentinfo"], [role="complementary"], [role="search"]')) {
+    const tag = el.tagName.toLowerCase();
+    let role = el.getAttribute('role');
+    if (!role) {
+      const sectioned = el.parentElement && el.parentElement.closest('article, aside, main, nav, section');
+      role = { header: sectioned ? null : 'banner', footer: sectioned ? null : 'contentinfo', nav: 'navigation',
+        main: 'main', aside: 'complementary' }[tag] || null;
+    }
+    if (!role || !LANDMARK_ROLES.test(role)) continue;
+    const r = el.getBoundingClientRect();
+    if (!visible(getComputedStyle(el), r)) continue;
+    landmarkIds.set(el, landmarks.length);
+    landmarks.push({ role, tag, label: clean(el.getAttribute('aria-label'), 60), ...lbox(r) });
+  }
+  const landmarkOf = (el) => {
+    for (let n = el.parentElement; n; n = n.parentElement) if (landmarkIds.has(n)) return landmarkIds.get(n);
+    return null;
+  };
+  const GROUP_SEL = 'ul, ol, menu, nav, table, [role="menu"], [role="menubar"], [role="tablist"], ' +
+    '[role="listbox"], [role="toolbar"], [role="radiogroup"], [role="group"], [role="navigation"], [role="tree"], [role="grid"]';
+  const groupIds = new Map();
+  const groupOf = (el) => {
+    const g = (el.parentElement && el.parentElement.closest(GROUP_SEL)) || el.parentElement;
+    if (!g) return null;
+    if (!groupIds.has(g)) groupIds.set(g, groupIds.size);
+    return groupIds.get(g);
+  };
+  const STATE_CLASS = /(^|[\s_-])(active|selected|current|checked)([\s_-]|$)/i;
+  const stateOf = (el) => {
+    const current = el.getAttribute('aria-current');
+    if (current && current !== 'false') return 'current';
+    if (el.getAttribute('aria-selected') === 'true') return 'selected';
+    if (el.getAttribute('aria-pressed') === 'true') return 'pressed';
+    if (el.getAttribute('aria-checked') === 'true' && el.tagName !== 'INPUT') return 'checked';
+    const item = el.parentElement && el.parentElement.tagName === 'LI' ? cls(el.parentElement) : '';
+    return STATE_CLASS.test(cls(el) + ' ' + item) ? 'class' : null;
+  };
+  const targetIndex = new Map(targetEls.map((el, i) => [el, i]));
+  targets.forEach((t) => { t.icon = null; });
+  icons.forEach((icon, k) => {
+    const owner = iconEls[k].closest(selector);
+    if (owner && targetIndex.has(owner)) {
+      icon.target = targetIndex.get(owner);
+      if (targets[icon.target].icon === null) targets[icon.target].icon = k;
+    }
+  });
+  targetEls.forEach((el, i) => {
+    const t = targets[i];
+    t.href = el.tagName === 'A' ? el.href : null;
+    t.text = el.tagName === 'INPUT' && /^(button|submit|reset)$/.test(el.type) ? clean(el.value, 80) : visibleText(el).slice(0, 80);
+    t.name = accName(el);
+    if (t.icon === null && !t.text) {  // icon drawn with CSS on the control itself
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const pseudo = ['::before', '::after'].map((p) => getComputedStyle(el, p)).find((ps) => PUA.test(ps.content || ''));
+      const mask = cs.webkitMaskImage || cs.maskImage;
+      let kind = null, key = null, paints = [];
+      if (pseudo) { kind = 'font'; key = pseudo.fontFamily + '|' + pseudo.content; paints = [parseColor(pseudo.color)]; }
+      else if (mask && mask !== 'none') { kind = 'mask'; key = mask; paints = [parseColor(cs.backgroundColor)]; }
+      else if (cs.backgroundImage.startsWith('url(')) { kind = 'background'; key = cs.backgroundImage + cs.backgroundPosition; }
+      if (kind && r.width <= 96 && r.height <= 96) {
+        addIcon(el, kind, key, r, paints);
+        t.icon = icons.length - 1;
+        icons[t.icon].target = i;
+      }
+    }
+    t.icon_only = t.icon !== null && !t.text;
+    t.tooltip = t.icon !== null ? staticTooltip(el) : null;
+    t.tooltip_probed = false;
+    t.group = groupOf(el);
+    t.state = stateOf(el);
+    t.landmark = landmarkOf(el);
+    if (t.icon_only && !t.tooltip) el.setAttribute('data-uim-probe', String(i));
+  });
+
+  // Buttons (including links styled as buttons) and single-line form fields
+  const buttons = [];
+  for (const el of document.querySelectorAll('button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"], a[href]')) {
+    if (el.parentElement && el.parentElement.closest('button, [role="button"]')) continue;
+    if (el.tagName === 'BUTTON' && (el.getAttribute('role') || 'button') !== 'button') continue;  // tabs, menu items
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (!visible(cs, r) || el.closest('[aria-hidden="true"]') || r.width < 8 || r.height < 8) continue;
+    const kind = el.tagName === 'A' && !el.getAttribute('role') ? 'link' : el.tagName === 'INPUT' ? 'input' : 'button';
+    if (kind === 'link') {
+      const bg = parseColor(cs.backgroundColor);
+      const filled = bg && bg[3] > 0.5 && dist(bg, background(el.parentElement || el).rgb) > 10;
+      const outlined = visibleBorder(cs).every(Boolean);
+      const padded = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) >= 12;
+      if (/^inline$/.test(cs.display) || !(filled || outlined) || !padded || r.height > 96 || r.width > 480) continue;
+    }
+    const radius = cs.borderTopLeftRadius.endsWith('%')
+      ? parseFloat(cs.borderTopLeftRadius) / 100 * Math.min(r.width, r.height)
+      : parseFloat(cs.borderTopLeftRadius) || 0;
+    const t = targetIndex.has(el) ? targets[targetIndex.get(el)] : null;
+    const text = el.tagName === 'INPUT' ? clean(el.value, 60) : (t ? t.text : visibleText(el)).slice(0, 60);
+    buttons.push({
+      kind, text, icon_only: !text, target: t ? targetIndex.get(el) : null,
+      css_width: r.width, css_height: r.height,
+      font_size: parseFloat(cs.fontSize), font_weight: parseInt(cs.fontWeight, 10) || 400,
+      radius: Math.min(radius, r.height / 2),
+      padding: ['Top', 'Right', 'Bottom', 'Left'].map((side) => parseFloat(cs['padding' + side]) || 0),
+      background: parseColor(cs.backgroundColor), border: visibleBorder(cs).some(Boolean),
+      text_transform: cs.textTransform, disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true',
+      ...box(el, r),
+    });
+  }
+  const fields = [];
+  const FIELD_TYPES = /^(text|email|password|search|tel|url|number|date|datetime-local|month|week|time)$/;
+  for (const el of document.querySelectorAll('input, select')) {
+    if (el.tagName === 'INPUT' && !FIELD_TYPES.test(el.type)) continue;
+    if (el.tagName === 'SELECT' && (el.multiple || el.size > 1)) continue;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (!visible(cs, r) || r.width < 8 || r.height < 8) continue;
+    fields.push({ tag: el.tagName.toLowerCase(), type: el.type, css_width: r.width, css_height: r.height,
+      font_size: parseFloat(cs.fontSize), ...box(el, r) });
+  }
+
+  // Links in running text and their styles relative to the surrounding text (WCAG 2.2 SC 1.4.1)
+  const textLinks = [];
+  for (const a of document.querySelectorAll('a[href]')) {
+    if (textLinks.length >= 400) break;
+    const cs = getComputedStyle(a);
+    const r = a.getBoundingClientRect();
+    if (cs.display !== 'inline' || !visible(cs, r) || clean(a.innerText, 10).length < 2) continue;
+    const block = textBlockOf(a, cs);
+    if (!block) continue;
+    // Like axe-core link-in-text-block, compare with the nearest block ancestor.
+    const bs = getComputedStyle(block);
+    const decorated = (x) => x.textDecorationLine && x.textDecorationLine !== 'none';
+    let line = decorated(cs);  // decorations of inline ancestors are drawn on the link too
+    for (let p = a.parentElement; p && p !== block && !line; p = p.parentElement) line = decorated(getComputedStyle(p));
+    const firstFont = (x) => x.fontFamily.split(/[,;]/)[0].trim().toLowerCase();
+    const borders = visibleBorder(cs);
+    const outlineColor = parseColor(cs.outlineColor);
+    textLinks.push({
+      color: parseColor(cs.color), parent_color: parseColor(bs.color),
+      background: background(a).rgb, parent_background: background(block).rgb,
+      decoration: line !== decorated(bs) || (line && decorated(bs) && (cs.textDecorationLine !== bs.textDecorationLine
+        || cs.textDecorationStyle !== bs.textDecorationStyle)),
+      border_bottom: !!borders[2], border_top: !!borders[0],
+      box_shadow: cs.boxShadow !== 'none',
+      background_image: cs.backgroundImage !== 'none',
+      font_weight: (parseInt(cs.fontWeight, 10) || 400) - (parseInt(bs.fontWeight, 10) || 400),
+      font_style: cs.fontStyle !== bs.fontStyle,
+      font_family: firstFont(cs) !== firstFont(bs),
+      font_size: Math.abs(parseFloat(cs.fontSize) - parseFloat(bs.fontSize)),
+      text_transform: cs.textTransform !== bs.textTransform,
+      outline: parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none' && !!outlineColor && outlineColor[3] > 0,
+      text: clean(a.innerText, 60),
+      ...box(a, r),
+    });
+  }
+
+  // Targets in a selected, current, pressed, or checked state and peers of the same group
+  const pseudoStyle = (el, p) => {
+    const ps = getComputedStyle(el, p);
+    if (!ps.content || ps.content === 'none' || ps.content === 'normal' || ps.display === 'none') return null;
+    return { content: ps.content.slice(0, 40), width: parseFloat(ps.width) || 0, height: parseFloat(ps.height) || 0,
+      background: parseColor(ps.backgroundColor), border: visibleBorder(ps), color: parseColor(ps.color),
+      opacity: parseFloat(ps.opacity) };
+  };
+  const styleOf = (el) => {
+    const cs = getComputedStyle(el);
+    return {
+      color: parseColor(cs.color), background: background(el).rgb, own_background: parseColor(cs.backgroundColor),
+      border: visibleBorder(cs),
+      outline: parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none'
+        ? { width: parseFloat(cs.outlineWidth), color: parseColor(cs.outlineColor) } : null,
+      decoration: cs.textDecorationLine, decoration_color: parseColor(cs.textDecorationColor),
+      font_weight: parseInt(cs.fontWeight, 10) || 400, font_style: cs.fontStyle, font_size: parseFloat(cs.fontSize),
+      text_transform: cs.textTransform, box_shadow: cs.boxShadow, background_image: cs.backgroundImage !== 'none',
+      opacity: parseFloat(cs.opacity), transform: cs.transform,
+      before: pseudoStyle(el, '::before'), after: pseudoStyle(el, '::after'),
+      icons: el.querySelectorAll('svg, img, i').length,
+    };
+  };
+  const itemOf = (el) => (el.parentElement && el.parentElement.tagName === 'LI' ? el.parentElement : null);
+  const states = [];
+  const members = new Map();
+  targets.forEach((t, i) => {
+    if (t.group === null) return;
+    if (!members.has(t.group)) members.set(t.group, []);
+    members.get(t.group).push(i);
+  });
+  for (const ids of members.values()) {
+    if (states.length >= 100) break;
+    for (const i of ids) {
+      if (!targets[i].state) continue;
+      const el = targetEls[i];
+      const peers = ids.filter((j) => !targets[j].state && targetEls[j].tagName === el.tagName &&
+        targets[j].role === targets[i].role).slice(0, 3);
+      if (!peers.length) continue;
+      const entry = (j) => {
+        const item = itemOf(targetEls[j]);
+        return { target: j, style: styleOf(targetEls[j]), item: item ? styleOf(item) : null };
+      };
+      states.push({ ...entry(i), state: targets[i].state, peers: peers.map(entry) });
+    }
+  }
+
+  // Layout boxes: text blocks, media, controls, and decorated containers
+  const boxes = [];
+  for (const el of (document.body || document.documentElement).getElementsByTagName('*')) {
+    if (boxes.length >= 3000) break;
+    if (el.ownerSVGElement || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|BR|WBR|OPTION)$/.test(el.tagName)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) continue;
+    const cs = getComputedStyle(el);
+    if (!visible(cs, r) || /^inline$|^contents$/.test(cs.display)) continue;
+    const tag = el.tagName.toLowerCase();
+    let kind = null;
+    if (/^(img|svg|video|canvas|iframe|picture|object|embed)$/.test(tag)) kind = 'media';
+    else if (/^(button|input|select|textarea)$/.test(tag)) kind = 'control';
+    else if (blockChars.has(el)) kind = 'text';
+    else if (r.width >= 32 && r.height >= 24) {
+      const bg = parseColor(cs.backgroundColor);
+      if ((bg && bg[3] > 0.1 && el.parentElement && dist(bg, background(el.parentElement).rgb) > 6) ||
+          visibleBorder(cs).filter(Boolean).length >= 2 || cs.boxShadow !== 'none' || cs.backgroundImage !== 'none') {
+        kind = 'container';
+      }
+    }
+    if (kind) boxes.push({ kind, tag, chars: blockChars.get(el) || 0, ...lbox(r) });
+  }
+
+  // Short labels for terminology checks
+  const labels = [];
+  for (const el of document.querySelectorAll('h1, h2, h3, h4, h5, h6, th, label, legend, dt, caption, figcaption, summary, [role="heading"], [role="columnheader"]')) {
+    if (labels.length >= 600) break;
+    const r = el.getBoundingClientRect();
+    if (!visible(getComputedStyle(el), r)) continue;
+    const text = visibleText(el);
+    if (!text || text.length > 100) continue;
+    labels.push({ tag: el.tagName.toLowerCase(), text, group: groupOf(el), landmark: landmarkOf(el), ...lbox(r) });
+  }
+  const abbreviations = [...document.querySelectorAll('abbr[title], acronym[title]')].slice(0, 200)
+    .map((el) => ({ text: clean(el.textContent, 40), title: clean(el.getAttribute('title'), 120) }));
+
   const meta = document.querySelector('meta[name="viewport"]');
   const root = document.documentElement;
   return {
+    snapshot_version: 2,
     url: location.href,
     title: document.title,
     lang: root.lang || null,
@@ -181,9 +661,107 @@ DOM_SNAPSHOT_JS = r"""
     images,
     text: chunks.join(' ').slice(0, opts.maxText),
     prose,
+    icons,
+    buttons,
+    fields,
+    text_links: textLinks,
+    states,
+    boxes,
+    landmarks,
+    labels,
+    abbreviations,
   };
 }
 """
+
+# Hover probes find tooltips that scripts render only on hover or focus. START records
+# the state before the hover; CHECK runs after it and names how a tooltip appeared.
+PROBE_START_JS = r"""
+(index) => {
+  const el = document.querySelector(`[data-uim-probe="${index}"]`);
+  if (!el) return false;
+  const shown = (n) => {
+    if (!n || !n.isConnected) return false;
+    const r = n.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    return n.checkVisibility ? n.checkVisibility({ checkOpacity: true, opacityProperty: true,
+      checkVisibilityCSS: true, visibilityProperty: true }) : true;
+  };
+  const pseudoShown = (n, p) => {
+    const cs = getComputedStyle(n, p);
+    const c = (cs.content || '').replace(/^["']|["']$/g, '').trim();
+    return cs.content !== 'none' && cs.content !== 'normal' && c.length >= 2 && cs.display !== 'none' &&
+      cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1;
+  };
+  const watch = [el, ...[...el.querySelectorAll('*')].slice(0, 30)];
+  if (el.parentElement) watch.push(el.parentElement, ...[...el.parentElement.children].slice(0, 30));
+  const described = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+  const state = {
+    el, shown, pseudoShown,
+    tooltips: new Set([...document.querySelectorAll('[role="tooltip"]')].filter(shown)),
+    described: new Set(described.filter((id) => shown(document.getElementById(id)))),
+    watch: watch.map((n) => [n, shown(n), pseudoShown(n, '::before'), pseudoShown(n, '::after')]),
+    changed: new Set(),
+  };
+  state.observer = new MutationObserver((records) => {
+    for (const rec of records) {
+      if (rec.type === 'childList') rec.addedNodes.forEach((n) => { if (n.nodeType === 1) state.changed.add(n); });
+      else if (rec.target.nodeType === 1) state.changed.add(rec.target);
+    }
+  });
+  state.observer.observe(document.body, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'data-state', 'open'] });
+  window.__uimProbe = state;
+  return true;
+}
+"""
+
+PROBE_CHECK_JS = r"""
+() => {
+  const st = window.__uimProbe;
+  if (!st) return null;
+  const { el, shown, pseudoShown } = st;
+  const er = el.getBoundingClientRect();
+  const near = (n) => {
+    const r = n.getBoundingClientRect();
+    const dx = Math.max(er.left - r.right, r.left - er.right, 0);
+    const dy = Math.max(er.top - r.bottom, r.top - er.bottom, 0);
+    return Math.hypot(dx, dy) <= 160;
+  };
+  const texty = (n) => { const t = (n.innerText || n.textContent || '').trim(); return t.length >= 1 && t.length <= 200; };
+  const small = (n) => { const r = n.getBoundingClientRect(); return r.width <= 600 && r.height <= 300; };
+  for (const n of document.querySelectorAll('[role="tooltip"]')) {
+    if (!st.tooltips.has(n) && shown(n) && texty(n)) return 'role';
+  }
+  for (const id of (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)) {
+    const d = document.getElementById(id);
+    if (!st.described.has(id) && shown(d) && texty(d)) return 'describedby';
+  }
+  for (const n of st.changed) {
+    if (!n.isConnected || n.contains(el)) continue;
+    for (const c of [n, ...[...n.querySelectorAll('*')].slice(0, 20)]) {
+      if (shown(c) && texty(c) && small(c) && near(c) && !c.contains(el)) return 'dom';
+    }
+  }
+  for (const [n, wasShown, before, after] of st.watch) {
+    if (n !== el && !wasShown && shown(n) && texty(n) && small(n)) return 'css';
+    if (!before && pseudoShown(n, '::before')) return 'css';
+    if (!after && pseudoShown(n, '::after')) return 'css';
+  }
+  return null;
+}
+"""
+
+PROBE_STOP_JS = """
+() => {
+  const st = window.__uimProbe;
+  if (st) st.observer.disconnect();
+  window.__uimProbe = null;
+}
+"""
+
+TOOLTIP_PROBES: int = 10  # icon-only controls hovered per page
+TOOLTIP_PROBE_BUDGET_S: float = 12.0  # total time for all probes of one page
 
 
 @dataclass
@@ -282,6 +860,7 @@ def _capture_page(
     settle_ms: int,
     allow_private: bool,
     max_text: int,
+    tooltip_probes: int = TOOLTIP_PROBES,
 ) -> Capture:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -324,6 +903,8 @@ def _capture_page(
             if collect_dom
             else None
         )
+        if dom is not None:
+            _probe_tooltips(page, dom, tooltip_probes)
         return Capture(
             url=url,
             final_url=page.url,
@@ -340,6 +921,47 @@ def _capture_page(
         context.close()
 
 
+def _probe_tooltips(page: Any, dom: dict[str, Any], limit: int) -> None:
+    """
+    Hover icon-only controls that have no static tooltip and record tooltips that appear.
+
+    Sets ``tooltip`` to ``"hover-<how>"`` and ``tooltip_probed`` to True on the
+    probed targets of the snapshot. Controls in the first viewport go first.
+    The page is hovered after the screenshot and the snapshot, so the probes
+    change neither.
+    """
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+    targets = dom.get("targets", [])
+    candidates = [i for i, t in enumerate(targets) if t.get("icon_only") and not t.get("tooltip")]
+    candidates.sort(
+        key=lambda i: (not targets[i].get("in_viewport"), bool(targets[i].get("obscured")), i)
+    )
+    deadline = time.monotonic() + TOOLTIP_PROBE_BUDGET_S
+    probed = 0
+    for i in candidates[: max(limit, 0)]:
+        if time.monotonic() > deadline:
+            break
+        try:
+            if not page.evaluate(PROBE_START_JS, i):
+                continue
+            page.locator(f'[data-uim-probe="{i}"]').first.hover(timeout=1_500)
+        except PlaywrightError:  # covered, detached, or not hoverable
+            page.evaluate(PROBE_STOP_JS)
+            continue
+        try:
+            how = page.wait_for_function(PROBE_CHECK_JS, timeout=700, polling=100).json_value()
+            targets[i]["tooltip"] = f"hover-{how}"
+        except PlaywrightTimeoutError:
+            pass  # no tooltip appeared
+        targets[i]["tooltip_probed"] = True
+        probed += 1
+        page.evaluate(PROBE_STOP_JS)
+        page.mouse.move(0, 0)
+    dom["tooltip_probes"] = {"limit": limit, "candidates": len(candidates), "probed": probed}
+
+
 def capture_many(
     urls: Iterable[str],
     gui_type: GUIType | int | str = GUIType.DESKTOP,
@@ -352,9 +974,14 @@ def capture_many(
     allow_private: bool = True,
     headless: bool = True,
     max_text: int = 200_000,
+    tooltip_probes: int = TOOLTIP_PROBES,
 ) -> Iterator[Capture | CaptureError]:
     """
     Capture several pages with one browser instance.
+
+    ``tooltip_probes`` is the number of icon-only controls without a static
+    tooltip that are hovered per page to detect tooltips rendered by scripts
+    (0 disables hovering).
 
     Yields a :class:`Capture` per URL, or the :class:`CaptureError` raised for it.
     """
@@ -381,6 +1008,7 @@ def capture_many(
                         settle_ms,
                         allow_private,
                         max_text,
+                        tooltip_probes,
                     )
                 except (CaptureError, ValidationError) as err:
                     yield CaptureError(str(err))
@@ -403,3 +1031,9 @@ def capture(url: str, gui_type: GUIType | int | str = GUIType.DESKTOP, **kwargs:
     if isinstance(result, CaptureError):
         raise result
     return result
+
+
+def url_slug(url: str) -> str:
+    """File-name stem for a URL: host without www, path, and query, e.g. gov.uk_browse_benefits."""
+    text = re.sub(r"^https?://(www\.)?", "", url).strip("/")
+    return re.sub(r"[^A-Za-z0-9.-]+", "_", text) or "page"

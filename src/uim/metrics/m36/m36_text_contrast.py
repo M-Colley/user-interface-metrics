@@ -54,6 +54,7 @@ from PIL import ImageDraw
 
 from uim.common import dom_utils, image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
+from uim.common.wcag import contrast_ratio, dominant_color, relative_luminance  # noqa: F401
 from uim.metrics.interfaces import UIMMetricInterface
 
 __author__ = "Mark Colley"
@@ -68,29 +69,6 @@ COLOR_FAIL_AA = (214, 39, 40)
 COLOR_FAIL_AAA = (255, 127, 14)
 COLOR_PASS = (44, 160, 44)
 COLOR_UNDETERMINED = (127, 127, 127)
-
-
-def relative_luminance(rgb: np.ndarray) -> np.ndarray:
-    """WCAG 2.2 relative luminance of sRGB colors with channels in [0, 255]."""
-    c = np.asarray(rgb, dtype=float) / 255.0
-    linear = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    return linear @ np.array([0.2126, 0.7152, 0.0722])
-
-
-def contrast_ratio(rgb1: np.ndarray, rgb2: np.ndarray) -> np.ndarray:
-    """WCAG 2.2 contrast ratio, in [1, 21]."""
-    l1, l2 = relative_luminance(rgb1), relative_luminance(rgb2)
-    return (np.maximum(l1, l2) + 0.05) / (np.minimum(l1, l2) + 0.05)
-
-
-def dominant_color(pixels: np.ndarray) -> tuple[np.ndarray, float]:
-    """Most frequent color of an (h, w, 3) array and the share of pixels it covers."""
-    flat = pixels.reshape(-1, 3).astype(np.int32)
-    packed = (flat[:, 0] << 16) | (flat[:, 1] << 8) | flat[:, 2]
-    values, counts = np.unique(packed, return_counts=True)
-    top = int(np.argmax(counts))
-    v = int(values[top])
-    return np.array([v >> 16, (v >> 8) & 255, v & 255], dtype=float), counts[top] / packed.size
 
 
 def is_large(text: dict[str, Any]) -> bool:

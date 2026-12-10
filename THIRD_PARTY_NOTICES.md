@@ -11,11 +11,13 @@ All metrics m1 to m25 and m30, the segmentation pipeline, and the reference data
 | Component | Used in | Source | License |
 | --- | --- | --- | --- |
 | UIED GUI element detection (Xie et al., 2020) | `uim.segmentation`, m25 | https://github.com/MulongXie/UIED | Apache-2.0 |
-| Color vision deficiency matrices (Machado et al., 2009) | m23 | https://github.com/color-science/color | BSD-3-Clause |
-| Color vision deficiency simulation | m23 | https://github.com/DaltonLens/DaltonLens-Python | BSD-2-Clause |
-| Color harmonization (Cohen-Or et al., 2006) | m20 | https://github.com/tartarskunk/ColorHarmonization | see source repository |
-| Xception architecture (Chollet, 2017) | m30 | https://github.com/fchollet/deep-learning-models | MIT |
-| Color preference data (WAVE) | m10 | https://github.com/SchlossVRL/ColorConceptAssociations, https://github.com/SchlossVRL/coloremoblues | see source repositories |
+| Color vision deficiency matrices (Machado et al., 2009) | m23 | https://github.com/colour-science/colour | BSD-3-Clause |
+| Color vision deficiency simulation | m23 | https://github.com/DaltonLens/DaltonLens-Python | MIT |
+| Color harmonization (Cohen-Or et al., 2006) | m20 | https://github.com/tartarskunk/ColorHarmonization | no license file; all rights reserved by the author |
+| Xception architecture (Chollet, 2017) | m9, m30 | https://github.com/fchollet/deep-learning-models | MIT |
+| DenseNet-121 architecture (Huang et al., 2017), `m18/densenet.py` | m18 | https://github.com/pytorch/vision | BSD-3-Clause, Copyright (c) Soumith Chintala 2016 |
+| Visual clutter (Rosenholtz et al., 2007), Python port | m7, m8 | https://github.com/kargaranamir/visual-clutter | MIT |
+| Color preference data (WAVE) | m10 | https://github.com/SchlossVRL/ColorConceptAssociations, https://github.com/SchlossVRL/coloremoblues | no license file; all rights reserved by the authors |
 
 ## Model weights
 
@@ -23,10 +25,21 @@ Weights are not part of the package. `uim download-models` downloads them from t
 
 | Model | Used in | Origin | License |
 | --- | --- | --- | --- |
-| NIMA, DenseNet-121 backbone (Talebi and Milanfar, 2018) | m18 | https://github.com/delldu/ImageNima | see source repository |
-| UMSI, Xception backbone (Fosco et al., 2020) | m9 | https://github.com/diviz-mit/predimportance-public | see source repository |
-| MD-EAM (Fosco et al., 2020) | m30 | https://github.com/diviz-mit/multiduration-saliency | see source repository |
-| RapidOCR text detection and recognition models (converted from PaddleOCR) | `uim.segmentation` | https://github.com/RapidAI/RapidOCR | Apache-2.0 |
+| NIMA, DenseNet-121 backbone (Talebi and Milanfar, 2018) | m18 | https://github.com/delldu/ImageNima | no license file; all rights reserved by the author |
+| UMSI, Xception backbone (Fosco et al., 2020) | m9 | https://github.com/diviz-mit/predimportance-public | custom license of MIT and Adobe: non-commercial research use only |
+| MD-EAM (Fosco et al., 2020) | m30 | https://github.com/diviz-mit/multiduration-saliency | no license file; all rights reserved by the authors |
+| RapidOCR text detection and recognition models, converted from PaddleOCR models by the PaddlePaddle authors (Baidu) | `uim.segmentation` | https://github.com/RapidAI/RapidOCR, https://github.com/PaddlePaddle/PaddleOCR | Apache-2.0 |
+
+## Restrictions
+
+The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Four components carry stronger restrictions:
+
+- The UMSI weights (m9) are licensed for non-commercial research only.
+- The NIMA weights (m18) and the MD-EAM code and weights (m30) have no license. Their authors hold all rights.
+- The color harmonization code that m20 adapts has no license. Its author holds all rights.
+- The WAVE color table of m10 comes from repositories without a license.
+
+Commercial use of these metrics requires permission from the respective authors. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
 
 ## Frontend
 

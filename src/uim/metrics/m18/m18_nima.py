@@ -28,9 +28,9 @@ References:
 
 Change log:
     v3.0 (2026-12-09, UIM, Mark Colley)
-      * Load the model lazily on first use instead of at import time
+      * Load the model lazily on first use (v2 loaded it at import time)
       * Download and verify weights via uim.weights (no files in the source tree)
-      * torch.load(weights_only=True); torchvision weights=None API
+      * torch.load(weights_only=True); pure torch DenseNet-121 (no torchvision)
       * Inference under torch.inference_mode(); device from $UIM_DEVICE (default CPU)
 
     V2.0 (2022-06-16)
@@ -50,14 +50,15 @@ import os
 import threading
 from typing import Any
 
+import numpy as np
 import torch
 from PIL import Image
 from torch import nn
-from torchvision import models, transforms
 
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
 from uim.metrics.interfaces import UIMMetricInterface
+from uim.metrics.m18.densenet import densenet121
 from uim.weights import fetch
 
 # ----------------------------------------------------------------------------
@@ -76,17 +77,23 @@ _NUM_CLASSES: int = 10
 _INPUT_SIZE: int = 224
 _LOCK = threading.Lock()
 
-# The model only accepts square inputs. The transform scales the smaller
-# image edge to 224 pixels (keeping the aspect ratio) and keeps the center
-# square, which is the usual choice for non-square images. For a 1280 x 800
-# screenshot, the central 800 x 800 region is evaluated.
-_TRANSFORM = transforms.Compose(
-    [
-        transforms.Resize(_INPUT_SIZE),
-        transforms.CenterCrop(_INPUT_SIZE),
-        transforms.ToTensor(),
-    ]
-)
+
+def _preprocess(image: Image.Image) -> torch.Tensor:
+    """
+    Scale the smaller image edge to 224 pixels (bilinear, keeping the aspect
+    ratio), keep the center square, and convert to a float tensor in [0, 1]
+    with shape (3, 224, 224). The model only accepts square inputs. For a
+    1280 x 800 screenshot, the central 800 x 800 region is evaluated.
+    """
+    width, height = image.size
+    short, long = (width, height) if width <= height else (height, width)
+    new_long = int(_INPUT_SIZE * long / short)
+    size = (_INPUT_SIZE, new_long) if width <= height else (new_long, _INPUT_SIZE)
+    image = image.resize(size, Image.Resampling.BILINEAR)
+    left = int(round((size[0] - _INPUT_SIZE) / 2.0))
+    top = int(round((size[1] - _INPUT_SIZE) / 2.0))
+    image = image.crop((left, top, left + _INPUT_SIZE, top + _INPUT_SIZE))
+    return torch.from_numpy(np.asarray(image, dtype=np.float32) / 255.0).permute(2, 0, 1)
 
 
 def _device() -> torch.device:
@@ -102,7 +109,7 @@ def _device() -> torch.device:
 def _model() -> tuple[nn.Module, torch.device]:
     """DenseNet-121 with a 10-class softmax head, weights from delldu/ImageNima."""
     with _LOCK:
-        model = models.densenet121(weights=None)
+        model = densenet121()
         model.classifier = nn.Sequential(
             nn.Linear(model.classifier.in_features, _NUM_CLASSES), nn.Softmax(dim=1)
         )
@@ -148,7 +155,7 @@ class Metric(UIMMetricInterface):
         """
         model, device = _model()
         img_rgb: Image.Image = image_utils.rgb_image(gui_image)
-        batch = _TRANSFORM(img_rgb).unsqueeze(0).to(device)
+        batch = _preprocess(img_rgb).unsqueeze(0).to(device)
         votes = torch.arange(1, _NUM_CLASSES + 1, dtype=torch.float32, device=device)
         with torch.inference_mode():
             scores = model(batch)

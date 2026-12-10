@@ -7,7 +7,7 @@ import pytest
 pytest.importorskip("textstat")
 
 from tests.metrics.dom_fixtures import blank_image
-from uim.metrics.m35.m35_readability import Metric
+from uim.metrics.m35.m35_readability import Metric, sentences
 
 SIMPLE = "The cat sat on the mat. The dog ran to the cat. " * 12
 COMPLEX = (
@@ -32,3 +32,14 @@ def test_short_or_non_english_text_is_not_scored():
     ]
     german = {"lang": "de", "prose": [SIMPLE]}
     assert Metric.execute_metric(blank_image(), gui_dom=german)[:2] == [None, None]
+
+
+def test_only_blocks_with_sentence_punctuation_count():
+    links = ["Universal Credit account: sign in", "Personal tax account: sign in or set up"]
+    quoted = ['He said "Stop."', "Is it (really)?", "Wait\u2026"]
+    assert sentences(links + quoted + ["The cat sat. "]) == [*quoted, "The cat sat."]
+    # 100 link labels alone are no prose
+    dom = {"lang": "en", "prose": links * 50}
+    assert Metric.execute_metric(blank_image(), gui_dom=dom) == [None, None, 0]
+    dom["prose"] += [SIMPLE]  # mixed page: only the sentences are scored
+    assert Metric.execute_metric(blank_image(), gui_dom=dom)[1] < 9

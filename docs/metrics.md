@@ -1,6 +1,6 @@
 # Metrics reference
 
-UIM provides 36 metrics in 4 categories. This page is generated from the `metadata.json` file of each metric by `scripts/gen_metrics_reference.py`.
+UIM provides 41 metrics in 5 categories. This page is generated from the `metadata.json` file of each metric by `scripts/gen_metrics_reference.py`.
 
 Image metrics need a screenshot. Image + segments metrics also need the GUI element detection, which UIM runs automatically. URL (DOM) metrics analyze the rendered document and need a URL as input. Score ranges of image metrics come from AIM and apply to desktop screenshots only; ranges of DOM metrics follow WCAG 2.2 and apply to both GUI types.
 
@@ -17,7 +17,7 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 | m7 | [Subband entropy](#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium |
 | m8 | [Feature congestion](#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
 | m9 | [UMSI (Unified Model of Saliency and Importance)](#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium |
-| m10 | [WAVE (Weighted Affective Valence Estimates)](#m10-wave-weighted-affective-valence-estimates) | Color Perception | Image | desktop, mobile | fast |
+| m10 | [Color preference](#m10-color-preference) | Color Perception | Image | desktop, mobile | fast |
 | m11 | [Static clusters](#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast |
 | m12 | [Dynamic clusters](#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium |
 | m13 | [Luminance standard deviation](#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
@@ -44,6 +44,11 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 | m34 | [Mobile viewport and reflow](#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast |
 | m35 | [Readability](#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast |
 | m36 | [Text contrast (DOM-based)](#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m37 | [Icons](#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m38 | [Use of color](#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m39 | [Component consistency](#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
+| m40 | [Alignment](#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast |
+| m41 | [Abbreviation consistency](#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
 
 ## Accessibility
 
@@ -140,7 +145,7 @@ References:
 
 ### m35 Readability
 
-Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose.
+Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose. Prose is text in paragraphs, list items, block quotes, definitions, and figure captions that ends with sentence punctuation.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
 
@@ -148,7 +153,7 @@ Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Releva
 | --- | --- | --- | --- | --- |
 | m35_0 | Flesch Reading Ease | float | Higher is easier; 60 to 70 corresponds to standard English prose. | bad: at most 49.99 (Difficult)<br>normal: 50 to 59.99 (Fairly difficult)<br>good: at least 60 (Standard or easier) |
 | m35_1 | Flesch-Kincaid grade level | float | US school grade needed to understand the text. WCAG 2.2 SC 3.1.5 (AAA) refers to the lower secondary level (about grade 9). | good: at most 9 (Lower secondary level or below)<br>normal: at least 9.0001 (Above lower secondary level) |
-| m35_2 | Prose words | int | Number of words in paragraphs, list items, block quotes, definitions, and figure captions. |  |
+| m35_2 | Prose words | int | Number of words in the text blocks that count as prose (blocks with sentence-final punctuation). |  |
 
 References:
 
@@ -175,6 +180,59 @@ References:
 1. W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023. <https://www.w3.org/TR/WCAG22/>
 2. Legge, G. E., Rubin, G. S., and Luebker, A. (1987). Psychophysics of Reading. V. The Role of Contrast in Normal Vision. Vision Research, 27(7), 1165-1177. <https://doi.org/10.1016/0042-6989(87)90028-9>
 3. Hall, R. H. and Hanna, P. (2004). The Impact of Web Page Text-Background Colour Combinations on Readability, Retention, Aesthetics and Behavioural Intention. Behaviour & Information Technology, 23(3), 183-195. <https://doi.org/10.1080/01449290410001669932>
+
+### m37 Icons
+
+Accessible names, tooltips, contrast, complexity, and naming consistency of icons and icon-only controls, computed from the DOM snapshot and the screenshot.
+
+Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m37_0 | Icons | int | Icons on the page that are not obscured. |  |
+| m37_1 | Icon-only controls | int | Interactive targets with an icon and no visible text that are not obscured. |  |
+| m37_2 | Icon-only controls without accessible name | float | Share of icon-only controls with an empty accessible name (WCAG 2.2 SC 1.1.1 and 4.1.2). The name is approximated from the DOM. | good: 0 (All have a name)<br>bad: above 0 to 1 (Some icon-only controls have no accessible name) |
+| m37_3 | Icon-only controls without tooltip | float | Share of determined icon-only controls without a tooltip. Tooltips are detected from title and SVG title elements, ARIA tooltips, tooltip library attributes, and by hovering during capture. Hover detection covers up to 10 controls per page. Controls that were not hovered and have no static tooltip are excluded. Icon links next to a text link to the same URL are excluded. | good: 0 (All determined controls have a tooltip)<br>bad: above 0 to 1 (Some icon-only controls have no tooltip) |
+| m37_4 | Icons below 3:1 contrast | float | Share of informative icons whose contrast ratio is below 3:1 (WCAG 2.2 SC 1.4.11). The icon of an icon-only control is informative; other icons are informative if they are outside controls and not decorative. Contrast comes from DOM paint colors or, without them, from the screenshot. | good: 0 (All icons reach 3:1)<br>bad: above 0 to 1 (Some icons are below 3:1) |
+| m37_5 | Median perimetric complexity | float | Median of perimeter squared over ink area (Pelli et al., 2006) of icons in the viewport that are at least 8 x 8 px. Descriptive. |  |
+| m37_6 | Median edge density | float | Median share of pixels marked by the Canny detector (sigma 1) in icons in the viewport that are at least 8 x 8 px. Descriptive. |  |
+| m37_7 | Glyphs with inconsistent names | int | Icon glyphs used with two or more different names plus names used with two or more different glyphs among icon-only controls (WCAG 2.2 SC 3.2.4, checked on one page). | good: 0 (Consistent names)<br>bad: at least 1 (Same icon with different names or same name with different icons) |
+| m37_8 | Controls without tooltip | str | Names of the determined icon-only controls without a tooltip, at most 20. |  |
+| m37_9 | Icon visualization | b64 | Red: icon-only control without name. Orange: without tooltip. Purple: icon below 3:1. Green: icon-only control that passes. Gray: other icons. |  |
+
+References:
+
+1. W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023. <https://www.w3.org/TR/WCAG22/>
+2. McDougall, S. J. P., Curry, M. B., and de Bruijn, O. (1999). Measuring symbol and icon characteristics: Norms for concreteness, complexity, meaningfulness, familiarity, and semantic distance for 239 symbols. Behavior Research Methods, Instruments, & Computers, 31(3), 487-519. <https://doi.org/10.3758/BF03200730>
+3. McDougall, S. J. P., de Bruijn, O., and Curry, M. B. (2000). Exploring the effects of icon characteristics on user performance: The role of icon concreteness, complexity, and distinctiveness. Journal of Experimental Psychology: Applied, 6(4), 291-306. <https://doi.org/10.1037/1076-898X.6.4.291>
+4. Forsythe, A., Sheehy, N., and Sawey, M. (2003). Measuring icon complexity: An automated analysis. Behavior Research Methods, Instruments, & Computers, 35(2), 334-342. <https://doi.org/10.3758/BF03202562>
+5. Pelli, D. G., Burns, C. W., Farell, B., and Moore-Page, D. C. (2006). Feature detection and letter identification. Vision Research, 46(28), 4646-4674. <https://doi.org/10.1016/j.visres.2006.04.023>
+6. Watson, A. B. (2012). Perimetric complexity of binary digital images. The Mathematica Journal, 14. <https://doi.org/10.3888/tmj.14-5>
+7. Wiedenbeck, S. (1999). The use of icons and labels in an end user application program: An empirical study of learning and retention. Behaviour & Information Technology, 18(2), 68-82. <https://doi.org/10.1080/014492999119129>
+8. Kendrick, A. (2019, updated 2024). Tooltip Guidelines. Nielsen Norman Group. <https://www.nngroup.com/articles/tooltip-guidelines/>
+9. Byrne, M. D. (1993). Using icons to find documents: Simplicity is critical. In Proceedings of INTERCHI '93, pp. 446-453. ACM. <https://doi.org/10.1145/169059.169369>
+
+### m38 Use of color
+
+Checks whether inline links and state indicators (current, selected, pressed) differ from their surroundings or peers only in color, following WCAG 2.2 Success Criterion 1.4.1 and the axe-core rule link-in-text-block.
+
+Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m38_0 | Links in text | int | Inline links inside running text. |  |
+| m38_1 | Links distinguished by color only | float | Share of inline links with no non-color style difference, less than 3:1 contrast to the surrounding text, and less than 3:1 background contrast (axe-core link-in-text-block). | good: 0 (No link relies on color alone)<br>bad: above 0 to 1 (Some links are distinguished by color only) |
+| m38_2 | State indicators | int | Controls with a current, selected, pressed, or checked state. |  |
+| m38_3 | States shown by color only | float | Share of rated states that differ from every peer only in color, without a 3:1 luminance cue. States without peers are not rated. | good: 0 (No state relies on color alone)<br>bad: above 0 to 1 (Some states are shown by color only) |
+| m38_4 | Shown by color only | str | Text of failing links and names of failing states, at most 10 each. |  |
+| m38_5 | Use of color visualization | b64 | Red: failing link or state. Green: passing link or state. |  |
+
+References:
+
+1. W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. W3C Recommendation, 5 October 2023. Success Criterion 1.4.1 Use of Color. <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>
+2. W3C. G183: Using a contrast ratio of 3:1 with surrounding text and providing additional visual cues on focus for links or controls where color alone is used to identify them. <https://www.w3.org/WAI/WCAG22/Techniques/general/G183>
+3. W3C. F73: Failure of Success Criterion 1.4.1 due to creating links that are not visually evident without color vision. <https://www.w3.org/WAI/WCAG22/Techniques/failures/F73>
+4. Deque Systems. axe-core rule link-in-text-block, version 4.14.1. <https://github.com/dequelabs/axe-core>
 
 ## Aesthetics
 
@@ -216,7 +274,7 @@ References:
 
 ### m28 Layout aesthetics (Ngo et al.)
 
-The 14 layout aesthetics measures of Ngo, Teo, and Byrne (2003), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.
+The 14 layout aesthetics measures of Ngo et al. (2003), with the equations of Ngo et al. (2000) and Ngo and Byrne (2001), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.
 
 Input: Image + segments. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
 
@@ -239,8 +297,9 @@ Input: Image + segments. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5.
 
 References:
 
-1. Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling interface aesthetics. Information Sciences, 152, 25-46. <https://doi.org/10.1016/S0020-0255(02)00404-8>
-2. Zen, M. and Vanderdonckt, J. (2014). Towards an evaluation of graphical user interfaces aesthetics based on metrics. In 2014 IEEE Eighth International Conference on Research Challenges in Information Science (RCIS), pp. 1-12. IEEE. <https://doi.org/10.1109/RCIS.2014.6861050>
+1. Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2000). A method for determining the properties of multi-screen interfaces. International Journal of Applied Mathematics and Computer Science, 10(2), 413-427.
+2. Ngo, D. C. L. and Byrne, J. G. (2001). Another look at a model for evaluating interface aesthetics. International Journal of Applied Mathematics and Computer Science, 11(2), 515-535.
+3. Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling interface aesthetics. Information Sciences, 152, 25-46. <https://doi.org/10.1016/S0020-0255(02)00404-8>
 
 ### m29 Fractal dimension
 
@@ -292,15 +351,15 @@ References:
 2. Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM. <https://doi.org/10.1145/2639189.2641219>
 3. Miniukovich, A. and De Angeli, A. (2014). Quantification of Interface Visual Complexity. In Proceedings of the 2014 International Working Conference on Advanced Visual Interfaces (AVI '14), pp. 153-160. ACM. <https://doi.org/10.1145/2598153.2598173>
 
-### m10 WAVE (Weighted Affective Valence Estimates)
+### m10 Color preference
 
-The mean of a mapping of pixel colors to the color preference values.
+The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Achromatic pixels map to chromatic entries without empirical basis.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
-| m10_0 | Average WAVE score across pixels | float |  | bad: 0 to 0.5009 (Poor)<br>normal: 0.501 to 0.6126 (Fair)<br>good: 0.6127 to 1 (Good) |
+| m10_0 | Average color preference score across pixels | float |  | bad: 0 to 0.5009 (Poor)<br>normal: 0.501 to 0.6126 (Fair)<br>good: 0.6127 to 1 (Good) |
 
 References:
 
@@ -346,7 +405,7 @@ Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance:
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
-| m13_0 | Luminance standard deviation | float |  | bad: 0 to 56.4449 (Low)<br>good: 56.445 to 85.9416 (Medium)<br>bad: at least 85.9417 (High) |
+| m13_0 | Luminance standard deviation | float |  | normal: 0 to 56.4449 (Low)<br>normal: 56.445 to 85.9416 (Medium)<br>normal: at least 85.9417 (High) |
 
 References:
 
@@ -423,7 +482,7 @@ References:
 
 ### m19 Distinct RGB values per dynamic cluster
 
-The ratio of distinct RGB values to the number of dynamic clusters.
+The ratio of distinct RGB values to the number of dynamic clusters (m12). None for GUIs without a dynamic cluster.
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
 
@@ -497,7 +556,7 @@ Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance:
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
-| m5_0 | Figure-ground contrast | float |  | bad: 0 to 0.5786 (Low)<br>normal: 0.5787 to 0.6855 (Fair)<br>good: 0.6856 to 1 (High) |
+| m5_0 | Figure-ground contrast | float |  | bad: 0 to 0.5786 (Strong edges dominate (high figure-ground contrast))<br>normal: 0.5787 to 0.6855 (Fair)<br>good: 0.6856 to 1 (Weak edges dominate (low figure-ground contrast)) |
 
 References:
 
@@ -681,3 +740,71 @@ Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
 References:
 
 1. Wang, Y., Bâce, M., and Bulling, A. (2023). Scanpath Prediction on Information Visualisations. IEEE Transactions on Visualization and Computer Graphics, 1-15. <https://doi.org/10.1109/TVCG.2023.3242293>
+
+## Consistency
+
+### m39 Component consistency
+
+Number of distinct button heights, form field heights, and button corner radii, and button labels that appear with different sizes. The limit of 3 button heights is a UIM convention without empirical validation.
+
+Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m39_0 | Buttons | int | Buttons, inputs of type button, and links styled as buttons with a height of 12 to 96 CSS px. |  |
+| m39_1 | Distinct button heights | int | Number of button height clusters (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>bad: at least 4 (More than 3 heights) |
+| m39_2 | Distinct form field heights | int | Number of height clusters of single-line inputs and selects (tolerance 1 CSS px). | good: 0 to 3 (3 or fewer heights)<br>bad: at least 4 (More than 3 heights) |
+| m39_3 | Labels with inconsistent button sizes | int | Button labels used by two or more buttons with heights more than 1 px apart or font sizes more than 0.5 px apart. | good: 0 (No label appears with different sizes)<br>bad: at least 1 (Some labels appear with different sizes) |
+| m39_4 | Distinct button corner radii | int | Number of corner radius clusters of buttons (tolerance 1 CSS px). |  |
+| m39_5 | Button heights | str | Button count per height cluster and labels with inconsistent sizes. |  |
+| m39_6 | Button height visualization | b64 | Buttons in the viewport outlined by height cluster with the height in px. |  |
+
+References:
+
+1. Mahajan, R., and Shneiderman, B. (1997). Visual and Textual Consistency Checking Tools for Graphical User Interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735. <https://doi.org/10.1109/32.637386>
+2. Nielsen, J. (1994). Enhancing the Explanatory Power of Usability Heuristics. In Proceedings of CHI '94, pp. 152-158. ACM. <https://doi.org/10.1145/191666.191729>
+3. Grudin, J. (1989). The Case Against User Interface Consistency. Communications of the ACM, 32(10), 1164-1173. <https://doi.org/10.1145/67933.67934>
+4. IBM Carbon Design System. Button style. <https://carbondesignsystem.com/components/button/style/>
+5. Apple. Human Interface Guidelines: Buttons. <https://developer.apple.com/design/human-interface-guidelines/buttons>
+
+### m40 Alignment
+
+Layout complexity (Bonsiepe, 1968), number of distinct left edges, and share of layout boxes with an edge more than 1 and at most 3 CSS px away from the edge of a nearby box. The near-miss rule is a heuristic without validation.
+
+Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 1/5. Relevance: 3/5.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m40_0 | Layout boxes | int | Layout boxes in the first viewport. |  |
+| m40_1 | Layout complexity per box | float | Sum of Bonsiepe's C over left position, top position, width, and height in CSS px classes, divided by the number of boxes. Descriptive. |  |
+| m40_2 | Distinct left edges | int | Number of unique rounded left positions of layout boxes. Descriptive. |  |
+| m40_3 | Boxes with near-miss alignment | float | Share of layout boxes with an edge more than 1 and at most 3 CSS px away from the edge of a nearby box that is not aligned with it on the same axis (left, center, or right; top, middle, or bottom). Heuristic without validation. | good: 0 (No near misses)<br>normal: above 0 to 1 (Some edges are 1 to 3 px apart) |
+| m40_4 | Near misses | str | Up to 10 near-miss pairs with edge, element, position, and offset. |  |
+| m40_5 | Alignment visualization | b64 | Red: boxes in near-miss pairs with the offending edges. Gray: other boxes. |  |
+
+References:
+
+1. Bonsiepe, G. (1968). A Method of Quantifying Order in Typographic Design. Journal of Typographic Research, 2(3), 203-220. <https://journals.uc.edu/index.php/vl/article/view/5026>
+2. Tullis, T. S. (1983). The Formatting of Alphanumeric Displays: A Review and Analysis. Human Factors, 25(6), 657-682. <https://doi.org/10.1177/001872088302500604>
+3. Comber, T., and Maltby, J. R. (1997). Layout Complexity: Does It Measure Usability? In Human-Computer Interaction INTERACT '97, pp. 623-626. Springer. <https://doi.org/10.1007/978-0-387-35175-9_109>
+4. Mahajan, R., and Shneiderman, B. (1997). Visual and Textual Consistency Checking Tools for Graphical User Interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735. <https://doi.org/10.1109/32.637386>
+
+### m41 Abbreviation consistency
+
+Finds terms that the page abbreviates in one place and writes in full in another place, and groups that mix abbreviated and full labels. Reads the labels of controls, navigation, and headings. Links in running text or directly in the main landmark and texts of more than 6 words are skipped. English pages only.
+
+Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m41_0 | Abbreviations | int | Distinct abbreviations (case-folded) from the dictionary, the period rule, and acronyms with an expansion on the page. None for pages without text and for pages not in English. |  |
+| m41_1 | Terms both abbreviated and written in full | int | Distinct terms that occur abbreviated and in full in the labels, for example Info and Information. | good: 0 (No term appears in both forms)<br>bad: at least 1 (Some terms appear in both forms) |
+| m41_2 | Groups mixing abbreviated and full labels | int | Groups (menus, lists, tables) in which one item abbreviates a term and another item writes the same term in full, or another month or weekday in full, for example Jan next to February. | good: 0 (No group mixes short and full forms)<br>normal: at least 1 (Check: some groups mix short and full forms) |
+| m41_3 | Inconsistent terms | str | Abbreviation and full form pairs, then pairs from mixed groups. Reads Not applicable for other page languages. |  |
+
+References:
+
+1. Smith, S. L., and Mosier, J. N. (1986). Guidelines for Designing User Interface Software (ESD-TR-86-278). The MITRE Corporation. Guidelines 1.0/19, 1.0/20, 2.0/16, 2.0/18. <https://hcibib.org/sam/>
+2. Ehrenreich, S. L. (1985). Computer abbreviations: Evidence and synthesis. Human Factors, 27(2), 143-155. <https://doi.org/10.1177/001872088502700202>
+3. Mahajan, R., and Shneiderman, B. (1997). Visual and textual consistency checking tools for graphical user interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735. <https://doi.org/10.1109/32.637386>
+4. W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Success Criterion 3.1.4 Abbreviations (AAA). <https://www.w3.org/WAI/WCAG22/Understanding/abbreviations.html>

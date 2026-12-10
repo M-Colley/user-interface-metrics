@@ -11,15 +11,16 @@ UIM is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto
 
 - UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
 - UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
-- New metrics analyze the Document Object Model (DOM) of rendered pages. They check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2.
-- Playwright replaces Selenium and ChromeDriver. RapidOCR (ONNX Runtime) replaces PaddlePaddle, which fixes the Docker build ([aalto-ui/aim#87](https://github.com/aalto-ui/aim/issues/87)). Keras 3 on PyTorch replaces TensorFlow 1.
+- New metrics analyze the Document Object Model (DOM) of rendered pages. They check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations.
+- `uim consistency` compares several pages of one interface: button and field sizes, the positions of repeated landmarks, the content grid, the order of navigation links, the names of repeated components, and abbreviations.
+- Playwright replaces Selenium and ChromeDriver. RapidOCR on OpenVINO replaces PaddlePaddle, which fixes the Docker build ([aalto-ui/aim#87](https://github.com/aalto-ui/aim/issues/87)). PyTorch replaces TensorFlow 1 and Keras 2.
 - The web application validates image size and type before upload and shows server errors ([aalto-ui/aim#43](https://github.com/aalto-ui/aim/issues/43)). Reference histograms always render and scale their y-axis to the data ([aalto-ui/aim#53](https://github.com/aalto-ui/aim/issues/53), [aalto-ui/aim#54](https://github.com/aalto-ui/aim/issues/54)).
 
 [CHANGELOG.md](CHANGELOG.md) lists all changes, including bug fixes that change metric values. The [migration guide](https://m-colley.github.io/user-interface-metrics/migration/) maps AIM 2 commands and results to UIM.
 
 ## Installation
 
-UIM requires Python 3.12 or newer. Install it from a clone of this repository:
+UIM requires Python 3.12 or newer and is tested on Python 3.12 to 3.15. Install it from a clone of this repository:
 
 ```sh
 git clone https://github.com/M-Colley/user-interface-metrics.git
@@ -33,8 +34,8 @@ The base package computes all image metrics that need no deep learning. Optional
 | Extra | Adds | Dependencies |
 | --- | --- | --- |
 | `capture` | Screenshots and DOM snapshots of URLs | Playwright |
-| `segmentation` | GUI element detection for metrics that need segments | RapidOCR, ONNX Runtime |
-| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, Keras 3 |
+| `segmentation` | GUI element detection for metrics that need segments | RapidOCR, OpenVINO |
+| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
 | `server` | Web application | FastAPI, Uvicorn, plus `capture` and `segmentation` |
 | `all` | All of the above | |
@@ -50,6 +51,7 @@ uim metrics                                    # list the metrics
 uim evaluate screenshot.png -m m1,m4,m13       # evaluate a screenshot
 uim evaluate https://example.org --gui-type mobile -o report.json
 uim batch screenshots/ -o results/ --jobs 4    # evaluate a folder
+uim consistency https://example.org https://example.org/about   # compare pages
 uim serve --frontend-dir frontend/dist         # start the web application
 ```
 
@@ -84,7 +86,7 @@ docker compose up --build    # then open http://localhost:8888
 | m7 | [Subband entropy](https://m-colley.github.io/user-interface-metrics/metrics/#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium |
 | m8 | [Feature congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
 | m9 | [UMSI (Unified Model of Saliency and Importance)](https://m-colley.github.io/user-interface-metrics/metrics/#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium |
-| m10 | [WAVE (Weighted Affective Valence Estimates)](https://m-colley.github.io/user-interface-metrics/metrics/#m10-wave-weighted-affective-valence-estimates) | Color Perception | Image | desktop, mobile | fast |
+| m10 | [Color preference](https://m-colley.github.io/user-interface-metrics/metrics/#m10-color-preference) | Color Perception | Image | desktop, mobile | fast |
 | m11 | [Static clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast |
 | m12 | [Dynamic clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium |
 | m13 | [Luminance standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
@@ -111,11 +113,16 @@ docker compose up --build    # then open http://localhost:8888
 | m34 | [Mobile viewport and reflow](https://m-colley.github.io/user-interface-metrics/metrics/#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast |
 | m35 | [Readability](https://m-colley.github.io/user-interface-metrics/metrics/#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast |
 | m36 | [Text contrast (DOM-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m37 | [Icons](https://m-colley.github.io/user-interface-metrics/metrics/#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m38 | [Use of color](https://m-colley.github.io/user-interface-metrics/metrics/#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast |
+| m39 | [Component consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
+| m40 | [Alignment](https://m-colley.github.io/user-interface-metrics/metrics/#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast |
+| m41 | [Abbreviation consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
 <!-- metrics:end -->
 
 ## Documentation
 
-The documentation at <https://m-colley.github.io/user-interface-metrics/> covers installation, usage, the web API, the methods behind capture and normalization, and the full metrics reference with score ranges and citations.
+The documentation at <https://m-colley.github.io/user-interface-metrics/> covers installation, usage, the web API, the methods behind capture and normalization, the full metrics reference with score ranges and citations, and case studies of three websites.
 
 ## Citation
 

@@ -1,0 +1,10 @@
+{
+  "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+  "final_url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+  "gui_type": "desktop",
+  "captured_at": "2026-12-09T20:15:46+00:00",
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "status": 200,
+  "title": "Wikipedia, the free encyclopedia",
+  "uim_version": "3.0.0"
+}

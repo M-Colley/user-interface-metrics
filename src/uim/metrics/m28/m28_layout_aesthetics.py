@@ -6,12 +6,18 @@ Metric:
 
 
 Description:
-    The fourteen layout measures of Ngo, Teo, and Byrne [1]: balance,
+    The fourteen layout measures of Ngo et al. [1, 2]: balance,
     equilibrium, symmetry, sequence, cohesion, unity, proportion, simplicity,
     density, regularity, economy, homogeneity, rhythm, and order and
     complexity. Every measure is in [0, 1]; 1 is the most aesthetic value
-    according to [1]. The formulas are cross-checked with [2] and implemented
-    in uim.metrics.m28.ngo_measures.
+    according to [1, 2]. The formulas follow [1] (symmetry, sequence,
+    cohesion, regularity, homogeneity, rhythm) and [2] (balance,
+    equilibrium, unity, proportion, simplicity, density, economy) and are
+    implemented in uim.metrics.m28.ngo_measures. The later journal paper by
+    the same authors (Information Sciences 152, 2003) was not available for
+    verification. Deviations: symmetry sums the arctangent of the ratio in
+    Eq. 9 of [1]; equilibrium has no factor n (Eqs. 5-7 in [2]); objects
+    crossing an axis are split for balance, symmetry, sequence, and rhythm.
 
     Screen objects are the bounding boxes of the top-level elements of the
     UI segmentation, that is, elements without a parent. Children are
@@ -21,11 +27,12 @@ Description:
 
     Objects that cross a central axis of the frame are split at the axis for
     the side- and quadrant-based measures (balance, symmetry, sequence,
-    homogeneity, rhythm). Each part counts as an object of its side or
-    quadrant with its own center, size, and area. Homogeneity counts each
-    part with the share of its object's area, so the counts sum to n.
+    rhythm). Each part counts as an object of its side or quadrant with its
+    own center, size, and area. Homogeneity assigns each whole object to the
+    quadrant of its center (integer counts, floor(n/4) as on p. 421 of [1]).
     Equilibrium, cohesion, proportion, unity, simplicity, regularity, and
-    economy use the unsplit objects.
+    economy use the unsplit objects. One object gives regularity 0.5
+    (Eq. 24 of [1]).
 
     Occupied area (sum of object areas in unity and density) is the area of
     the union of the objects, which equals the sum for non-overlapping
@@ -47,15 +54,19 @@ Description:
 
 
 References:
-    1.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling
+    1.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2000). A method for
+        determining the properties of multi-screen interfaces. International
+        Journal of Applied Mathematics and Computer Science, 10(2), 413-427.
+
+    2.  Ngo, D. C. L. and Byrne, J. G. (2001). Another look at a model for
+        evaluating interface aesthetics. International Journal of Applied
+        Mathematics and Computer Science, 11(2), 515-535.
+
+    3.  Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2003). Modelling
         interface aesthetics. Information Sciences, 152, 25-46.
         doi: https://doi.org/10.1016/S0020-0255(02)00404-8
-
-    2.  Zen, M. and Vanderdonckt, J. (2014). Towards an evaluation of
-        graphical user interfaces aesthetics based on metrics. In 2014 IEEE
-        Eighth International Conference on Research Challenges in Information
-        Science (RCIS), pp. 1-12. IEEE.
-        doi: https://doi.org/10.1109/RCIS.2014.6861050
+        The standard reference for the 14 measures. It was not available for
+        verification; the equations follow [1] and [2].
 
 
 License:
@@ -63,6 +74,13 @@ License:
 
 
 Change log:
+    v1.1 (2026-12-09)
+      * Regularity of one object is 0.5 (Eq. 24 of [1]), was 1.
+      * Homogeneity uses integer object counts per quadrant and floor(n/4),
+        as on p. 421 of [1].
+      * The equations follow the two AMCS papers; the Information Sciences
+        paper (2003) remains the standard reference.
+
     v1.0 (2026-12-09)
       * Initial implementation
 """
@@ -89,7 +107,7 @@ from uim.metrics.m28 import ngo_measures as ngo
 
 __author__ = "Mark Colley"
 __date__ = "2026-12-09"
-__version__ = "1.0"
+__version__ = "1.1"
 
 
 # ----------------------------------------------------------------------------
@@ -240,12 +258,11 @@ class Metric(UIMMetricInterface):
         occupied = float(cls.union_area(boxes, width, height))
 
         # Parts of objects split at the central axes
-        parts, owner = cls.split_at_axes(boxes, xc, yc)
+        parts, _ = cls.split_at_axes(boxes, xc, yc)
         p_w, p_h = parts[:, 2] - parts[:, 0], parts[:, 3] - parts[:, 1]
         p_area = p_w * p_h
         p_cx, p_cy = (parts[:, 0] + parts[:, 2]) / 2.0, (parts[:, 1] + parts[:, 3]) / 2.0
         p_quadrant = ngo.quadrant_index(p_cx, p_cy, xc, yc)
-        p_share = p_area / obj_area[owner]
 
         # Alignment points, spacings, and sizes
         n_vap, col_starts = ngo.count_groups(x0, cls._TOLERANCE)
@@ -266,7 +283,7 @@ class Metric(UIMMetricInterface):
             ngo.density(occupied, frame_area),
             ngo.regularity(n_vap, n_hap, n_spacing, n),
             ngo.economy(n_sizes),
-            ngo.homogeneity(ngo.quadrant_sums(p_share, p_quadrant)),
+            ngo.homogeneity(np.bincount(ngo.quadrant_index(obj_cx, obj_cy, xc, yc), minlength=4)),
             ngo.rhythm(p_cx, p_cy, p_area, xc, yc),
         ]
         measures.append(float(np.mean(measures)))

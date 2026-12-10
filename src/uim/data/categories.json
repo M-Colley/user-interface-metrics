@@ -14,5 +14,9 @@
   {
     "name": "Perceptual Fluency",
     "icon": "brain"
+  },
+  {
+    "name": "Consistency",
+    "icon": "ruler-combined"
   }
 ]

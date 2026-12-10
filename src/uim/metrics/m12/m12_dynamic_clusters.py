@@ -51,6 +51,11 @@ Implementation notes:
     The result depends on the processing order and differs from a
     transitive (single-linkage) reading of "continues recursively".
 
+    UIM thus uses sequential leader clustering with the Euclidean distance.
+    The papers unite colors recursively with a per-channel criterion ([3]:
+    difference in all color components less than three; [1, 2]: less than
+    or equal to three).
+
 
 Change log:
     v3.0 (2026-12-09)
@@ -203,9 +208,10 @@ class Metric(UIMMetricInterface):
     """
 
     # Private constants
-    # Color points with enough presence: The papers [1,2] do not indicate any
-    # difference between desktop and mobile thresholds, but for mobile a
-    # lower number (e.g., 2) can be used if another source recommends it.
+    # Color points with enough presence: [1, 2] use one threshold for both
+    # GUI types. [2] (p. 37) keeps the five-pixel cut-off for mobile and
+    # argues against a lower one, because trails of rare colors between
+    # real clusters would merge the clusters.
     _COLOR_REDUCTION_THRESHOLD_DESKTOP: int = 5
     _COLOR_REDUCTION_THRESHOLD_MOBILE: int = 5
     _CLUSTER_REDUCTION_THRESHOLD: int = 5  # only clusters containing more than 5 colors are counted

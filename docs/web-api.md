@@ -27,6 +27,7 @@ The server reads environment variables with the prefix `UIM_` or a `.env` file i
 | `UIM_ALLOW_PRIVATE_URLS` | `false` | Allow capturing private and loopback addresses |
 | `UIM_BROWSER_CHANNEL` | unset | Playwright browser channel, for example `chrome` |
 | `UIM_CAPTURE_TIMEOUT_MS` | 30000 | Page load timeout |
+| `UIM_TOOLTIP_PROBES` | 10 | Icon-only controls without a static tooltip that capture hovers to detect tooltips; 0 disables |
 | `UIM_WARM_UP` | `true` | Load the OCR models in the background at startup (5 to 8 s), so the first evaluation does not wait |
 
 ## Security

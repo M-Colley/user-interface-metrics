@@ -40,9 +40,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [898817]),
-        ("myhelsinki.fi_website.png", [1410433]),
-        ("wikipedia.org_website.png", [352787]),
+        ("aalto.fi_website.png", [691443]),  # AIM 2 (file as uploaded): 898817
+        ("myhelsinki.fi_website.png", [1140339]),  # AIM 2: 1410433
+        ("wikipedia.org_website.png", [316975]),  # AIM 2: 352787
     ],
 )
 def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) -> None:

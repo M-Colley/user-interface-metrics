@@ -28,6 +28,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 import pydantic
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -41,6 +42,7 @@ from uim.api import MetricResult, applicable, run_metric
 from uim.common import image_utils
 from uim.common.constants import GUIType
 from uim.config import Settings, get_settings
+from uim.environment import environment
 from uim.exceptions import (
     CaptureError,
     MissingDependencyError,
@@ -132,6 +134,7 @@ def _prepare_input(req: ExecuteRequest, settings: Settings) -> tuple[str, dict |
             browser_channel=settings.browser_channel,
             allow_private=settings.allow_private_urls,
             timeout_ms=settings.capture_timeout_ms,
+            tooltip_probes=settings.tooltip_probes,
         )
         image, dom, url = captured.image, captured.dom, captured.final_url
     else:
@@ -160,8 +163,18 @@ def _store(settings: Settings, session: str, name: str, content: str | bytes) ->
 # ----------------------------------------------------------------------------
 
 
+def _same_origin(origin: str, host: str | None) -> bool:
+    """True if the page that opens the WebSocket was served by this server."""
+    return host is not None and urlsplit(origin).netloc.lower() == host.lower()
+
+
 def _warm_up() -> None:
-    """Create the OCR engine, which takes 5 to 8 s, before the first request needs it."""
+    """Import the metrics and create the OCR engine (5 to 8 s) before the first request."""
+    for spec in registry.list_metrics():
+        try:
+            spec.load()
+        except Exception as err:  # metrics of uninstalled extras
+            log.debug("Metric %s not loaded: %s", spec.id, err)
     try:
         from uim.segmentation.model import get_ocr_engine
 
@@ -241,7 +254,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.websocket("/ws")
     async def websocket_endpoint(ws: WebSocket) -> None:
         origin = ws.headers.get("origin")
-        if origin is not None and origin not in settings.allowed_origins:
+        if (
+            origin is not None
+            and origin not in settings.allowed_origins
+            and not _same_origin(origin, ws.headers.get("host"))
+        ):
             await ws.close(code=1008, reason="Origin not allowed")
             return
         await ws.accept()
@@ -320,6 +337,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             json.dumps(
                 {
                     "uim_version": __version__,
+                    "environment": environment(),
                     "input": req.input,
                     "url": url,
                     "filename": req.filename,

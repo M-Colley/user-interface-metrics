@@ -49,6 +49,12 @@ Implementation notes:
     the raw gradient magnitude. The two operationalisations are not
     equivalent; values are not directly comparable with [3].
 
+    UIM uses OpenCV Canny with fixed thresholds on the raw Sobel magnitude,
+    sigma = 2, and the L1 gradient norm. The MATLAB Canny of the papers
+    uses thresholds relative to the image maximum, sigma = sqrt(2), and the
+    L2 norm. For mobile GUIs, the thresholds 50 and 50 are unpublished:
+    [2] states settings identical to [3] (0.11 and 0.27).
+
 
 Change log:
     v2.1 (2026-12-09)

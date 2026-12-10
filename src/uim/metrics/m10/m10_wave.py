@@ -2,22 +2,21 @@
 
 """
 Metric:
-    WAVE (Weighted Affective Valence Estimates)
+    Color preference
 
 
 Description:
-    This is the mean of a simple mapping of pixel colors to the color
-    preference values experimentally obtained by Palmer and Schloss.
+    This is the mean of a simple mapping of pixel colors to the mean color
+    preference ratings experimentally obtained by Palmer and Schloss.
 
     Details: Under their hypothesis that people's color preferences reflect
-    their dispositions towards objects of those colors, they had
-    participants grade their feelings towards sets of objects of particular
-    colors, and used those gradings to construct these color preference
-    values. It should be noted that these preferences are likely
-    significantly influenced by sociocultural factors, and thus this
-    particular set of preference values may not accurately reflect all
-    website visitors' impressions of the color scheme. Examples of the cross
-    culturual differences for the color preferences can be found here:
+    their dispositions towards objects of those colors, participants rated
+    their preference for 32 chromatic colors. The scores are these mean
+    preference ratings (Fig. 1C of [1]), min-max scaled to [0, 1]. The
+    WAVE values of [1] (Fig. 1D) correlate with them at r = .89.
+    Sociocultural factors likely influence these preferences, so the values
+    may not reflect the impressions of all website visitors. Examples of
+    cross-cultural differences in color preference:
     https://palmerlab.berkeley.edu/color1.html
 
 
@@ -37,22 +36,32 @@ References:
 Implementation notes:
     Every pixel is mapped to the nearest of the 32 chromatic colors of [1]
     by Euclidean distance in sRGB (0-255); ties go to the first color in
-    the table. [1] reports WAVE values only for these chromatic colors, so
-    achromatic pixels are mapped to chromatic colors as well: white maps
+    the table. [1] covers only these chromatic colors, so achromatic
+    pixels are mapped to chromatic colors as well: white maps
     to Light Green (score 0.461), black to Dark Red (0.848), and mid gray
-    (128, 128, 128) to Muted Purple (0.745). For typical GUIs, which consist
-    mostly of white, gray, and black pixels, these assignments dominate the
-    mean. The scores are the WAVE values of [1, Fig. 1], rescaled so that
-    the lowest value (Dark Yellow) is 0 and the highest (Saturated Blue)
-    is 1.
+    (128, 128, 128) to Muted Purple (0.745). These assignments have no
+    empirical basis. For typical GUIs, which consist mostly of white, gray,
+    and black pixels, they dominate the mean. The scores are the mean
+    preference ratings of [1, Fig. 1C], min-max scaled so that the lowest
+    value (Dark Yellow) is 0 and the highest (Saturated Blue) is 1.
+
+    The RGB values of the table have no documented source. Compared with
+    the Berkeley Color Project colorimetry (CIELAB values of the BCP-37
+    set, github.com/SchlossVRL/coloremoblues), the median CIE76 Delta E is
+    13.6 (maximum 26.4 for Saturated Purple).
 
 
 Change log:
+    v2.2 (2026-12-09)
+      * Documentation only: the scores are the mean preference ratings of
+        Fig. 1C; the metric is renamed to Color preference. Results are
+        unchanged.
+
     v2.1 (2026-12-09)
       * Modified for UIM by Mark Colley, 2026.
       * Maps each distinct color once and weights the scores by pixel
-        counts, instead of computing 32 distances per pixel in a 786 MB
-        array. The nearest colors are identical; the mean agrees with v2.0
+        counts. v2.0 computed 32 distances per pixel in a 786 MB array.
+        The nearest colors are identical; the mean agrees with v2.0
         within floating-point rounding (about 2.6 s -> 0.19 s per
         1280 x 800 image).
 
@@ -82,7 +91,7 @@ from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 __author__ = "Amir Hossein Kargaran, Markku Laine, Yustynn Panicker, Mark Colley"
 __date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.1"
+__version__ = "2.2"
 
 
 # ----------------------------------------------------------------------------
@@ -92,18 +101,18 @@ __version__ = "2.1"
 
 class Metric(UIMMetricInterface):
     """
-    Metric: Average WAVE score (Weighted Affective Valence Estimates).
+    Metric: Average color preference score.
     """
 
     # Private constants
 
-    # WAVE scores are from Fig. 1 in the [1]. There are a total of 37 colors:
+    # Scores are min-max scaled mean preference ratings from Fig. 1C in [1]. There are a total of 37 colors:
     # For the 32 chromatic colors, the first letter is the
     # saturation/lightness level (S[aturated], L[ight], M[uted], or D[ark])
     # and the 2nd letter is the hue (R[ed], O[range], Y[ellow],
     # [c]H[artreuse], G[reen], C[yan], B[lue], and P[urple])
     # 5 achromatic colors, BK = Black, A1 = dark gray, A2 = medium gray,
-    # A3 = light gray, and WH = white are excluded from the WAVE scores.
+    # A3 = light gray, and WH = white are excluded from the table.
     # Related source: https://github.com/SchlossVRL/coloremoblues
     # Related source 2: https://github.com/SchlossVRL/ColorConceptAssociations
 
@@ -327,7 +336,7 @@ class Metric(UIMMetricInterface):
 
         Returns:
             Results (list of measures)
-            - Average WAVE score across pixels (float, [0, 1])
+            - Average color preference score across pixels (float, [0, 1])
         """
         img_rgb: np.ndarray = image_utils.rgb_array(gui_image)
 

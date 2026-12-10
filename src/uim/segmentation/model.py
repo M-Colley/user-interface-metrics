@@ -33,9 +33,17 @@ References:
 
 
 Change log:
+    v2.1 (2026-12-09), modified for UIM by Mark Colley, 2026
+      * OCR inference on OpenVINO (CPU, f32 precision) in every
+        environment. v2.0 used ONNX Runtime, which has no wheels for
+        Python 3.15. Both engines give the same text boxes and texts on the
+        test images.
+      * The OCR models are loaded when the engine is created (rapidocr 3.10
+        would load them on the first call)
+
     v2.0 (2026-12-09), modified for UIM by Mark Colley, 2026
       * Text detection and recognition with RapidOCR (PP-OCR models on ONNX
-        Runtime, bundled with the rapidocr wheel) instead of PaddleOCR 2.6.
+        Runtime, bundled with the rapidocr wheel). Upstream used PaddleOCR 2.6.
         The detection post-processing uses the PaddleOCR defaults (box
         threshold 0.6, unclip ratio 1.5, no dilation, text score >= 0.5).
       * One OCR engine per process, created on first use and shared by all
@@ -107,7 +115,7 @@ from uim.segmentation.text_seg_utils import (
 __author__ = "Amir Hossein Kargaran, Markku Laine, Mark Colley"
 __date__ = "2026-12-09"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ----------------------------------------------------------------------------
@@ -137,8 +145,18 @@ _OCR_PARAMS: dict[str, Any] = {
     "Det.score_mode": "fast",
 }
 
-# ONNX Runtime threads per inference. More threads than performance cores
-# slow inference down on hybrid CPUs. Override with UIM_OCR_THREADS.
+# OpenVINO runs the OCR models on the CPU in every environment, so all
+# platforms and Python versions use the same inference engine. The f32
+# precision is set explicitly: OpenVINO defaults to bf16 on CPUs with AMX or
+# AVX512-BF16 and to f16 on ARM CPUs, which would make the text boxes depend
+# on the hardware.
+_OCR_OPENVINO_PARAMS: dict[str, Any] = {
+    "EngineConfig.openvino.inference_precision_hint": "f32",
+    "EngineConfig.openvino.performance_hint": "LATENCY",
+}
+
+# OpenVINO threads per inference. More threads than performance cores slow
+# inference down on hybrid CPUs. Override with UIM_OCR_THREADS.
 _OCR_MAX_THREADS: int = 8
 
 _ocr_engine: Any = None
@@ -146,10 +164,13 @@ _ocr_lock = threading.Lock()
 
 
 def _ocr_num_threads() -> int:
+    """OpenVINO inference threads: UIM_OCR_THREADS, at most the CPU count."""
+    cpu_count = os.cpu_count() or 1
     value = os.environ.get("UIM_OCR_THREADS")
     if value:
-        return max(1, int(value))
-    return min(_OCR_MAX_THREADS, os.cpu_count() or 1)
+        # rapidocr ignores thread counts above the CPU count
+        return min(max(1, int(value)), cpu_count)
+    return min(_OCR_MAX_THREADS, cpu_count)
 
 
 def _ocr_model_paths() -> dict[str, Path]:
@@ -163,20 +184,38 @@ def _ocr_model_paths() -> dict[str, Path]:
 
 def ocr_models_available() -> bool:
     """
-    Check whether rapidocr is installed with the bundled OCR models, without
-    importing it.
+    Check whether rapidocr with its bundled OCR models and OpenVINO are
+    installed, without importing them.
     """
     try:
-        return all(path.is_file() for path in _ocr_model_paths().values())
+        model_paths = _ocr_model_paths()
     except ImportError:
         return False
+    return importlib.util.find_spec("openvino") is not None and all(
+        path.is_file() for path in model_paths.values()
+    )
+
+
+def _load_ocr_models(engine: Any) -> None:
+    """
+    Load the detection, classification, and recognition models. rapidocr
+    3.10 loads them on the first call; loading them here makes
+    get_ocr_engine() a complete warm-up and reports model errors early.
+    """
+    for name in ("_load_det_model", "_load_cls_model", "_load_rec_model"):
+        loader = getattr(engine, name, None)
+        if loader is not None:
+            loader()
 
 
 def _create_ocr_engine() -> Any:
+    # OpenVINO sends a usage event to Google Analytics on import and stores a client ID in the
+    # user profile unless telemetry is off. UIM turns it off unless the variable is set.
+    os.environ.setdefault("OPENVINO_TELEMETRY_OPTOUT", "1")
     try:
         model_paths = _ocr_model_paths()
-        import onnxruntime  # noqa: F401 (inference backend of RapidOCR)
-        from rapidocr import RapidOCR
+        import openvino  # noqa: F401 (inference engine of RapidOCR)
+        from rapidocr import EngineType, RapidOCR
     except ImportError as err:
         from uim.registry import missing_dependency
 
@@ -186,21 +225,25 @@ def _create_ocr_engine() -> Any:
     if missing:
         raise FileNotFoundError(
             f"OCR models not found: {', '.join(missing)}. UIM uses the models bundled with "
-            f"the rapidocr wheel (tested with rapidocr 3.9.2) and does not download models."
+            f"the rapidocr wheel (tested with rapidocr 3.10.1) and does not download models."
         )
     # Explicit model paths: RapidOCR only downloads models when no path is given
-    params = {f"{task}.model_path": str(path) for task, path in model_paths.items()}
-    params["EngineConfig.onnxruntime.intra_op_num_threads"] = _ocr_num_threads()
-    return RapidOCR(params={**_OCR_PARAMS, **params})
+    params: dict[str, Any] = {f"{task}.model_path": str(path) for task, path in model_paths.items()}
+    params.update({f"{task}.engine_type": EngineType.OPENVINO for task in model_paths})
+    params.update(_OCR_OPENVINO_PARAMS)
+    params["EngineConfig.openvino.inference_num_threads"] = _ocr_num_threads()
+    engine = RapidOCR(params={**_OCR_PARAMS, **params})
+    _load_ocr_models(engine)
+    return engine
 
 
 def get_ocr_engine() -> Any:
     """
     Return the shared RapidOCR engine of this process.
 
-    The engine is created on the first call (about 1 to 6 s) and reused
-    afterwards. Call this function at start-up to load the models ahead of
-    the first segmentation.
+    The engine is created and its models are compiled for OpenVINO on the
+    first call (several seconds); later calls reuse it. Call this function
+    at start-up to load the models ahead of the first segmentation.
     """
     global _ocr_engine
     if _ocr_engine is None:
@@ -215,7 +258,7 @@ def run_ocr(img_bgr: np.ndarray) -> list[Text]:
     Detect and recognize text lines.
 
     Calls are serialized because RapidOCR does not document thread safety.
-    ONNX Runtime parallelizes each call internally.
+    OpenVINO parallelizes each call internally.
 
     Args:
         img_bgr: Image in OpenCV (BGR) format

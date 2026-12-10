@@ -24,11 +24,9 @@ _METRIC_DIR = re.compile(r"^m(\d+)$")
 # Optional dependency -> pip extra that installs it
 _EXTRAS: dict[str, str] = {
     "torch": "ml",
-    "torchvision": "ml",
-    "keras": "ml",
-    "h5py": "ml",
+    "pyfive": "ml",
     "rapidocr": "segmentation",
-    "onnxruntime": "segmentation",
+    "openvino": "segmentation",
     "playwright": "capture",
     "textstat": "text",
 }
