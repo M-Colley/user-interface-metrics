@@ -12,6 +12,8 @@ uim metrics --gui-type mobile    # metrics defined for mobile GUIs
 uim metrics --json               # full metadata
 ```
 
+The list includes the metrics of installed add-ons, which have IDs such as `biomech.reach` ([Contributing](contributing.md#metrics-in-a-separate-package)).
+
 ### Evaluate a screenshot or a URL
 
 ```sh

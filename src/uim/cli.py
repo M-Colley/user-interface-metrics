@@ -83,6 +83,7 @@ def metrics(
     if as_json:
         typer.echo(json.dumps({s.id: s.metadata for s in specs}, indent=2, ensure_ascii=False))
         return
+    width = max((len(s.id) for s in specs), default=4)
     for s in specs:
         flags = []
         if s.segmentation_required:
@@ -90,7 +91,7 @@ def metrics(
         if s.dom_required:
             flags.append("URL/DOM")
         extra = f"  [{', '.join(flags)}]" if flags else ""
-        typer.echo(f"{s.id:>4}  {s.name}  ({s.category}){extra}")
+        typer.echo(f"{s.id:>{width}}  {s.name}  ({s.category}){extra}")
 
 
 @app.command()

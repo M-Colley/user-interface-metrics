@@ -51,6 +51,19 @@ npm run build
 5. Add `tests/metrics/test_m<N>.py` with expected values for the shared test images in `tests/data`. State in the test how the expected values were obtained, for example from an independent implementation or from the original publication.
 6. Run `python scripts/gen_metrics_reference.py` and commit the updated `docs/metrics.md` and `README.md`.
 
+## Metrics in a separate package
+
+An add-on package can provide metrics that need large dependencies or models. It registers a package of metrics in the entry point group `uim.metrics`:
+
+```toml
+[project.entry-points."uim.metrics"]
+biomech = "uim_biomech.uim_metrics"
+```
+
+UIM finds the metrics of every installed package with such an entry point. The entry point name is the name of the add-on and matches `[a-z][a-z0-9_]*`. Each metric is a folder of the registered package with the layout of a built-in metric: `metadata.json` and `<folder>_<name>.py` with a `Metric` class. The folder name matches the same pattern. The metric ID is `<add-on>.<folder>`, for example `biomech.reach`. Its results have the IDs `biomech.reach_0`, `biomech.reach_1`, and so on. The `id` fields in `metadata.json` use these IDs. A `categories.json` in the registered package adds categories with `name` and `icon`.
+
+UIM lists the metrics of add-ons after the built-in metrics. Reports record the name and version of each add-on. `uim metrics` lists metrics without importing their implementations, so importing the registered package must not load heavy dependencies. UIM skips an add-on that fails to load and issues a warning.
+
 ## Changes to metric values
 
 A change that alters metric values needs an entry in `CHANGELOG.md` with the reason and the size of the change. The reference data in `src/uim/data` must be recomputed in the same pull request when a fix changes values of an AIM metric.
