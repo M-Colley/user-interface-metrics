@@ -34,8 +34,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /opt/uim
 COPY pyproject.toml uv.lock README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY src ./src
-# Install the locked dependency versions (uv.lock) with the selected extras
-RUN uv sync --locked --no-dev --no-editable \
+# Install the locked dependency versions (uv.lock) with the selected extras.
+# The Node.js runtime of Playwright needs libatomic1, which the slim image does not include.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libatomic1 \
+    && uv sync --locked --no-dev --no-editable \
         $(for extra in $(echo "${UIM_EXTRAS}" | tr ',' ' '); do printf -- "--extra %s " "$extra"; done) \
     && playwright install --with-deps --only-shell chromium \
     && rm -rf /var/lib/apt/lists/*
