@@ -4,7 +4,10 @@ Crash check of the DOM metrics on live web pages.
 Captures every URL of the sites file at desktop and mobile size with the
 DOM snapshot, runs all DOM metrics, and writes a JSON summary. The exit
 code is 1 if a metric raised an exception. Capture and network failures
-are warnings, because live sites change and block crawlers.
+are warnings, because live sites change and block crawlers. URLs that
+robots.txt does not allow (RFC 9309) or whose robots.txt is unreachable
+are skipped and listed as skipped_robots in the summary. A skip is not
+a failure.
 
 Usage:
     uv run python scripts/nightly_dom_check.py [--sites FILE] [--out FILE] [--limit N]
@@ -24,6 +27,20 @@ def read_sites(path: Path, limit: int | None) -> list[str]:
     lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
     urls = [line for line in lines if line and not line.startswith("#")]
     return urls[:limit]
+
+
+def split_by_robots(urls: list[str]) -> tuple[list[str], list[dict]]:
+    from uim.capture import robots_status
+
+    allowed, skipped = [], []
+    for url in urls:
+        status = robots_status(url)
+        if status == "allowed":
+            allowed.append(url)
+        else:
+            skipped.append({"url": url, "status": status})
+            print(f"SKIPPED {status} by robots.txt: {url}", flush=True)
+    return allowed, skipped
 
 
 def check(urls: list[str], guis: list[str]) -> list[dict]:
@@ -76,7 +93,8 @@ def main() -> int:
 
     import uim
 
-    records = check(read_sites(args.sites, args.limit), args.gui or ["desktop", "mobile"])
+    urls, skipped = split_by_robots(read_sites(args.sites, args.limit))
+    records = check(urls, args.gui or ["desktop", "mobile"])
     metric_errors = [
         {"url": r["url"], "gui": r["gui"], "metric": m, "error": v["error"]}
         for r in records
@@ -88,6 +106,7 @@ def main() -> int:
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "uim_version": uim.__version__,
         "python": sys.version.split()[0],
+        "skipped_robots": skipped,
         "captures": len(records),
         "captured": captured,
         "capture_failures": len(records) - captured,
@@ -95,7 +114,10 @@ def main() -> int:
         "records": records,
     }
     args.out.write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", "utf-8")
-    print(f"{captured}/{len(records)} captured, {len(metric_errors)} metric errors -> {args.out}")
+    print(
+        f"{captured}/{len(records)} captured, {len(skipped)} skipped by robots.txt, "
+        f"{len(metric_errors)} metric errors -> {args.out}"
+    )
     return 1 if metric_errors else 0
 
 

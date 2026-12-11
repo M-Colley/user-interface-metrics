@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - Regression tests run all DOM metrics on fixed DOM snapshots of openly licensed pages (`tests/data/dom/`) and compare them with golden values. `scripts/update_dom_expected.py` recomputes the values. A nightly workflow runs the DOM metrics on live sites with `scripts/nightly_dom_check.py` and runs the tests with the latest dependencies.
+- `uim.capture.capture` and `capture_many` accept `block_resources`, a collection of resource types whose requests are blocked, for example `("image", "media")`. `uim.capture.robots_status` checks the robots.txt of a URL as specified in RFC 9309.
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 
 ## [3.1.0] - 2026-12-10

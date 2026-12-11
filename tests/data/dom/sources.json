@@ -1,56 +1,16 @@
 [
  {
-  "name": "en.wikipedia.org_wiki_Main_Page_desktop",
-  "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "en.wikipedia.org_wiki_Main_Page_mobile",
-  "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
-  "date": "2026-12-09",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "en.wikipedia.org_wiki_Finland_desktop",
-  "url": "https://en.wikipedia.org/wiki/Finland?banner=none",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "en.wikipedia.org_wiki_Help_Contents_desktop",
-  "url": "https://en.wikipedia.org/wiki/Help:Contents?banner=none",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
   "name": "gov.uk_desktop",
   "url": "https://www.gov.uk/",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "gui": "desktop",
-  "license": "Open Government Licence v3.0",
-  "who": "Crown copyright, GOV.UK"
- },
- {
-  "name": "gov.uk_mobile",
-  "url": "https://www.gov.uk/",
-  "date": "2026-12-09",
-  "gui": "mobile",
   "license": "Open Government Licence v3.0",
   "who": "Crown copyright, GOV.UK"
  },
  {
   "name": "gov.uk_browse_benefits_desktop",
   "url": "https://www.gov.uk/browse/benefits",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "gui": "desktop",
   "license": "Open Government Licence v3.0",
   "who": "Crown copyright, GOV.UK"
@@ -58,56 +18,16 @@
  {
   "name": "gov.uk_search_news-and-communications_desktop",
   "url": "https://www.gov.uk/search/news-and-communications",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "gui": "desktop",
   "license": "Open Government Licence v3.0",
   "who": "Crown copyright, GOV.UK"
- },
- {
-  "name": "openstreetmap.org_map_13_60.16990_24.93840_desktop",
-  "url": "https://www.openstreetmap.org/#map=13/60.16990/24.93840",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 2.0 (website text and documentation)",
-  "who": "OpenStreetMap contributors"
- },
- {
-  "name": "openstreetmap.org_map_13_60.16990_24.93840_mobile",
-  "url": "https://www.openstreetmap.org/#map=13/60.16990/24.93840",
-  "date": "2026-12-09",
-  "gui": "mobile",
-  "license": "CC BY-SA 2.0 (website text and documentation)",
-  "who": "OpenStreetMap contributors"
- },
- {
-  "name": "openstreetmap.org_about_desktop",
-  "url": "https://www.openstreetmap.org/about",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 2.0 (website text and documentation)",
-  "who": "OpenStreetMap contributors"
- },
- {
-  "name": "openstreetmap.org_copyright_desktop",
-  "url": "https://www.openstreetmap.org/copyright",
-  "date": "2026-12-09",
-  "gui": "desktop",
-  "license": "CC BY-SA 2.0 (website text and documentation)",
-  "who": "OpenStreetMap contributors"
  },
  {
   "name": "gov.uk_browse_driving_desktop",
   "url": "https://www.gov.uk/browse/driving",
   "date": "2026-12-11",
   "gui": "desktop",
-  "license": "Open Government Licence v3.0",
-  "who": "Crown copyright, GOV.UK"
- },
- {
-  "name": "gov.uk_browse_driving_mobile",
-  "url": "https://www.gov.uk/browse/driving",
-  "date": "2026-12-11",
-  "gui": "mobile",
   "license": "Open Government Licence v3.0",
   "who": "Crown copyright, GOV.UK"
  },
@@ -120,26 +40,10 @@
   "who": "Crown copyright, GOV.UK"
  },
  {
-  "name": "gov.uk_bank-holidays_mobile",
-  "url": "https://www.gov.uk/bank-holidays",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "Open Government Licence v3.0",
-  "who": "Crown copyright, GOV.UK"
- },
- {
   "name": "gov.uk_foreign-travel-advice_desktop",
   "url": "https://www.gov.uk/foreign-travel-advice",
   "date": "2026-12-11",
   "gui": "desktop",
-  "license": "Open Government Licence v3.0",
-  "who": "Crown copyright, GOV.UK"
- },
- {
-  "name": "gov.uk_foreign-travel-advice_mobile",
-  "url": "https://www.gov.uk/foreign-travel-advice",
-  "date": "2026-12-11",
-  "gui": "mobile",
   "license": "Open Government Licence v3.0",
   "who": "Crown copyright, GOV.UK"
  },
@@ -152,6 +56,54 @@
   "who": "Crown copyright, GOV.UK"
  },
  {
+  "name": "gov.uk_mobile",
+  "url": "https://www.gov.uk/",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
+  "name": "gov.uk_browse_benefits_mobile",
+  "url": "https://www.gov.uk/browse/benefits",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
+  "name": "gov.uk_search_news-and-communications_mobile",
+  "url": "https://www.gov.uk/search/news-and-communications",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
+  "name": "gov.uk_browse_driving_mobile",
+  "url": "https://www.gov.uk/browse/driving",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
+  "name": "gov.uk_bank-holidays_mobile",
+  "url": "https://www.gov.uk/bank-holidays",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
+  "name": "gov.uk_foreign-travel-advice_mobile",
+  "url": "https://www.gov.uk/foreign-travel-advice",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "Open Government Licence v3.0",
+  "who": "Crown copyright, GOV.UK"
+ },
+ {
   "name": "gov.uk_government_organisations_mobile",
   "url": "https://www.gov.uk/government/organisations",
   "date": "2026-12-11",
@@ -160,98 +112,26 @@
   "who": "Crown copyright, GOV.UK"
  },
  {
-  "name": "de.wikipedia.org_wiki_Wikipedia_Hauptseite_desktop",
-  "url": "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite?banner=none",
+  "name": "en.wikipedia.org_wiki_Main_Page_desktop",
+  "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
   "date": "2026-12-11",
   "gui": "desktop",
   "license": "CC BY-SA 4.0",
   "who": "Wikipedia contributors, Wikimedia Foundation"
  },
  {
-  "name": "de.wikipedia.org_wiki_Wikipedia_Hauptseite_mobile",
-  "url": "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite?banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "fr.wikipedia.org_wiki_Wikip_dia_Accueil_principal_desktop",
-  "url": "https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Accueil_principal?banner=none",
+  "name": "en.wikipedia.org_wiki_Finland_desktop",
+  "url": "https://en.wikipedia.org/wiki/Finland?banner=none",
   "date": "2026-12-11",
   "gui": "desktop",
   "license": "CC BY-SA 4.0",
   "who": "Wikipedia contributors, Wikimedia Foundation"
  },
  {
-  "name": "fr.wikipedia.org_wiki_Wikip_dia_Accueil_principal_mobile",
-  "url": "https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Accueil_principal?banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "ja.wikipedia.org_wiki_desktop",
-  "url": "https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8?banner=none",
+  "name": "en.wikipedia.org_wiki_Help_Contents_desktop",
+  "url": "https://en.wikipedia.org/wiki/Help:Contents?banner=none",
   "date": "2026-12-11",
   "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "ja.wikipedia.org_wiki_mobile",
-  "url": "https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8?banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "ar.wikipedia.org_wiki_desktop",
-  "url": "https://ar.wikipedia.org/w/index.php?title=%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9_%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D8%A9&banner=none",
-  "date": "2026-12-11",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "ar.wikipedia.org_wiki_mobile",
-  "url": "https://ar.wikipedia.org/w/index.php?title=%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9_%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D8%A9&banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "fi.wikipedia.org_wiki_Wikipedia_Etusivu_desktop",
-  "url": "https://fi.wikipedia.org/wiki/Wikipedia:Etusivu?banner=none",
-  "date": "2026-12-11",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "fi.wikipedia.org_wiki_Wikipedia_Etusivu_mobile",
-  "url": "https://fi.wikipedia.org/wiki/Wikipedia:Etusivu?banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "es.wikipedia.org_wiki_Wikipedia_Portada_desktop",
-  "url": "https://es.wikipedia.org/wiki/Wikipedia:Portada?banner=none",
-  "date": "2026-12-11",
-  "gui": "desktop",
-  "license": "CC BY-SA 4.0",
-  "who": "Wikipedia contributors, Wikimedia Foundation"
- },
- {
-  "name": "es.wikipedia.org_wiki_Wikipedia_Portada_mobile",
-  "url": "https://es.wikipedia.org/wiki/Wikipedia:Portada?banner=none",
-  "date": "2026-12-11",
-  "gui": "mobile",
   "license": "CC BY-SA 4.0",
   "who": "Wikipedia contributors, Wikimedia Foundation"
  },
@@ -264,8 +144,128 @@
   "who": "Wikipedia contributors, Wikimedia Foundation"
  },
  {
+  "name": "de.wikipedia.org_wiki_Wikipedia_Hauptseite_desktop",
+  "url": "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite?banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "fr.wikipedia.org_wiki_Wikip_dia_Accueil_principal_desktop",
+  "url": "https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Accueil_principal?banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "ja.wikipedia.org_wiki_desktop",
+  "url": "https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8?banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "ar.wikipedia.org_wiki_desktop",
+  "url": "https://ar.wikipedia.org/w/index.php?title=%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9_%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D8%A9&banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "fi.wikipedia.org_wiki_Wikipedia_Etusivu_desktop",
+  "url": "https://fi.wikipedia.org/wiki/Wikipedia:Etusivu?banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "es.wikipedia.org_wiki_Wikipedia_Portada_desktop",
+  "url": "https://es.wikipedia.org/wiki/Wikipedia:Portada?banner=none",
+  "date": "2026-12-11",
+  "gui": "desktop",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "en.wikipedia.org_wiki_Main_Page_mobile",
+  "url": "https://en.wikipedia.org/wiki/Main_Page?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "en.wikipedia.org_wiki_Finland_mobile",
+  "url": "https://en.wikipedia.org/wiki/Finland?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "en.wikipedia.org_wiki_Help_Contents_mobile",
+  "url": "https://en.wikipedia.org/wiki/Help:Contents?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
   "name": "en.wikipedia.org_wiki_Helsinki_mobile",
   "url": "https://en.wikipedia.org/wiki/Helsinki?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "de.wikipedia.org_wiki_Wikipedia_Hauptseite_mobile",
+  "url": "https://de.wikipedia.org/wiki/Wikipedia:Hauptseite?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "fr.wikipedia.org_wiki_Wikip_dia_Accueil_principal_mobile",
+  "url": "https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Accueil_principal?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "ja.wikipedia.org_wiki_mobile",
+  "url": "https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "ar.wikipedia.org_wiki_mobile",
+  "url": "https://ar.wikipedia.org/w/index.php?title=%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9_%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D8%A9&banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "fi.wikipedia.org_wiki_Wikipedia_Etusivu_mobile",
+  "url": "https://fi.wikipedia.org/wiki/Wikipedia:Etusivu?banner=none",
+  "date": "2026-12-11",
+  "gui": "mobile",
+  "license": "CC BY-SA 4.0",
+  "who": "Wikipedia contributors, Wikimedia Foundation"
+ },
+ {
+  "name": "es.wikipedia.org_wiki_Wikipedia_Portada_mobile",
+  "url": "https://es.wikipedia.org/wiki/Wikipedia:Portada?banner=none",
   "date": "2026-12-11",
   "gui": "mobile",
   "license": "CC BY-SA 4.0",
