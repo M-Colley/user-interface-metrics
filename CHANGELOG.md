@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `uim batch` and `uim.evaluation.evaluate_directory` pass a DOM snapshot `<name>_dom.json` next to `<name>.png` to the metrics, so folders captured with `uim capture --dom` get DOM metric results.
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 
 ## [3.1.0] - 2026-12-10
