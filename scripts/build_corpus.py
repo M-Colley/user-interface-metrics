@@ -33,7 +33,10 @@ build     excludes pages disallowed by robots.txt, failed captures, pages
 robots.txt is read as RFC 9309 specifies (uim.capture.robots_status). ROOT holds the screenshots and DOM
 snapshots. Keep it outside the repository, because the captures of third-party
 sites are not redistributed. The reference data contain the metric values,
-domains, ranks, final URLs and capture dates.
+domains, rank bands, final URLs and capture dates. They leave out the exact
+ranks, because Tranco averages rankings that include Cloudflare Radar data
+under CC BY-NC 4.0. The list ID and the seed in provenance.json reproduce
+the sample and its ranks.
 
 Tranco: Le Pochat et al., "Tranco: A Research-Oriented Top Sites Ranking
 Hardened Against Manipulation", NDSS 2019, https://tranco-list.eu.
@@ -393,7 +396,7 @@ def build(root: Path, name: str) -> None:
             for c in results.columns
             if c.startswith("m") and c[1].isdigit() and not c.endswith("_error")
         ]
-        first = ["domain", "rank", "band", "final_url", "captured_at", "evaluation_date"]
+        first = ["domain", "band", "final_url", "captured_at", "evaluation_date"]
         timing = [c for c in ("total_evaluation_time", "segmentation_time") if c in table]
         out = table[first + timing + metric_columns].reset_index(drop=True)
 

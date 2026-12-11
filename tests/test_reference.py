@@ -20,7 +20,7 @@ IMAGE = DATA_TESTS_INPUT_VALUES_DIR / "aalto.fi_website.png"
 TRANCO = {
     "dataset": "fake-desktop",
     "viewport": {"width": 1280, "height": 800},
-    "tranco": {"tranco_id": "ABCDE", "tranco_date": "2026-12-01"},
+    "tranco": {"tranco_list_id": "ABCDE", "tranco_date": "2026-12-01"},
     "captured": ["2026-12-03T10:00:00Z", "2026-12-05T11:00:00Z"],
     "uim_version": "3.1.0",
 }

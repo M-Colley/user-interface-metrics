@@ -115,9 +115,9 @@ def describe(dataset: str) -> str | None:
     if viewport := _viewport(prov.get("viewport")):
         parts.append(f"viewport {viewport}")
     tranco = prov.get("tranco")
-    if isinstance(tranco, dict) and tranco.get("tranco_id"):
+    if isinstance(tranco, dict) and tranco.get("tranco_list_id"):
         date = f" of {tranco['tranco_date']}" if tranco.get("tranco_date") else ""
-        parts.append(f"Tranco list {tranco['tranco_id']}{date}")
+        parts.append(f"Tranco list {tranco['tranco_list_id']}{date}")
     captured = prov.get("captured")
     if isinstance(captured, list) and len(captured) == 2 and all(captured):
         first, last = (str(t)[:10] for t in captured)
