@@ -19,6 +19,7 @@ result that the dataset does not contain. They never raise for either case.
 import functools
 import importlib.resources
 import json
+import numbers
 from importlib.resources.abc import Traversable
 from io import StringIO
 from typing import TYPE_CHECKING, Any
@@ -158,7 +159,7 @@ def percentile_rank(
 
     Uses the mean of the strict and weak ranks, so ties count half.
     """
-    if value is None or not np.isfinite(value):
+    if not isinstance(value, numbers.Real) or not np.isfinite(value):
         return None
     ref = reference_values(result_id, dataset)
     if ref is None:

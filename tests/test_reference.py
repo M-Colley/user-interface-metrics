@@ -95,6 +95,15 @@ def test_percentile_for_dom_and_mobile_results(root):
     assert all(r.percentile is None for r in without)
 
 
+def test_text_results_have_no_percentile(root):
+    _make(root, "fake-desktop")
+    assert reference.percentile_rank("m4_0", "text", "fake-desktop") is None
+    spec = next(s for s in registry.list_metrics() if any(r["type"] == "str" for r in s.results))
+    values = ["text" if r["type"] == "str" else 1 for r in spec.results]
+    results = api._build_results(spec, values, GUIType.DESKTOP, "fake-desktop")
+    assert all(r.percentile is None for r in results if r.type == "str")
+
+
 def test_judgment_of_image_metrics_unchanged(root):
     _make(root, "fake-desktop")
     spec = registry.get_metric("m4")

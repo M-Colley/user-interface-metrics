@@ -221,7 +221,7 @@ def _build_results(
         percentile = None
         judgment = label = None
         if meta["type"] != "b64":
-            if dataset is not None:
+            if dataset is not None and meta["type"] in ("int", "float"):
                 percentile = reference.percentile_rank(meta["id"], value, dataset)
             # Score ranges of image metrics were derived from desktop screenshots, so they are
             # applied to desktop only. DOM metrics use standard thresholds (WCAG) for all GUI types.
