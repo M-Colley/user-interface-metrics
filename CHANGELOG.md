@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 
+### Changed
+
+- m1 (PNG file size) is identical on all platforms. It encodes the PNG with one filter per row, chosen by the libpng heuristic, and compresses with libdeflate through the `deflate` package (pinned to 0.9.0). Before, the Pillow encoder used the zlib or zlib-ng build of the platform, and the size varied by up to 1.7 % between platforms. On the test screenshots, the values are 1.8 %, 0.9 %, and 5.6 % lower. The m1 column of the ALEXA_500 reference data is recomputed (median change 2.1 %, maximum 18.2 % over 427 screenshots).
+
 ## [3.1.0] - 2026-12-10
 
 ### Added

@@ -21,6 +21,7 @@ PACKAGES: tuple[str, ...] = (
     "numpy",
     "scipy",
     "pillow",
+    "deflate",
     "opencv-python-headless",
     "opencv-python",
     "scikit-image",
