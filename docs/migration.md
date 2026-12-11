@@ -39,7 +39,7 @@ The `execute` message keeps its fields `input`, `url`, `data`, `filename`, and `
 - m16 converts hue with the factor 360/255 (AIM 2: 359/255). Mean hue changes by up to 3.24 degrees.
 - m19 changes by up to 0.059 (0.4 %), following the m12 fix.
 - m19 returns None for GUIs without a dynamic cluster, where AIM 2 returned 0. The ratio is undefined for these GUIs.
-- m20 keeps its distance values. Version 3.0 is a reimplementation from the equations of Cohen-Or et al. (2006) and agrees with AIM 2 within a relative 1.1e-14. Exact ties between templates are resolved deterministically. The harmonized image rounds shifted hues to the nearest hue code and keeps hues on sector borders.
+- m20 keeps its distance values. Version 3.0 is a reimplementation from the equations of Cohen-Or et al. (2006) and agrees with AIM 2 within a relative 1.1e-14. Exact ties between templates are resolved deterministically. The harmonized image rounds shifted hues to the nearest hue code, keeps hues on sector borders, and keeps the RGB values of pixels with unshifted hues.
 - m21, m22, and m25 depend on the text boxes of RapidOCR. On the test screenshots, m21 changes by up to 9 alignment points and m22 by up to 0.055. m24 is unchanged.
 - Transparent pixels count as white in all metrics.
 - NIMA (m18) on the CPU reproduces the AIM 2 values.

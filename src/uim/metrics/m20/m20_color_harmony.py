@@ -77,6 +77,9 @@ Change log:
         This changes one hue code in a median of 2.0 percent of the
         pixels. Hues on a sector border stay unchanged (v2.0 shifted
         them). Plots redrawn.
+      * Pixels with an unshifted hue keep their RGB values. v2.0 converted
+        every pixel back from 8-bit HSV, which changes most colors by up
+        to 6 levels per channel.
 
     v2.0 (2026-12-09)
       * Modified for UIM by Mark Colley: harmony scores from a

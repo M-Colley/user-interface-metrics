@@ -199,9 +199,13 @@ def harmonize(rgb: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarra
     hsv_new = hsv.copy()
     hsv_new[..., 0] = table[hsv[..., 0]]
     s_target = hue_histogram(hsv_new)
+    # Only pixels with a shifted hue are converted back from HSV. The 8-bit
+    # HSV round trip changes most colors by up to 6 levels per channel.
+    shifted = (hsv_new[..., 0] != hsv[..., 0])[..., None]
+    harmonized = np.where(shifted, cv2.cvtColor(hsv_new, cv2.COLOR_HSV2RGB), rgb)
     return (
         distance,
-        cv2.cvtColor(hsv_new, cv2.COLOR_HSV2RGB),
+        harmonized,
         s_source,
         s_target,
         name,

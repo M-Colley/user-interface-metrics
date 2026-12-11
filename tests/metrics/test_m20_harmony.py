@@ -92,9 +92,12 @@ def test_select_template_first_tie() -> None:
 
 def test_single_hue_image_unchanged() -> None:
     """Test that a single-hue image has distance 0 and stays unchanged."""
+    # Both colors have hue code 0. The 8-bit HSV round trip of OpenCV changes
+    # them by one level, so the test also covers that unshifted pixels keep
+    # their RGB values.
     rgb = np.zeros((20, 30, 3), dtype=np.uint8)
-    rgb[...] = (200, 30, 30)
-    rgb[:5] = (100, 15, 15)
+    rgb[...] = (201, 31, 30)
+    rgb[:5] = (90, 20, 19)
     distance, harmonized, *_ = harmony.harmonize(rgb)
     assert distance == 0.0
     assert np.array_equal(harmonized, rgb)
