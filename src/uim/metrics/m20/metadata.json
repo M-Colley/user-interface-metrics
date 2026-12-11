@@ -12,6 +12,11 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "NOASSERTION",
+    "commercial_use": false,
+    "note": "Color harmonization code adapted from tartarskunk/ColorHarmonization: no license file, all rights reserved."
+  },
   "references": [
     {
       "citation": "Cohen-Or, D., Sorkine, O., Gal, R., Leyvand, T., and Xu, Y.Q. (2006). Color Harmonization. ACM Transactions on Graphics, 25(3), 624-630.",

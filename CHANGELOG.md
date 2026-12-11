@@ -7,6 +7,8 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
+- Every metric has a `license` field in `metadata.json` with the SPDX expression, a `commercial_use` flag, and a note on the restricted component. m9, m10, m18, m20, and m30 do not allow commercial use, because their code, weights, or data are non-commercial or unlicensed. The metrics reference shows the license of each metric.
+- `--commercial-only` on `uim metrics`, `uim evaluate`, and `uim batch`, and the argument `commercial_only` of `uim.evaluate`, `registry.list_metrics`, and `registry.resolve_metrics` select metrics whose licenses allow commercial use. An explicitly requested restricted metric raises an error. Add-on metrics without a `license` field count as restricted.
 
 ### Changed
 

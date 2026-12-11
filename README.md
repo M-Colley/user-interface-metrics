@@ -90,49 +90,49 @@ docker compose up --build    # then open http://localhost:8888
 ## Metrics
 
 <!-- metrics:start -->
-| ID | Metric | Category | Input | GUI types | Speed |
-| --- | --- | --- | --- | --- | --- |
-| m1 | [PNG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m1-png-file-size) | Color Perception | Image | desktop, mobile | fast |
-| m2 | [JPEG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m2-jpeg-file-size) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m3 | [Distinct RGB values](https://m-colley.github.io/user-interface-metrics/metrics/#m3-distinct-rgb-values) | Color Perception | Image | desktop, mobile | fast |
-| m4 | [Contour density](https://m-colley.github.io/user-interface-metrics/metrics/#m4-contour-density) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m5 | [Figure-ground contrast](https://m-colley.github.io/user-interface-metrics/metrics/#m5-figure-ground-contrast) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m6 | [Contour congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m6-contour-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m7 | [Subband entropy](https://m-colley.github.io/user-interface-metrics/metrics/#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m8 | [Feature congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m9 | [UMSI (Unified Model of Saliency and Importance)](https://m-colley.github.io/user-interface-metrics/metrics/#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium |
-| m10 | [Color preference](https://m-colley.github.io/user-interface-metrics/metrics/#m10-color-preference) | Color Perception | Image | desktop, mobile | fast |
-| m11 | [Static clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast |
-| m12 | [Dynamic clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium |
-| m13 | [Luminance standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m14 | [LAB average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m14-lab-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m15 | [Colorfulness (Hasler and Süsstrunk)](https://m-colley.github.io/user-interface-metrics/metrics/#m15-colorfulness-hasler-and-susstrunk) | Color Perception | Image | desktop, mobile | fast |
-| m16 | [HSV average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m16-hsv-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m17 | [Distinct values of Hue, Saturation, and Value](https://m-colley.github.io/user-interface-metrics/metrics/#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast |
-| m18 | [NIMA (Neural IMage Assessment)](https://m-colley.github.io/user-interface-metrics/metrics/#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast |
-| m19 | [Distinct RGB values per dynamic cluster](https://m-colley.github.io/user-interface-metrics/metrics/#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium |
-| m20 | [Color harmony](https://m-colley.github.io/user-interface-metrics/metrics/#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow |
-| m21 | [Grid quality](https://m-colley.github.io/user-interface-metrics/metrics/#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast |
-| m22 | [White space](https://m-colley.github.io/user-interface-metrics/metrics/#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast |
-| m23 | [Color blindness](https://m-colley.github.io/user-interface-metrics/metrics/#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast |
-| m24 | [AIM legacy segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m24-aim-legacy-segmentation) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m25 | [UIED segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m25-uied-segmentation) | Perceptual Fluency | Image + segments | desktop, mobile | fast |
-| m26 | [Mirror symmetry (contour pixel)](https://m-colley.github.io/user-interface-metrics/metrics/#m26-mirror-symmetry-contour-pixel) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m27 | [Quadtree decomposition](https://m-colley.github.io/user-interface-metrics/metrics/#m27-quadtree-decomposition) | Aesthetics | Image | desktop, mobile | medium |
-| m28 | [Layout aesthetics (Ngo et al.)](https://m-colley.github.io/user-interface-metrics/metrics/#m28-layout-aesthetics-ngo-et-al) | Aesthetics | Image + segments | desktop, mobile | fast |
-| m29 | [Fractal dimension](https://m-colley.github.io/user-interface-metrics/metrics/#m29-fractal-dimension) | Aesthetics | Image | desktop, mobile | fast |
-| m30 | [MD-EAM (Multi-Duration Element Attention Model)](https://m-colley.github.io/user-interface-metrics/metrics/#m30-md-eam-multi-duration-element-attention-model) | Perceptual Fluency | Image | desktop | medium |
-| m31 | [Text contrast (image-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m31-text-contrast-image-based) | Accessibility | Image + segments | desktop, mobile | fast |
-| m32 | [Target size](https://m-colley.github.io/user-interface-metrics/metrics/#m32-target-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m33 | [Text size](https://m-colley.github.io/user-interface-metrics/metrics/#m33-text-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m34 | [Mobile viewport and reflow](https://m-colley.github.io/user-interface-metrics/metrics/#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast |
-| m35 | [Readability](https://m-colley.github.io/user-interface-metrics/metrics/#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m36 | [Text contrast (DOM-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m37 | [Icons](https://m-colley.github.io/user-interface-metrics/metrics/#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m38 | [Use of color](https://m-colley.github.io/user-interface-metrics/metrics/#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m39 | [Component consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
-| m40 | [Alignment](https://m-colley.github.io/user-interface-metrics/metrics/#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast |
-| m41 | [Abbreviation consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
+| ID | Metric | Category | Input | GUI types | Speed | License |
+| --- | --- | --- | --- | --- | --- | --- |
+| m1 | [PNG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m1-png-file-size) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m2 | [JPEG file size](https://m-colley.github.io/user-interface-metrics/metrics/#m2-jpeg-file-size) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m3 | [Distinct RGB values](https://m-colley.github.io/user-interface-metrics/metrics/#m3-distinct-rgb-values) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m4 | [Contour density](https://m-colley.github.io/user-interface-metrics/metrics/#m4-contour-density) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m5 | [Figure-ground contrast](https://m-colley.github.io/user-interface-metrics/metrics/#m5-figure-ground-contrast) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m6 | [Contour congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m6-contour-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m7 | [Subband entropy](https://m-colley.github.io/user-interface-metrics/metrics/#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m8 | [Feature congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m9 | [UMSI (Unified Model of Saliency and Importance)](https://m-colley.github.io/user-interface-metrics/metrics/#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
+| m10 | [Color preference](https://m-colley.github.io/user-interface-metrics/metrics/#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m11 | [Static clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m12 | [Dynamic clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium | MIT |
+| m13 | [Luminance standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m14 | [LAB average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m14-lab-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m15 | [Colorfulness (Hasler and Süsstrunk)](https://m-colley.github.io/user-interface-metrics/metrics/#m15-colorfulness-hasler-and-susstrunk) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m16 | [HSV average and standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m16-hsv-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m17 | [Distinct values of Hue, Saturation, and Value](https://m-colley.github.io/user-interface-metrics/metrics/#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m18 | [NIMA (Neural IMage Assessment)](https://m-colley.github.io/user-interface-metrics/metrics/#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m19 | [Distinct RGB values per dynamic cluster](https://m-colley.github.io/user-interface-metrics/metrics/#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium | MIT |
+| m20 | [Color harmony](https://m-colley.github.io/user-interface-metrics/metrics/#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | NOASSERTION, no commercial use |
+| m21 | [Grid quality](https://m-colley.github.io/user-interface-metrics/metrics/#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
+| m22 | [White space](https://m-colley.github.io/user-interface-metrics/metrics/#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
+| m23 | [Color blindness](https://m-colley.github.io/user-interface-metrics/metrics/#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast | MIT AND BSD-3-Clause |
+| m24 | [AIM legacy segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m24-aim-legacy-segmentation) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m25 | [UIED segmentation](https://m-colley.github.io/user-interface-metrics/metrics/#m25-uied-segmentation) | Perceptual Fluency | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m26 | [Mirror symmetry (contour pixel)](https://m-colley.github.io/user-interface-metrics/metrics/#m26-mirror-symmetry-contour-pixel) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m27 | [Quadtree decomposition](https://m-colley.github.io/user-interface-metrics/metrics/#m27-quadtree-decomposition) | Aesthetics | Image | desktop, mobile | medium | MIT |
+| m28 | [Layout aesthetics (Ngo et al.)](https://m-colley.github.io/user-interface-metrics/metrics/#m28-layout-aesthetics-ngo-et-al) | Aesthetics | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m29 | [Fractal dimension](https://m-colley.github.io/user-interface-metrics/metrics/#m29-fractal-dimension) | Aesthetics | Image | desktop, mobile | fast | MIT |
+| m30 | [MD-EAM (Multi-Duration Element Attention Model)](https://m-colley.github.io/user-interface-metrics/metrics/#m30-md-eam-multi-duration-element-attention-model) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
+| m31 | [Text contrast (image-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m31-text-contrast-image-based) | Accessibility | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m32 | [Target size](https://m-colley.github.io/user-interface-metrics/metrics/#m32-target-size) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m33 | [Text size](https://m-colley.github.io/user-interface-metrics/metrics/#m33-text-size) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m34 | [Mobile viewport and reflow](https://m-colley.github.io/user-interface-metrics/metrics/#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast | MIT |
+| m35 | [Readability](https://m-colley.github.io/user-interface-metrics/metrics/#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m36 | [Text contrast (DOM-based)](https://m-colley.github.io/user-interface-metrics/metrics/#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m37 | [Icons](https://m-colley.github.io/user-interface-metrics/metrics/#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m38 | [Use of color](https://m-colley.github.io/user-interface-metrics/metrics/#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m39 | [Component consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m40 | [Alignment](https://m-colley.github.io/user-interface-metrics/metrics/#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m41 | [Abbreviation consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 <!-- metrics:end -->
 
 ## Documentation

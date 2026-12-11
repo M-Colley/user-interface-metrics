@@ -32,14 +32,14 @@ Weights are not part of the package. `uim download-models` downloads them from t
 
 ## Restrictions
 
-The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Four components carry stronger restrictions:
+The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Five components of five metrics carry stronger restrictions:
 
 - The UMSI weights (m9) are licensed for non-commercial research only.
 - The NIMA weights (m18) and the MD-EAM code and weights (m30) have no license. Their authors hold all rights.
 - The color harmonization code that m20 adapts has no license. Its author holds all rights.
 - The WAVE color table of m10 comes from repositories without a license.
 
-Commercial use of these metrics requires permission from the respective authors. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
+Commercial use of these metrics requires permission from the respective authors. Their `metadata.json` files set `commercial_use` to false, and `--commercial-only` excludes them. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
 
 ## Frontend
 
