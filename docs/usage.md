@@ -92,6 +92,17 @@ uim batch shots/ -o results/ --jobs 4 --plot
 
 The table is saved after every screenshot. Running the same command again resumes and skips screenshots that already have a complete row. Screenshots listed in an `exclude.txt` file in the input folder are skipped. `--jobs` sets the number of worker processes.
 
+### Check domain standards
+
+```sh
+uim rules --domain medical
+uim capture https://example.org -o shots/ --standards
+uim check shots/example.org_dom.json --domain medical --param medical.brackets:scope=.medication-line
+uim evaluate https://example.org --standards standards.toml -o report.json
+```
+
+`uim check` runs optional rules from medical, automotive, aviation, military, nuclear, space, maritime, and accessibility standards. No rule runs unless options or a configuration file select it. [Domain standards](standards.md) lists the rules with their sources and clauses and describes the configuration.
+
 ### Other commands
 
 | Command | Purpose |
@@ -121,6 +132,7 @@ report = uim.evaluate(url="https://example.org", gui_type="mobile")
 | `on_result` | Callback called with each `MetricResult` as soon as it is available |
 | `commercial_only` | Select only metrics whose licenses allow commercial use; an explicitly requested restricted metric raises `ValidationError` (default `False`) |
 | `raise_errors` | Raise the first metric error; by default, errors are recorded in the report |
+| `standards` | Configuration of the [domain standards checks](standards.md); the results are in `report.standards` (default `None`: no checks) |
 
 The returned `Evaluation` contains one `MetricResult` per metric in `report.metrics`. Each `MetricResult` has `results` (a list of `ResultValue` with `id`, `name`, `type`, `value`, `percentile`, `judgment`, and `label`), `execution_time`, and `error`. A failing metric records its error and does not stop the other metrics.
 
