@@ -250,6 +250,12 @@ def resolve_reference(name: str | None, gui_type: GUIType) -> str | None:
         raise ValidationError(
             f"Unknown reference dataset '{name}'. Available: {', '.join(available) or 'none'}"
         )
+    kind = reference.gui_type_of(name)
+    if kind is not None and kind != gui_type.name.lower():
+        raise ValidationError(
+            f"Reference dataset '{name}' holds {kind} pages. "
+            f"The evaluation is for {gui_type.name.lower()} GUIs."
+        )
     return name
 
 

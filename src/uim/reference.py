@@ -92,7 +92,15 @@ def _viewport(value: Any) -> str | None:
         return f"{value['width']} x {value['height']} px"
     if isinstance(value, list | tuple) and len(value) == 2:
         return f"{value[0]} x {value[1]} px"
-    return f"{value} px" if isinstance(value, str) and value else None
+    return value if isinstance(value, str) and value else None
+
+
+def gui_type_of(dataset: str) -> str | None:
+    """GUI type of the pages in a dataset (``"desktop"`` or ``"mobile"``), or None."""
+    if dataset == DATASET:
+        return "desktop"
+    value = _provenance(dataset).get("gui_type")
+    return value if value in ("desktop", "mobile") else None
 
 
 def describe(dataset: str) -> str | None:

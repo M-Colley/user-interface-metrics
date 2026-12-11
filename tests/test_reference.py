@@ -127,6 +127,14 @@ def test_unknown_reference_raises(root):
         uim.evaluate(IMAGE, metrics="m4", reference="nope")
 
 
+def test_reference_must_match_gui_type(root):
+    _make(root, "fake-desktop", {**TRANCO, "gui_type": "desktop"})
+    assert reference.gui_type_of("fake-desktop") == "desktop"
+    phone = Image.new("RGB", (390, 844), "white")
+    with pytest.raises(ValidationError, match="desktop pages"):
+        uim.evaluate(phone, metrics="m4", gui_type="mobile", reference="fake-desktop")
+
+
 def test_evaluate_directory_passes_dom_and_reference(tmp_path, monkeypatch):
     shots = tmp_path / "shots"
     shots.mkdir()

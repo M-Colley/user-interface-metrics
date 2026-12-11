@@ -90,6 +90,8 @@ uim batch shots/ -o results/ --jobs 4 --plot
 - `quantiles.csv`: the 25th, 50th, and 75th percentile of every column.
 - `<result>_histogram.png`: one histogram per result, with `--plot`.
 
+A DOM snapshot `<name>_dom.json` next to `<name>.png`, as written by `uim capture --dom`, enables the DOM metrics for that screenshot.
+
 The table is saved after every screenshot. Running the same command again resumes and skips screenshots that already have a complete row. Screenshots listed in an `exclude.txt` file in the input folder are skipped. `--jobs` sets the number of worker processes.
 
 ### Reference distributions

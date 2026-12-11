@@ -5,6 +5,8 @@ Writes ``results.csv`` (one row per screenshot, one column per numeric result
 and per-metric runtime) and ``quantiles.csv`` (25th, 50th, and 75th
 percentiles), and optionally one histogram per result. Re-running the same
 command resumes: screenshots that already have a complete row are skipped.
+A DOM snapshot ``<name>_dom.json`` next to ``<name>.png``, as written by
+``uim capture --dom``, enables the DOM metrics for that screenshot.
 
 Derived from the AIM evaluator by Markku Laine (Aalto University). Changes:
 screenshots are matched by file name when resuming (AIM 2 skipped the first
@@ -29,6 +31,8 @@ from uim.environment import environment
 log = logging.getLogger(__name__)
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+# DOM snapshot next to a screenshot, as written by "uim capture --dom"
+DOM_SUFFIX = "_dom.json"
 FIRST_COLUMNS = ["filename", "evaluation_date", "uim_version", "total_evaluation_time"]
 
 
@@ -55,16 +59,16 @@ def _evaluate_file(
 ) -> dict[str, Any]:
     import uim
 
-    dom_file = path.with_name(f"{path.stem}_dom.json")  # written by "uim capture --dom"
+    dom_file = path.with_name(path.stem + DOM_SUFFIX)  # written by uim capture --dom
     dom = json.loads(dom_file.read_text(encoding="utf-8")) if dom_file.is_file() else None
     report = uim.evaluate(
         path,
-        dom=dom,
-        reference=reference,
         metrics=metrics,
         gui_type=gui_type,
         normalize=normalize,
+        dom=dom,
         commercial_only=commercial_only,
+        reference=reference,
     )
     row = {
         "filename": path.name,
