@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Regression tests run all DOM metrics on fixed DOM snapshots of openly licensed pages (`tests/data/dom/`) and compare them with golden values. `scripts/update_dom_expected.py` recomputes the values. A nightly workflow runs the DOM metrics on live sites with `scripts/nightly_dom_check.py` and runs the tests with the latest dependencies.
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 
 ## [3.1.0] - 2026-12-10
