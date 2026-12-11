@@ -7,10 +7,12 @@ UIM_BROWSER_CHANNEL (for example "chrome") to use an installed browser.
 
 import functools
 import http.server
+import io
 import os
 import threading
 
 import pytest
+from PIL import Image
 
 pytest.importorskip("playwright")
 
@@ -126,6 +128,47 @@ def test_zoomed_out_page_maps_boxes_to_screenshot_pixels(page_url, channel):
     assert (big["width"], big["height"]) == pytest.approx((25.0, 12.5))
     grey = next(t for t in dom["texts"] if t["css_font_size"] == 10)
     assert grey["font_size"] == pytest.approx(2.5)
+
+
+@pytest.fixture
+def image_site(tmp_path):
+    """Local server with a page that embeds an image; records the requested paths."""
+    (tmp_path / "index.html").write_text(
+        '<!doctype html><html><body><img src="pic.png" width="50" height="50"></body></html>',
+        encoding="utf-8",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50), "red").save(buf, "PNG")
+    (tmp_path / "pic.png").write_bytes(buf.getvalue())
+    requested: list[str] = []
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            requested.append(self.path)
+            super().do_GET()
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(Handler, directory=str(tmp_path))
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}/index.html", requested
+    server.shutdown()
+
+
+def test_resource_types_can_be_blocked(image_site, channel):
+    url, requested = image_site
+    capture(url, collect_dom=False, browser_channel=channel, settle_ms=0)
+    assert "/pic.png" in requested
+    requested.clear()
+    result = capture(
+        url, collect_dom=False, browser_channel=channel, settle_ms=0, block_resources=("image",)
+    )
+    assert "/index.html" in requested
+    assert "/pic.png" not in requested
+    assert result.image
 
 
 def test_private_addresses_can_be_blocked(page_url):

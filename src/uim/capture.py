@@ -22,8 +22,11 @@ import ipaddress
 import re
 import socket
 import time
+import urllib.error
 import urllib.parse
-from collections.abc import Iterable, Iterator
+import urllib.request
+import urllib.robotparser
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -861,17 +864,24 @@ def _capture_page(
     allow_private: bool,
     max_text: int,
     tooltip_probes: int = TOOLTIP_PROBES,
+    block_resources: Collection[str] = (),
 ) -> Capture:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
     context = browser.new_context(**_context_options(browser, gui_type))
     try:
-        if not allow_private:
+        if not allow_private or block_resources:
 
             def guard(route: Any) -> None:
-                host = urllib.parse.urlparse(route.request.url).hostname or ""
-                if route.request.url.startswith(("http:", "https:")) and not _host_is_public(host):
+                request = route.request
+                host = urllib.parse.urlparse(request.url).hostname or ""
+                private = (
+                    not allow_private
+                    and request.url.startswith(("http:", "https:"))
+                    and not _host_is_public(host)
+                )
+                if private or request.resource_type in block_resources:
                     route.abort("blockedbyclient")
                 else:
                     route.continue_()
@@ -975,6 +985,7 @@ def capture_many(
     headless: bool = True,
     max_text: int = 200_000,
     tooltip_probes: int = TOOLTIP_PROBES,
+    block_resources: Collection[str] = (),
 ) -> Iterator[Capture | CaptureError]:
     """
     Capture several pages with one browser instance.
@@ -982,6 +993,10 @@ def capture_many(
     ``tooltip_probes`` is the number of icon-only controls without a static
     tooltip that are hovered per page to detect tooltips rendered by scripts
     (0 disables hovering).
+
+    ``block_resources`` lists Playwright resource types whose requests are
+    aborted, for example ``("image", "media")`` to capture pages without
+    photographs and videos.
 
     Yields a :class:`Capture` per URL, or the :class:`CaptureError` raised for it.
     """
@@ -1009,6 +1024,7 @@ def capture_many(
                         allow_private,
                         max_text,
                         tooltip_probes,
+                        block_resources,
                     )
                 except (CaptureError, ValidationError) as err:
                     yield CaptureError(str(err))
@@ -1031,6 +1047,42 @@ def capture(url: str, gui_type: GUIType | int | str = GUIType.DESKTOP, **kwargs:
     if isinstance(result, CaptureError):
         raise result
     return result
+
+
+def _fetch_robots(url: str, timeout: float) -> tuple[int | None, str]:
+    """Status code and body of ``url`` (redirects followed); the code is None on network errors."""
+    request = urllib.request.Request(url, headers={"User-Agent": "uim-capture"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read(512 * 1024).decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        return err.code, ""
+    except (OSError, ValueError):  # URLError, timeouts, connection resets
+        return None, ""
+
+
+def robots_status(url: str, user_agent: str = "*", timeout: float = 15) -> str:
+    """
+    Check the robots.txt of the host of ``url`` as in RFC 9309.
+
+    Fetches ``<scheme>://<host>/robots.txt`` and returns:
+
+    - ``"allowed"``: the file is missing (4xx response) or permits ``user_agent``
+    - ``"disallowed"``: the file forbids ``user_agent`` to fetch ``url``
+    - ``"unreachable"``: a 5xx response, a network error, or a timeout.
+      RFC 9309 section 2.3.1.4 requires crawlers to assume a complete
+      disallow in this case, so callers should skip the URL.
+    """
+    parts = urllib.parse.urlparse(url)
+    robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
+    status, body = _fetch_robots(robots_url, timeout)
+    if status is None or status >= 500:
+        return "unreachable"
+    if 400 <= status < 500:
+        return "allowed"
+    parser = urllib.robotparser.RobotFileParser()
+    parser.parse(body.splitlines())
+    return "allowed" if parser.can_fetch(user_agent, url) else "disallowed"
 
 
 def url_slug(url: str) -> str:
