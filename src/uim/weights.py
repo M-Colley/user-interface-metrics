@@ -8,8 +8,9 @@ SHA-256 checksum, and cache them. The cache directory is
 
 To work offline, place the files listed in :data:`WEIGHTS` into
 ``$UIM_WEIGHTS_DIR``, or run ``uim download-models`` once with network access.
-The files are mirrored from the AIM repository at a fixed commit, so the
-checksums identify exactly the models that AIM 2 used.
+The files of m9, m18, and m30 are mirrored from the AIM repository at a fixed
+commit, so the checksums identify exactly the models that AIM 2 used. The file
+of m42 comes from idealo/image-quality-assessment at a fixed commit.
 """
 
 import functools
@@ -23,6 +24,8 @@ _AIM_RAW = f"https://raw.githubusercontent.com/aalto-ui/aim/{AIM_COMMIT}/backend
 _AIM_LFS = (
     f"https://media.githubusercontent.com/media/aalto-ui/aim/{AIM_COMMIT}/backend/aim/metrics"
 )
+IDEALO_COMMIT = "dceaf7c2d218bc6e80b21d6e147e3b56a21b7f31"
+_IDEALO_RAW = f"https://raw.githubusercontent.com/idealo/image-quality-assessment/{IDEALO_COMMIT}"
 
 
 @dataclass(frozen=True)
@@ -61,6 +64,14 @@ WEIGHTS: dict[str, WeightFile] = {
         size=124_041_192,
         source="https://github.com/diviz-mit/multiduration-saliency (Fosco et al., CVPR 2020)",
         used_by="m30",
+    ),
+    "nima_mobilenet": WeightFile(
+        filename="nima_mobilenet_ava.hdf5",
+        url=f"{_IDEALO_RAW}/models/MobileNet/weights_mobilenet_aesthetic_0.07.hdf5",
+        sha256="e563ad91b3d47410e45f7238f07ab8f6abd1bd0c4b18a4b0af9c681a21a91cb2",
+        size=13_174_216,
+        source="https://github.com/idealo/image-quality-assessment (MobileNet trained on AVA, Apache-2.0)",
+        used_by="m42",
     ),
 }
 

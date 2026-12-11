@@ -38,8 +38,8 @@ __version__ = "1.0"
 # ----------------------------------------------------------------------------
 
 # The hue histogram plot depends on the Matplotlib version (text rendering and
-# anti-aliasing). The expected plot was rendered with an older Matplotlib:
-# Matplotlib 3.11 gives idiff 0.0028 for both v1.0 and v2.0 of the metric.
+# anti-aliasing). The expected plot was rendered by v3.0 of the metric with
+# Matplotlib 3.11.2. The plot of v2.0 differs from it by idiff 0.022.
 PLOT_IDIFF_TOLERANCE: float = 0.01
 
 
@@ -91,3 +91,18 @@ def test_color_harmony_desktop(input_value: str, expected_results: list[Any]) ->
     if len(expected_results) == 3:
         assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
         assert image_utils.idiff(result[2], expected_results[2]) <= PLOT_IDIFF_TOLERANCE
+
+
+def test_color_harmony_output_shapes() -> None:
+    """
+    Test that the harmonized image keeps the input size and the plot is
+    1280 x 800 pixels.
+    """
+    gui_image_png_base64: str = image_utils.read_image(
+        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / "aim_bad_harmony.png"
+    )
+    result = Metric.execute_metric(gui_image_png_base64)
+
+    assert result is not None
+    assert image_utils.image_size(result[1]) == image_utils.image_size(gui_image_png_base64)
+    assert image_utils.image_size(result[2]) == (1280, 800)

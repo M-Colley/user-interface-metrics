@@ -55,7 +55,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Screenshot and DOM capture of live web pages (run `playwright install chromium` once).
-capture = ["playwright>=1.49"]
+capture = ["playwright>=1.49", "protego>=0.7"]
 # UI element detection (UIED) with OCR models on OpenVINO.
 segmentation = ["rapidocr>=3.10.1,<3.11", "openvino>=2026.5.1,<2027"]
 # Deep learning metrics (NIMA, UMSI, MD-EAM) on PyTorch; pyfive reads the HDF5 weights.

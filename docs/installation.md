@@ -28,7 +28,7 @@ The base package computes all image metrics that need no deep learning. Extras a
 | --- | --- | --- |
 | `capture` | Screenshots and DOM snapshots of URLs | Playwright |
 | `segmentation` | GUI element detection for metrics that need segments | RapidOCR, OpenVINO |
-| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
+| `ml` | NIMA (m18 and m42), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
 | `server` | Web application | FastAPI, Uvicorn, plus `capture` |
 | `all` | All of the above | |
@@ -45,7 +45,7 @@ URL capture uses Chromium through Playwright. `playwright install chromium` down
 
 ## Model weights
 
-NIMA, UMSI, and MD-EAM need pretrained weights (about 270 MB in total). UIM downloads them on first use from the AIM repository at a pinned commit and verifies their SHA-256 checksums. To download them in advance, run:
+NIMA, UMSI, and MD-EAM need pretrained weights (about 290 MB in total). UIM downloads them on first use from the AIM repository and from idealo/image-quality-assessment (m42) at pinned commits and verifies their SHA-256 checksums. To download them in advance, run:
 
 ```sh
 uim download-models

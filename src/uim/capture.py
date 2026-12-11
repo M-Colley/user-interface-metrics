@@ -22,8 +22,10 @@ import ipaddress
 import re
 import socket
 import time
+import urllib.error
 import urllib.parse
-from collections.abc import Iterable, Iterator
+import urllib.request
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -38,9 +40,9 @@ DOM_SNAPSHOT_JS = r"""
   const vw = opts.width, vh = opts.height;
   const s = window.visualViewport ? window.visualViewport.scale : 1;
   // Convert any CSS color (rgb, hsl, oklch, color(), ...) to sRGB by drawing one pixel.
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  // An OffscreenCanvas keeps working on pages that replace document.createElement or
+  // HTMLCanvasElement.prototype.getContext.
+  const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   const colorCache = new Map();
   const parseColor = (value) => {
     if (!value) return null;
@@ -861,17 +863,24 @@ def _capture_page(
     allow_private: bool,
     max_text: int,
     tooltip_probes: int = TOOLTIP_PROBES,
+    block_resources: Collection[str] = (),
 ) -> Capture:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
     context = browser.new_context(**_context_options(browser, gui_type))
     try:
-        if not allow_private:
+        if not allow_private or block_resources:
 
             def guard(route: Any) -> None:
-                host = urllib.parse.urlparse(route.request.url).hostname or ""
-                if route.request.url.startswith(("http:", "https:")) and not _host_is_public(host):
+                request = route.request
+                host = urllib.parse.urlparse(request.url).hostname or ""
+                private = (
+                    not allow_private
+                    and request.url.startswith(("http:", "https:"))
+                    and not _host_is_public(host)
+                )
+                if private or request.resource_type in block_resources:
                     route.abort("blockedbyclient")
                 else:
                     route.continue_()
@@ -975,6 +984,7 @@ def capture_many(
     headless: bool = True,
     max_text: int = 200_000,
     tooltip_probes: int = TOOLTIP_PROBES,
+    block_resources: Collection[str] = (),
 ) -> Iterator[Capture | CaptureError]:
     """
     Capture several pages with one browser instance.
@@ -983,9 +993,14 @@ def capture_many(
     tooltip that are hovered per page to detect tooltips rendered by scripts
     (0 disables hovering).
 
+    ``block_resources`` lists Playwright resource types whose requests are
+    aborted, for example ``("image", "media")`` to capture pages without
+    photographs and videos.
+
     Yields a :class:`Capture` per URL, or the :class:`CaptureError` raised for it.
     """
     try:
+        from playwright.sync_api import Error as PlaywrightError
         from playwright.sync_api import sync_playwright
     except ImportError as err:
         from uim.registry import missing_dependency
@@ -1009,9 +1024,12 @@ def capture_many(
                         allow_private,
                         max_text,
                         tooltip_probes,
+                        block_resources,
                     )
                 except (CaptureError, ValidationError) as err:
                     yield CaptureError(str(err))
+                except PlaywrightError as err:  # a page script broke the snapshot, or a crash
+                    yield CaptureError(f"Could not capture {url}: {err.message.splitlines()[0]}")
         finally:
             browser.close()
 
@@ -1031,6 +1049,49 @@ def capture(url: str, gui_type: GUIType | int | str = GUIType.DESKTOP, **kwargs:
     if isinstance(result, CaptureError):
         raise result
     return result
+
+
+def _fetch_robots(url: str, timeout: float) -> tuple[int | None, str]:
+    """Status code and body of ``url`` (redirects followed); the code is None on network errors."""
+    request = urllib.request.Request(url, headers={"User-Agent": "uim-capture"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read(512 * 1024).decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        return err.code, ""
+    except (OSError, ValueError):  # URLError, timeouts, connection resets
+        return None, ""
+
+
+def robots_status(url: str, user_agent: str = "*", timeout: float = 15) -> str:
+    """
+    Check the robots.txt of the host of ``url`` as in RFC 9309.
+
+    Fetches ``<scheme>://<host>/robots.txt`` and returns:
+
+    - ``"allowed"``: the file is missing (4xx response) or permits ``user_agent``
+    - ``"disallowed"``: the file forbids ``user_agent`` to fetch ``url``
+    - ``"unreachable"``: a 5xx response, a network error, or a timeout.
+      RFC 9309 section 2.3.1.4 requires crawlers to assume a complete
+      disallow in this case, so callers should skip the URL.
+
+    Protego matches the rules as RFC 9309 specifies: the longest matching
+    path wins, and paths may contain ``*`` and ``$``.
+    """
+    try:
+        from protego import Protego
+    except ImportError as err:
+        from uim.registry import missing_dependency
+
+        raise missing_dependency(err, "robots.txt checks") from err
+    parts = urllib.parse.urlparse(url)
+    robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
+    status, body = _fetch_robots(robots_url, timeout)
+    if status is None or status >= 500:
+        return "unreachable"
+    if 400 <= status < 500:
+        return "allowed"
+    return "allowed" if Protego.parse(body).can_fetch(url, user_agent) else "disallowed"
 
 
 def url_slug(url: str) -> str:

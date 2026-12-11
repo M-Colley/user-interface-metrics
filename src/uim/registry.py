@@ -38,6 +38,7 @@ _EXTRAS: dict[str, str] = {
     "rapidocr": "segmentation",
     "openvino": "segmentation",
     "playwright": "capture",
+    "protego": "capture",
     "textstat": "text",
 }
 

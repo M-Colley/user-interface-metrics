@@ -1,6 +1,6 @@
 # Metrics reference
 
-UIM provides 41 metrics in 5 categories. This page is generated from the `metadata.json` file of each metric by `scripts/gen_metrics_reference.py`.
+UIM provides 42 metrics in 5 categories. This page is generated from the `metadata.json` file of each metric by `scripts/gen_metrics_reference.py`.
 
 Image metrics need a screenshot. Image + segments metrics also need the GUI element detection, which UIM runs automatically. URL (DOM) metrics analyze the rendered document and need a URL as input. Score ranges of image metrics come from AIM and apply to desktop screenshots only; ranges of DOM metrics follow WCAG 2.2 and apply to both GUI types.
 
@@ -17,7 +17,7 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 | m7 | [Subband entropy](#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
 | m8 | [Feature congestion](#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
 | m9 | [UMSI (Unified Model of Saliency and Importance)](#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
-| m10 | [Color preference](#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m10 | [Color preference](#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m11 | [Static clusters](#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m12 | [Dynamic clusters](#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium | MIT |
 | m13 | [Luminance standard deviation](#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
@@ -27,7 +27,7 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 | m17 | [Distinct values of Hue, Saturation, and Value](#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m18 | [NIMA (Neural IMage Assessment)](#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
 | m19 | [Distinct RGB values per dynamic cluster](#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium | MIT |
-| m20 | [Color harmony](#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | NOASSERTION, no commercial use |
+| m20 | [Color harmony](#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | MIT |
 | m21 | [Grid quality](#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
 | m22 | [White space](#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
 | m23 | [Color blindness](#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast | MIT AND BSD-3-Clause |
@@ -49,6 +49,7 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 | m39 | [Component consistency](#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 | m40 | [Alignment](#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 | m41 | [Abbreviation consistency](#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m42 | [NIMA aesthetics (MobileNet)](#m42-nima-aesthetics-mobilenet) | Aesthetics | Image | desktop, mobile | fast | MIT AND Apache-2.0 |
 
 ## Accessibility
 
@@ -343,6 +344,25 @@ References:
 2. Spehar, B., Clifford, C. W. G., Newell, B. R., and Taylor, R. P. (2003). Universal aesthetic of fractals. Computers & Graphics, 27(5), 813-820. <https://doi.org/10.1016/S0097-8493(03)00154-7>
 3. Canny, J. (1986). A Computational Approach to Edge Detection. IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679-698. <https://doi.org/10.1109/TPAMI.1986.4767851>
 
+### m42 NIMA aesthetics (MobileNet)
+
+The aesthetic quality predicted by a MobileNet NIMA model that idealo trained on photographs (AVA data set): the mean and standard deviation of the predicted distribution of 1 to 10 ratings.
+
+Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
+
+License: MIT AND Apache-2.0.
+
+| Result | Name | Type | Description | Score ranges |
+| --- | --- | --- | --- | --- |
+| m42_0 | NIMA mean score | float |  | bad: 0 to 5.0629 (Poor)<br>normal: 5.063 to 5.5664 (Fair)<br>good: 5.5665 to 10 (Good) |
+| m42_1 | NIMA standard deviation score | float |  | normal: 0 to 1.4806 (Meaningless)<br>normal: 1.4807 to 1.5603 (Meaningless)<br>normal: at least 1.5604 (Meaningless) |
+
+References:
+
+1. Talebi, H. and Milanfar, P. (2018). NIMA: Neural Image Assessment. IEEE Transactions on Image Processing, 27(8), 3998-4011. <https://doi.org/10.1109/TIP.2018.2831899>
+2. Murray, N., Marchesotti, L. and Perronnin, F. (2012). AVA: A Large-Scale Database for Aesthetic Visual Analysis. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2408-2415. <https://doi.org/10.1109/CVPR.2012.6247954>
+3. Lennan, C., Nguyen, H. and Tran, D. (2018). Image Quality Assessment. GitHub repository, Apache-2.0. <https://github.com/idealo/image-quality-assessment>
+
 ## Color Perception
 
 ### m1 PNG file size
@@ -383,15 +403,15 @@ References:
 
 ### m10 Color preference
 
-The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Achromatic pixels map to chromatic entries without empirical basis.
+The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Each pixel maps to the nearest color in CIELAB, computed from the CIE coordinates in Table S1 of the paper. Achromatic pixels map to chromatic entries without empirical basis.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
 
-License: NOASSERTION, no commercial use (WAVE color table from SchlossVRL/ColorConceptAssociations and SchlossVRL/coloremoblues: no license file, all rights reserved).
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
-| m10_0 | Average color preference score across pixels | float |  | bad: 0 to 0.5009 (Poor)<br>normal: 0.501 to 0.6126 (Fair)<br>good: 0.6127 to 1 (Good) |
+| m10_0 | Average color preference score across pixels | float |  | bad: 0 to 0.6711 (Poor)<br>normal: 0.6712 to 0.7168 (Fair)<br>good: 0.7169 to 1 (Good) |
 
 References:
 
@@ -549,7 +569,7 @@ The closest harmonic color scheme and distance to it.
 
 Input: Image. GUI types: desktop, mobile. Speed: slow. Evidence: 3/5. Relevance: 3/5.
 
-License: NOASSERTION, no commercial use (Color harmonization code adapted from tartarskunk/ColorHarmonization: no license file, all rights reserved).
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
