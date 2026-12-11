@@ -7,6 +7,7 @@ it stopped:
 
     python scripts/build_corpus.py select   ROOT --date 2026-12-10
     python scripts/build_corpus.py capture  ROOT --jobs 4 [--retry]
+    python scripts/build_corpus.py robots   ROOT
     python scripts/build_corpus.py evaluate ROOT --jobs 6
     python scripts/build_corpus.py build    ROOT --name tranco-2026-12
 
@@ -16,6 +17,10 @@ capture   checks robots.txt and captures https://<domain>/ at the desktop and
           mobile viewports with the DOM snapshot. --retry captures again the
           pages that failed, did not finish loading, or showed no content,
           and fetches unreachable robots.txt files again.
+robots    checks robots.txt of all sampled domains again and deletes the
+          captures of domains that it now disallows. A domain whose
+          robots.txt is unreachable keeps its earlier status. The changes
+          are listed in ROOT/robots-changes.csv.
 evaluate  runs all metrics on the captures (uim batch reads the DOM snapshots).
 build     excludes pages disallowed by robots.txt, failed captures, pages
           that did not finish loading, HTTP errors, bot-protection challenges,
@@ -25,7 +30,7 @@ build     excludes pages disallowed by robots.txt, failed captures, pages
           src/uim/data/reference/<name>-<viewport>/ and the reason for every
           exclusion to ROOT/exclusions-<viewport>.csv.
 
-robots.txt is read as RFC 9309 specifies. ROOT holds the screenshots and DOM
+robots.txt is read as RFC 9309 specifies (uim.capture.robots_status). ROOT holds the screenshots and DOM
 snapshots. Keep it outside the repository, because the captures of third-party
 sites are not redistributed. The reference data contain the metric values,
 domains, ranks, final URLs and capture dates.
@@ -40,10 +45,8 @@ import functools
 import io
 import json
 import re
-import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.robotparser
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -110,23 +113,11 @@ def select(root: Path, date: str, per_band: int, seed: int) -> None:
     print(f"Selected {sum(len(p) for p in parts)} domains from Tranco list {list_id}")
 
 
-def robots_status(domain: str, timeout: float = 15) -> str:
-    """
-    Whether robots.txt allows any agent to fetch the home page of ``domain``.
+def _robots_status(domain: str, timeout: float = 15) -> str:
+    """robots.txt status of the home page of ``domain``, see uim.capture.robots_status."""
+    from uim.capture import robots_status
 
-    Follows RFC 9309: a 4xx response means no restrictions; a 5xx response or a
-    network error means complete disallow. Returns "allowed", "disallowed", or
-    "unreachable".
-    """
-    try:
-        text = _fetch(f"https://{domain}/robots.txt", timeout).decode("utf-8", "replace")
-    except urllib.error.HTTPError as err:
-        return "allowed" if 400 <= err.code < 500 else "unreachable"
-    except (OSError, ValueError):
-        return "unreachable"
-    parser = urllib.robotparser.RobotFileParser()
-    parser.parse(text.splitlines())
-    return "allowed" if parser.can_fetch("*", f"https://{domain}/") else "disallowed"
+    return robots_status(f"https://{domain}/", timeout=timeout)
 
 
 def _robots(root: Path, domains: list[str], recheck: bool = False) -> dict[str, str]:
@@ -135,11 +126,35 @@ def _robots(root: Path, domains: list[str], recheck: bool = False) -> dict[str, 
     status = dict(zip(done["domain"], done["robots"], strict=True))
     todo = [d for d in domains if d not in status or (recheck and status[d] == "unreachable")]
     with ThreadPoolExecutor(16) as pool:
-        check = functools.partial(robots_status, timeout=30 if recheck else 15)
+        check = functools.partial(_robots_status, timeout=30 if recheck else 15)
         status.update(zip(todo, pool.map(check, todo), strict=True))
     table = pd.DataFrame({"domain": list(status), "robots": list(status.values())})
     table.to_csv(path, index=False, lineterminator="\n")
     return status
+
+
+def recheck_robots(root: Path) -> None:
+    """Check robots.txt of all sampled domains again, see the module docstring."""
+    path = root / "robots.csv"
+    before = dict(pd.read_csv(path).itertuples(index=False, name=None))
+    with ThreadPoolExecutor(16) as pool:
+        now = dict(zip(before, pool.map(_robots_status, before), strict=True))
+    after = {d: before[d] if s == "unreachable" else s for d, s in now.items()}
+    changes = pd.DataFrame(
+        [(d, before[d], s) for d, s in after.items() if s != before[d]],
+        columns=["domain", "before", "after"],
+    )
+    changes.to_csv(root / "robots-changes.csv", index=False, lineterminator="\n")
+    pd.DataFrame({"domain": list(after), "robots": list(after.values())}).to_csv(
+        path, index=False, lineterminator="\n"
+    )
+    sites = pd.read_csv(root / "sites.csv")
+    lost = sites[sites["domain"].isin(changes.loc[changes["after"] == "disallowed", "domain"])]
+    for viewport in VIEWPORTS:
+        for suffix in (".png", ".json", "_dom.json"):
+            for f in _files(lost, root / viewport, suffix):
+                f.unlink(missing_ok=True)
+    print(changes.groupby(["before", "after"]).size().to_string() if len(changes) else "no changes")
 
 
 def _capture_chunk(root: str, viewport: str, sites: list[tuple[int, str]]) -> int:
@@ -413,7 +428,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = parser.add_subparsers(dest="step", required=True)
-    for step in ("select", "capture", "evaluate", "build"):
+    for step in ("select", "capture", "robots", "evaluate", "build"):
         p = sub.add_parser(step)
         p.add_argument("root", type=Path, help="Folder for the captures (outside the repository)")
         if step == "select":
@@ -431,6 +446,8 @@ def main() -> None:
         select(args.root, args.date, args.per_band, args.seed)
     elif args.step == "capture":
         capture(args.root, args.jobs, args.retry)
+    elif args.step == "robots":
+        recheck_robots(args.root)
     elif args.step == "evaluate":
         evaluate(args.root, args.jobs)
     else:
