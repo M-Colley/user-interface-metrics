@@ -32,7 +32,7 @@ The `execute` message keeps its fields `input`, `url`, `data`, `filename`, and `
 
 ## Changes in results
 
-- m1 measures a canonical PNG encoding (RGB, Pillow, zlib compression level 6). On the test screenshots, it is 10 % to 23 % lower than in AIM 2, which measured the uploaded file. Sizes vary between zlib builds and processors by up to 1.7 %.
+- m1 measures a canonical PNG encoding (RGB, libpng filter heuristic, libdeflate compression level 6). On the test screenshots, it is 15 % to 24 % lower than in AIM 2, which measured the uploaded file. The size is identical on all platforms.
 - m5 and m6 return 0 for images whose edge count does not change between thresholds, as AIM 2 did under NumPy 1. The AIM 2 code returns NaN for these images under NumPy 2.
 - m7 and m8 change by at most 1.3e-4 relative, because they use the constants of the original MATLAB implementation.
 - m12 counts one cluster less where AIM 2 counted the seed color twice (2 of 41 test screenshots). It returns 0 for GUIs without a color above the size threshold, where AIM 2 raised an error.

@@ -6,49 +6,49 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 
 ## Overview
 
-| ID | Metric | Category | Input | GUI types | Speed |
-| --- | --- | --- | --- | --- | --- |
-| m1 | [PNG file size](#m1-png-file-size) | Color Perception | Image | desktop, mobile | fast |
-| m2 | [JPEG file size](#m2-jpeg-file-size) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m3 | [Distinct RGB values](#m3-distinct-rgb-values) | Color Perception | Image | desktop, mobile | fast |
-| m4 | [Contour density](#m4-contour-density) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m5 | [Figure-ground contrast](#m5-figure-ground-contrast) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m6 | [Contour congestion](#m6-contour-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m7 | [Subband entropy](#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m8 | [Feature congestion](#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium |
-| m9 | [UMSI (Unified Model of Saliency and Importance)](#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium |
-| m10 | [Color preference](#m10-color-preference) | Color Perception | Image | desktop, mobile | fast |
-| m11 | [Static clusters](#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast |
-| m12 | [Dynamic clusters](#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium |
-| m13 | [Luminance standard deviation](#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m14 | [LAB average and standard deviation](#m14-lab-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m15 | [Colorfulness (Hasler and Süsstrunk)](#m15-colorfulness-hasler-and-susstrunk) | Color Perception | Image | desktop, mobile | fast |
-| m16 | [HSV average and standard deviation](#m16-hsv-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast |
-| m17 | [Distinct values of Hue, Saturation, and Value](#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast |
-| m18 | [NIMA (Neural IMage Assessment)](#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast |
-| m19 | [Distinct RGB values per dynamic cluster](#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium |
-| m20 | [Color harmony](#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow |
-| m21 | [Grid quality](#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast |
-| m22 | [White space](#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast |
-| m23 | [Color blindness](#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast |
-| m24 | [AIM legacy segmentation](#m24-aim-legacy-segmentation) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m25 | [UIED segmentation](#m25-uied-segmentation) | Perceptual Fluency | Image + segments | desktop, mobile | fast |
-| m26 | [Mirror symmetry (contour pixel)](#m26-mirror-symmetry-contour-pixel) | Perceptual Fluency | Image | desktop, mobile | fast |
-| m27 | [Quadtree decomposition](#m27-quadtree-decomposition) | Aesthetics | Image | desktop, mobile | medium |
-| m28 | [Layout aesthetics (Ngo et al.)](#m28-layout-aesthetics-ngo-et-al) | Aesthetics | Image + segments | desktop, mobile | fast |
-| m29 | [Fractal dimension](#m29-fractal-dimension) | Aesthetics | Image | desktop, mobile | fast |
-| m30 | [MD-EAM (Multi-Duration Element Attention Model)](#m30-md-eam-multi-duration-element-attention-model) | Perceptual Fluency | Image | desktop | medium |
-| m31 | [Text contrast (image-based)](#m31-text-contrast-image-based) | Accessibility | Image + segments | desktop, mobile | fast |
-| m32 | [Target size](#m32-target-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m33 | [Text size](#m33-text-size) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m34 | [Mobile viewport and reflow](#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast |
-| m35 | [Readability](#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m36 | [Text contrast (DOM-based)](#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m37 | [Icons](#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m38 | [Use of color](#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast |
-| m39 | [Component consistency](#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
-| m40 | [Alignment](#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast |
-| m41 | [Abbreviation consistency](#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast |
+| ID | Metric | Category | Input | GUI types | Speed | License |
+| --- | --- | --- | --- | --- | --- | --- |
+| m1 | [PNG file size](#m1-png-file-size) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m2 | [JPEG file size](#m2-jpeg-file-size) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m3 | [Distinct RGB values](#m3-distinct-rgb-values) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m4 | [Contour density](#m4-contour-density) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m5 | [Figure-ground contrast](#m5-figure-ground-contrast) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m6 | [Contour congestion](#m6-contour-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m7 | [Subband entropy](#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m8 | [Feature congestion](#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
+| m9 | [UMSI (Unified Model of Saliency and Importance)](#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
+| m10 | [Color preference](#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m11 | [Static clusters](#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m12 | [Dynamic clusters](#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium | MIT |
+| m13 | [Luminance standard deviation](#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m14 | [LAB average and standard deviation](#m14-lab-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m15 | [Colorfulness (Hasler and Süsstrunk)](#m15-colorfulness-hasler-and-susstrunk) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m16 | [HSV average and standard deviation](#m16-hsv-average-and-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m17 | [Distinct values of Hue, Saturation, and Value](#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast | MIT |
+| m18 | [NIMA (Neural IMage Assessment)](#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m19 | [Distinct RGB values per dynamic cluster](#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium | MIT |
+| m20 | [Color harmony](#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | NOASSERTION, no commercial use |
+| m21 | [Grid quality](#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
+| m22 | [White space](#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
+| m23 | [Color blindness](#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast | MIT AND BSD-3-Clause |
+| m24 | [AIM legacy segmentation](#m24-aim-legacy-segmentation) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m25 | [UIED segmentation](#m25-uied-segmentation) | Perceptual Fluency | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m26 | [Mirror symmetry (contour pixel)](#m26-mirror-symmetry-contour-pixel) | Perceptual Fluency | Image | desktop, mobile | fast | MIT |
+| m27 | [Quadtree decomposition](#m27-quadtree-decomposition) | Aesthetics | Image | desktop, mobile | medium | MIT |
+| m28 | [Layout aesthetics (Ngo et al.)](#m28-layout-aesthetics-ngo-et-al) | Aesthetics | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m29 | [Fractal dimension](#m29-fractal-dimension) | Aesthetics | Image | desktop, mobile | fast | MIT |
+| m30 | [MD-EAM (Multi-Duration Element Attention Model)](#m30-md-eam-multi-duration-element-attention-model) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
+| m31 | [Text contrast (image-based)](#m31-text-contrast-image-based) | Accessibility | Image + segments | desktop, mobile | fast | MIT AND Apache-2.0 |
+| m32 | [Target size](#m32-target-size) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m33 | [Text size](#m33-text-size) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m34 | [Mobile viewport and reflow](#m34-mobile-viewport-and-reflow) | Accessibility | URL (DOM) | mobile | fast | MIT |
+| m35 | [Readability](#m35-readability) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m36 | [Text contrast (DOM-based)](#m36-text-contrast-dom-based) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m37 | [Icons](#m37-icons) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m38 | [Use of color](#m38-use-of-color) | Accessibility | URL (DOM) | desktop, mobile | fast | MIT |
+| m39 | [Component consistency](#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m40 | [Alignment](#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m41 | [Abbreviation consistency](#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 
 ## Accessibility
 
@@ -57,6 +57,8 @@ Image metrics need a screenshot. Image + segments metrics also need the GUI elem
 A physiologically-based model for simulation of color vision deficiency.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 5/5.
+
+License: MIT AND BSD-3-Clause.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -73,6 +75,8 @@ References:
 Contrast ratio between text and background of each text element, estimated from the screenshot pixels, and the shares of text elements below the WCAG 2.2 AA thresholds of 4.5:1 and 3:1 (Success Criterion 1.4.3).
 
 Input: Image + segments. GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 5/5.
+
+License: MIT AND Apache-2.0.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -92,6 +96,8 @@ References:
 Size and spacing of interactive targets in the first viewport, checked against WCAG 2.2 Success Criteria 2.5.8 (AA, 24 x 24 CSS px with spacing exception) and 2.5.5 (AAA, 44 x 44 CSS px).
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 5/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -113,6 +119,8 @@ Computed font size of the visible text in the first viewport, weighted by the nu
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 4/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m33_0 | Median font size | float | Median computed font size in CSS px, weighted by characters. | bad: 0 to 11.99 (Small (below 12 px))<br>normal: 12 to 15.99 (Medium (12 to 16 px))<br>good: at least 16 (16 px or larger) |
@@ -132,6 +140,8 @@ Whether the page declares a device-width viewport, scrolls horizontally at 390 C
 
 Input: URL (DOM). GUI types: mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m34_0 | Viewport set to device width | int | 1 if a viewport meta element declares width=device-width. | bad: 0 (Missing)<br>good: 1 (Present) |
@@ -148,6 +158,8 @@ References:
 Flesch Reading Ease and Flesch-Kincaid grade level of the prose on English pages with at least 100 words of prose. Prose is text in paragraphs, list items, block quotes, definitions, and figure captions that ends with sentence punctuation.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -166,6 +178,8 @@ References:
 Contrast ratio between visible text and its rendered background in the first viewport, checked against WCAG 2.2 Success Criteria 1.4.3 (AA) and 1.4.6 (AAA).
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 5/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -186,6 +200,8 @@ References:
 Accessible names, tooltips, contrast, complexity, and naming consistency of icons and icon-only controls, computed from the DOM snapshot and the screenshot.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -218,6 +234,8 @@ Checks whether inline links and state indicators (current, selected, pressed) di
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m38_0 | Links in text | int | Inline links inside running text. |  |
@@ -242,6 +260,8 @@ The predicted technical and aesthetic qualities of images.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
+License: NOASSERTION, no commercial use (NIMA weights from delldu/ImageNima: no license file, all rights reserved).
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m18_0 | NIMA mean score | float |  | bad: 0 to 4.728 (Poor)<br>normal: 4.729 to 5.8193 (Fair)<br>good: 5.8194 to 10 (Good) |
@@ -256,6 +276,8 @@ References:
 Balance, symmetry, and equilibrium of the leaves of a color-entropy quadtree decomposition, and the number of leaves as an indicator of visual complexity.
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -277,6 +299,8 @@ References:
 The 14 layout aesthetics measures of Ngo et al. (2003), with the equations of Ngo et al. (2000) and Ngo and Byrne (2001), computed from the bounding boxes of the top-level UI elements. All values are in [0, 1]; higher values are more aesthetic according to the model.
 
 Input: Image + segments. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
+
+License: MIT AND Apache-2.0.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -307,6 +331,8 @@ Box-counting dimension of the Canny contour map: least-squares slope of log N(s)
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m29_0 | Fractal dimension | float | Box-counting dimension of the contour map: 0 for isolated points, 1 for straight lines, up to 2 for contours that fill the image. |  |
@@ -321,9 +347,11 @@ References:
 
 ### m1 PNG file size
 
-The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel). Sizes vary between zlib builds and processors, by up to 1.7 % on the test screenshots.
+The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel). The encoding uses fixed PNG filters and libdeflate, so the size is identical on all platforms.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 1/5. Relevance: 2/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -341,6 +369,8 @@ The number of distinct values in the RGB color space after color reduction; only
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m3_0 | Number of distinct RGB values | int |  | good: 0 to 2713 (Colorless)<br>normal: 2714 to 9763 (Fair)<br>bad: at least 9764 (Colorful) |
@@ -357,6 +387,8 @@ The mean of a mapping of pixel colors to min-max scaled mean color preference ra
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
 
+License: NOASSERTION, no commercial use (WAVE color table from SchlossVRL/ColorConceptAssociations and SchlossVRL/coloremoblues: no license file, all rights reserved).
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m10_0 | Average color preference score across pixels | float |  | bad: 0 to 0.5009 (Poor)<br>normal: 0.501 to 0.6126 (Fair)<br>good: 0.6127 to 1 (Good) |
@@ -370,6 +402,8 @@ References:
 The number of static color clusters, that is, occupied cells of a 32 x 32 x 32 grid over the RGB color space; only cells with more than five pixels are counted.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -387,6 +421,8 @@ The number of dynamic color clusters after color reduction; only RGB values cove
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m12_0 | Number of dynamic color clusters | int |  | good: 0 to 132 (Colorless)<br>normal: 133 to 443 (Fair)<br>bad: at least 444 (Colorful) |
@@ -403,6 +439,8 @@ The standard deviation of pixel luminance.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m13_0 | Luminance standard deviation | float |  | normal: 0 to 56.4449 (Low)<br>normal: 56.445 to 85.9416 (Medium)<br>normal: at least 85.9417 (High) |
@@ -416,6 +454,8 @@ References:
 LAB color space average and standard deviation.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -436,6 +476,8 @@ The colorfulness in natural images.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m15_0 | Colorfulness | float |  | normal: 0 to 26.0989 (Less colorful)<br>normal: 26.099 to 54.1463 (Fair)<br>normal: at least 54.1464 (More colorful) |
@@ -449,6 +491,8 @@ References:
 HSV color space average and standard deviation.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -468,6 +512,8 @@ The number of distinct values of Hue, Saturation, and Value in the HSV color spa
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m17_0 | Number of distinct Hue values | int |  | normal: 1 to 29 (Meaningless)<br>normal: 30 to 76 (Meaningless)<br>normal: 77 to 255 (Meaningless) |
@@ -486,6 +532,8 @@ The ratio of distinct RGB values to the number of dynamic clusters (m12). None f
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m19_0 | Ratio of distinct RGB values to the number of dynamic clusters | float |  | normal: 0 to 12.2146 (Low color depth)<br>normal: 12.2147 to 18.5563 (Fair)<br>normal: at least 18.5564 (High color depth) |
@@ -500,6 +548,8 @@ References:
 The closest harmonic color scheme and distance to it.
 
 Input: Image. GUI types: desktop, mobile. Speed: slow. Evidence: 3/5. Relevance: 3/5.
+
+License: NOASSERTION, no commercial use (Color harmonization code adapted from tartarskunk/ColorHarmonization: no license file, all rights reserved).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -519,6 +569,8 @@ The file size (in bytes) of an image, saved in the JPEG format (image quality 70
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m2_0 | JPEG file size in bytes | int |  | good: 0 to 84198 (Small)<br>normal: 84199 to 129989 (Fair)<br>bad: at least 129990 (Large) |
@@ -537,6 +589,8 @@ The ratio of contour pixels to all pixels.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 4/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m4_0 | Contour density | float |  | good: 0 to 0.0296 (Sparse)<br>normal: 0.0297 to 0.0494 (Fair)<br>bad: 0.0495 to 1 (Dense) |
@@ -553,6 +607,8 @@ References:
 The difference in color or luminance between two adjacent areas.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 4/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -573,6 +629,8 @@ The mental effort needed to differentiate spatially proximal lines.
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m6_0 | Contour congestion | float |  | good: 0 to 0.6033 (Sparse)<br>normal: 0.6034 to 0.7112 (Fair)<br>bad: 0.7113 to 1 (Congested) |
@@ -592,6 +650,8 @@ Measure the efficiency with which the image can be encoded while maintaining per
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m7_0 | Subband entropy | float |  | good: 0 to 2.7153 (Good)<br>normal: 2.7154 to 3.4693 (Fair)<br>bad: at least 3.4694 (Poor) |
@@ -608,6 +668,8 @@ References:
 This feature congestion measure of clutter makes use of extensive modeling of what makes items in a display visually salient.
 
 Input: Image. GUI types: desktop, mobile. Speed: medium. Evidence: 3/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -628,6 +690,8 @@ The predicted human attention on different design classes and natural images, vi
 
 Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
 
+License: NOASSERTION, no commercial use (UMSI code and weights from diviz-mit/predimportance-public: non-commercial research use only, custom license of MIT and Adobe).
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m9_0 | UMSI prediction heatmap | b64 |  |  |
@@ -642,6 +706,8 @@ References:
 Grid quality indicates the internal alignment of the various components or identifiable regions of the GUI with respect to each other.
 
 Input: Image + segments. GUI types: desktop. Speed: fast. Evidence: 4/5. Relevance: 4/5.
+
+License: MIT AND Apache-2.0.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -667,6 +733,8 @@ The proportion of white space.
 
 Input: Image + segments. GUI types: desktop. Speed: fast. Evidence: 2/5. Relevance: 4/5.
 
+License: MIT AND Apache-2.0.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m22_0 | White space | float |  | normal: 0 to 0.3402 (Meaningless)<br>normal: 0.3403 to 0.6366 (Meaningless)<br>normal: 0.6367 to 1 (Meaningless) |
@@ -680,6 +748,8 @@ References:
 A GUI element detection tool based on computer vision.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -695,6 +765,8 @@ A GUI element detection toolkit that leverages old-fashioned computer vision alg
 
 Input: Image + segments. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 3/5.
 
+License: MIT AND Apache-2.0.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m25_0 | UIED segmented image | b64 |  |  |
@@ -709,6 +781,8 @@ References:
 Share of contour key pixels with a counterpart at the mirrored position across the central vertical axis and across the central horizontal axis, and their mean relative to the share expected by chance.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 3/5. Relevance: 2/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -727,6 +801,8 @@ References:
 The predicted human attention at three viewing durations (0.5, 3, and 5 seconds), visualized as heatmaps and heatmap overlays.
 
 Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
+
+License: NOASSERTION, no commercial use (MD-EAM code and weights from diviz-mit/multiduration-saliency: no license file, all rights reserved).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -748,6 +824,8 @@ References:
 Number of distinct button heights, form field heights, and button corner radii, button labels that appear with different sizes, and near-duplicate heights less than 15 % apart. The limits are UIM conventions without empirical validation.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -776,6 +854,8 @@ Layout complexity (Bonsiepe, 1968), number of distinct left edges, and share of 
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 1/5. Relevance: 3/5.
 
+License: MIT.
+
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
 | m40_0 | Layout boxes | int | Layout boxes in the first viewport. |  |
@@ -797,6 +877,8 @@ References:
 Finds terms that the page abbreviates in one place and writes in full in another place, and groups that mix abbreviated and full labels. Reads the labels of controls, navigation, and headings. Links in running text or directly in the main landmark and texts of more than 6 words are skipped. English pages only.
 
 Input: URL (DOM). GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 3/5.
+
+License: MIT.
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |

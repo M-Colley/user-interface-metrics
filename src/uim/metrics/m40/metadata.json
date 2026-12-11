@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Bonsiepe, G. (1968). A Method of Quantifying Order in Typographic Design. Journal of Typographic Research, 2(3), 203-220.",

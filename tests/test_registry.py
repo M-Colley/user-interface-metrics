@@ -7,6 +7,7 @@ import json
 import pytest
 
 from uim import registry
+from uim.exceptions import ValidationError
 
 CATEGORIES = {c["name"] for c in registry.categories()}
 # Built-in metrics; installed add-ons have their own tests
@@ -31,6 +32,11 @@ def test_metadata_schema(spec):
     assert isinstance(meta["segmentation_required"], bool)
     assert isinstance(meta["dom_required"], bool)
     assert set(meta["gui_types"]) <= {"desktop", "mobile"} and meta["gui_types"]
+    lic = meta["license"]
+    assert lic["spdx"] and isinstance(lic["commercial_use"], bool)
+    assert set(lic) <= {"spdx", "commercial_use", "note"}
+    if not lic["commercial_use"]:
+        assert lic["note"], "a restricted metric names the restricted component and its source"
     assert meta["references"], "every metric cites at least one reference"
     for ref in meta["references"]:
         assert ref["citation"]
@@ -48,6 +54,33 @@ def test_resolve_metrics():
     assert len(registry.resolve_metrics("all")) == len(registry.list_metrics())
     with pytest.raises(KeyError):
         registry.resolve_metrics(["m999"])
+
+
+RESTRICTED = {"m9", "m10", "m18", "m20", "m30"}
+
+
+def test_commercial_use_filter():
+    allowed = registry.list_metrics(commercial_only=True)
+    assert {s.id for s in SPECS} - {s.id for s in allowed} == RESTRICTED
+    assert all(s.commercial_use for s in allowed)
+    assert [s.id for s in registry.resolve_metrics(None, commercial_only=True)] == [
+        s.id for s in allowed
+    ]
+    assert [s.id for s in registry.resolve_metrics("all", commercial_only=True)] == [
+        s.id for s in allowed
+    ]
+    assert [s.id for s in registry.resolve_metrics("m1,m4", commercial_only=True)] == ["m1", "m4"]
+
+
+def test_explicit_restricted_metric_is_refused():
+    with pytest.raises(ValidationError, match="m9"):
+        registry.resolve_metrics("m1,m9", commercial_only=True)
+    assert [s.id for s in registry.resolve_metrics("m1,m9")] == ["m1", "m9"]
+
+
+def test_metric_without_license_is_not_allowed():
+    spec = registry.MetricSpec("x.y", "x.y", {"id": "x.y"})
+    assert spec.license == {} and not spec.commercial_use
 
 
 def test_categories_cover_all_metrics():

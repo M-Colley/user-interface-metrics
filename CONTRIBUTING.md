@@ -46,8 +46,11 @@ npm run build
     | `speed` | 0 (slow), 1 (medium), or 2 (fast) |
     | `segmentation_required`, `dom_required` | Inputs the metric needs |
     | `gui_types` | `desktop`, `mobile`, or both |
+    | `license` | License of the code, models, and data the metric uses, as an object (see below) |
     | `references` | Citations with `citation`, `url`, and `doi` |
     | `results` | One entry per returned value with `id` (`m<N>_<index>`), `index`, `type` (`int`, `float`, or `b64` for images), `name`, `description`, and optional `scores` |
+
+    The `license` object has the fields `spdx`, `commercial_use`, and `note`. `spdx` is the SPDX expression that covers all components of the metric, for example `MIT AND Apache-2.0`, or `NOASSERTION` if a component has a custom license or none. `commercial_use` is `true` if the licenses of all components allow commercial use. It is `false` if one component is non-commercial or unlicensed, because code without a license is all rights reserved. `note` is required when `commercial_use` is `false` and names the restricted component and its source. Record every third-party component in `THIRD_PARTY_NOTICES.md`.
 
 5. Add `tests/metrics/test_m<N>.py` with expected values for the shared test images in `tests/data`. State in the test how the expected values were obtained, for example from an independent implementation or from the original publication.
 6. Run `python scripts/gen_metrics_reference.py` and commit the updated `docs/metrics.md` and `README.md`.
@@ -61,7 +64,7 @@ An add-on package can provide metrics that need large dependencies or models. It
 biomech = "uim_biomech.uim_metrics"
 ```
 
-UIM finds the metrics of every installed package with such an entry point. The entry point name is the name of the add-on and matches `[a-z][a-z0-9_]*`. Each metric is a folder of the registered package with the layout of a built-in metric: `metadata.json` and `<folder>_<name>.py` with a `Metric` class. The folder name matches the same pattern. The metric ID is `<add-on>.<folder>`, for example `biomech.reach`. Its results have the IDs `biomech.reach_0`, `biomech.reach_1`, and so on. The `id` fields in `metadata.json` use these IDs. A `categories.json` in the registered package adds categories with `name` and `icon`.
+UIM finds the metrics of every installed package with such an entry point. The entry point name is the name of the add-on and matches `[a-z][a-z0-9_]*`. Each metric is a folder of the registered package with the layout of a built-in metric: `metadata.json` and `<folder>_<name>.py` with a `Metric` class. The folder name matches the same pattern. The metric ID is `<add-on>.<folder>`, for example `biomech.reach`. Its results have the IDs `biomech.reach_0`, `biomech.reach_1`, and so on. The `id` fields in `metadata.json` use these IDs. A `categories.json` in the registered package adds categories with `name` and `icon`. The `metadata.json` of an add-on metric has the same `license` object as a built-in metric. UIM treats an add-on metric without a `license` object as not allowed for commercial use, so `--commercial-only` excludes it.
 
 UIM lists the metrics of add-ons after the built-in metrics. Reports record the name and version of each add-on. `uim metrics` lists metrics without importing their implementations, so importing the registered package must not load heavy dependencies. UIM skips an add-on that fails to load and issues a warning.
 

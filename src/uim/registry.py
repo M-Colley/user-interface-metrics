@@ -21,7 +21,7 @@ from importlib.resources.abc import Traversable
 from typing import Any
 
 from uim.common.constants import GUIType
-from uim.exceptions import MissingDependencyError, UnknownMetricError
+from uim.exceptions import MissingDependencyError, UnknownMetricError, ValidationError
 
 ENTRY_POINT_GROUP = "uim.metrics"
 
@@ -87,6 +87,19 @@ class MetricSpec:
     @property
     def gui_types(self) -> tuple[GUIType, ...]:
         return tuple(GUIType.parse(t) for t in self.metadata.get("gui_types", ["desktop"]))
+
+    @property
+    def license(self) -> dict[str, Any]:
+        """License entry of ``metadata.json`` (``spdx``, ``commercial_use``, optional ``note``)."""
+        return self.metadata.get("license") or {}
+
+    @property
+    def commercial_use(self) -> bool:
+        """True if the licenses of the code and models of the metric allow commercial use.
+
+        A metric without a license entry counts as not allowed.
+        """
+        return self.license.get("commercial_use") is True
 
     @property
     def results(self) -> list[dict[str, Any]]:
@@ -250,8 +263,13 @@ def list_metrics(
     category: str | None = None,
     gui_type: GUIType | int | str | None = None,
     include_dom: bool = True,
+    commercial_only: bool = False,
 ) -> list[MetricSpec]:
-    """List metrics, optionally filtered by category, GUI type, and DOM requirement."""
+    """
+    List metrics, optionally filtered by category, GUI type, and DOM requirement.
+
+    With ``commercial_only``, only metrics whose licenses allow commercial use remain.
+    """
     specs = list(_registry().values())
     if category is not None:
         specs = [s for s in specs if s.category.lower() == category.lower()]
@@ -260,6 +278,8 @@ def list_metrics(
         specs = [s for s in specs if s.supports(gt)]
     if not include_dom:
         specs = [s for s in specs if not s.dom_required]
+    if commercial_only:
+        specs = [s for s in specs if s.commercial_use]
     return specs
 
 
@@ -273,19 +293,34 @@ def get_metric(metric_id: str) -> MetricSpec:
         ) from None
 
 
-def resolve_metrics(selection: str | Iterable[str] | None) -> list[MetricSpec]:
+def resolve_metrics(
+    selection: str | Iterable[str] | None, commercial_only: bool = False
+) -> list[MetricSpec]:
     """
     Resolve a metric selection.
 
     Accepts ``None`` or ``"all"`` (every metric), a comma-separated string
     such as ``"m1,m4,m21"``, or an iterable of ids. Duplicates are removed and
     registry order is kept.
+
+    With ``commercial_only``, ``None`` and ``"all"`` select only metrics whose licenses
+    allow commercial use. An explicit selection that contains a restricted metric raises
+    :class:`~uim.exceptions.ValidationError`.
     """
     if selection is None or (isinstance(selection, str) and selection.strip().lower() == "all"):
-        return list(_registry().values())
+        return [s for s in _registry().values() if s.commercial_use or not commercial_only]
     ids = selection.split(",") if isinstance(selection, str) else list(selection)
     wanted = {get_metric(i).id for i in ids if i.strip()}
-    return [s for s in _registry().values() if s.id in wanted]
+    chosen = [s for s in _registry().values() if s.id in wanted]
+    restricted = [s for s in chosen if commercial_only and not s.commercial_use]
+    if restricted:
+        raise ValidationError(
+            "Metrics without a commercial-use license: "
+            + ", ".join(
+                f"{s.id} ({s.license.get('note') or 'no license information'})" for s in restricted
+            )
+        )
+    return chosen
 
 
 @functools.cache

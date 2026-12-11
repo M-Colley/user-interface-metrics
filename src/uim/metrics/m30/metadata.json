@@ -11,6 +11,11 @@
   "gui_types": [
     "desktop"
   ],
+  "license": {
+    "spdx": "NOASSERTION",
+    "commercial_use": false,
+    "note": "MD-EAM code and weights from diviz-mit/multiduration-saliency: no license file, all rights reserved."
+  },
   "references": [
     {
       "citation": "Wang, Y., Bâce, M., and Bulling, A. (2023). Scanpath Prediction on Information Visualisations. IEEE Transactions on Visualization and Computer Graphics, 1-15.",

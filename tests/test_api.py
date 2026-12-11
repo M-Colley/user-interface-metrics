@@ -39,6 +39,13 @@ def test_all_selection_runs_only_applicable_metrics():
     assert all(not mr.skipped for mr in report.metrics.values())
 
 
+def test_commercial_only_selects_allowed_metrics():
+    report = uim.evaluate(IMAGE, metrics="m1,m4", commercial_only=True)
+    assert list(report.metrics) == ["m1", "m4"]
+    with pytest.raises(ValidationError, match="m9"):
+        uim.evaluate(IMAGE, metrics="m1,m9", commercial_only=True)
+
+
 def test_mobile_normalisation():
     from PIL import Image
 
