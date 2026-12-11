@@ -19,7 +19,7 @@ import pathlib
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -28,6 +28,9 @@ from uim.common import image_utils
 from uim.common.constants import GUIType
 from uim.environment import environment
 from uim.exceptions import ValidationError
+
+if TYPE_CHECKING:
+    from uim.standards import StandardsConfig, StandardsReport
 
 log = logging.getLogger(__name__)
 
@@ -114,10 +117,12 @@ class Evaluation:
     uim_version: str = ""
     environment: dict[str, Any] = field(default_factory=dict)
     reference_dataset: str | None = None
+    # Results of the domain standards checks, if a configuration was given
+    standards: "StandardsReport | None" = None
 
     def to_dict(self, include_images: bool = False) -> dict[str, Any]:
         """JSON-serializable representation. Images are omitted unless requested."""
-        return {
+        data: dict[str, Any] = {
             "uim_version": self.uim_version,
             "environment": self.environment,
             "started_at": self.started_at,
@@ -129,6 +134,9 @@ class Evaluation:
             "image": self.image if include_images else None,
             "metrics": {k: v.to_dict(include_images) for k, v in self.metrics.items()},
         }
+        if self.standards is not None:
+            data["standards"] = self.standards.to_dict()
+        return data
 
     def to_record(self) -> dict[str, Any]:
         """Flat mapping of numeric result ids to values (one row of a results table)."""
@@ -316,6 +324,7 @@ def evaluate(
     raise_errors: bool = False,
     commercial_only: bool = False,
     reference: str | None = None,
+    standards: "StandardsConfig | dict[str, Any] | str | pathlib.Path | None" = None,
 ) -> Evaluation:
     """
     Evaluate a GUI against UIM metrics.
@@ -340,6 +349,10 @@ def evaluate(
         reference: Reference dataset for percentiles (see :func:`uim.reference.available_datasets`).
             ``None`` selects the default of the GUI type, or no percentiles if none is available.
             An unknown name raises :class:`ValidationError`.
+        standards: Configuration of the domain standards checks (a
+            :class:`uim.standards.StandardsConfig`, mapping, or TOML or JSON file). The
+            results are in :attr:`Evaluation.standards`. A URL capture then collects the
+            ``standards`` section of the DOM snapshot.
 
     Returns:
         :class:`Evaluation` with one :class:`MetricResult` per selected metric
@@ -352,14 +365,23 @@ def evaluate(
     )
     specs = registry.resolve_metrics(metrics, commercial_only=commercial_only)
     dataset = resolve_reference(reference, gt)
+    standards_config = None
+    if standards is not None:
+        from uim.standards import resolve_config
+
+        standards_config = resolve_config(standards)
+    wants_standards = standards_config is not None and standards_config.enabled
 
     if image is None:
         if url is None:
             raise ValidationError("Provide an image or a URL")
         from uim.capture import capture
 
-        needs_dom = dom is None and any(s.dom_required for s in specs)
-        captured = capture(url, gui_type=gt, collect_dom=needs_dom, **(capture_options or {}))
+        needs_dom = dom is None and (wants_standards or any(s.dom_required for s in specs))
+        options = dict(capture_options or {})
+        if wants_standards and dom is None:
+            options["collect_standards"] = True
+        captured = capture(url, gui_type=gt, collect_dom=needs_dom, **options)
         image_b64 = captured.image
         dom = dom if dom is not None else captured.dom
     else:
@@ -392,6 +414,11 @@ def evaluate(
             on_result(mr)
 
     ordered = {s.id: results[s.id] for s in specs if s.id in results}
+    standards_report = None
+    if standards_config is not None:
+        from uim.standards import check
+
+        standards_report = check(dom, standards_config)
     return Evaluation(
         image=image_b64,
         gui_type=gt,
@@ -405,4 +432,5 @@ def evaluate(
         uim_version=_version(),
         environment=environment(),
         reference_dataset=dataset,
+        standards=standards_report,
     )

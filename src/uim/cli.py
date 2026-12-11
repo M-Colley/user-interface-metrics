@@ -5,6 +5,8 @@ Command-line interface.
     uim evaluate shot.png -m m1,m4   evaluate a screenshot
     uim evaluate https://example.org --gui-type mobile -o report.json
     uim capture https://example.org -o shots/ --dom
+    uim rules --domain medical       list domain standards rules
+    uim check page_dom.json --domain medical --param medical.brackets:scope=.med
     uim batch shots/ -o results/ --jobs 4 --plot
     uim serve                        start the web application
     uim download-models              fetch deep learning weights
@@ -13,11 +15,14 @@ Command-line interface.
 import json
 import logging
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
 from uim import __version__
+
+if TYPE_CHECKING:
+    from uim.standards import StandardsReport
 
 app = typer.Typer(
     name="uim",
@@ -58,6 +63,58 @@ ProbesOpt = Annotated[
         "tooltips (0 disables)."
     ),
 ]
+
+
+StandardsOpt = Annotated[
+    Path | None,
+    typer.Option(
+        "--standards",
+        help="TOML or JSON file that selects domain standards rules (see 'uim rules').",
+    ),
+]
+
+_STATUS_COLORS = {
+    "pass": typer.colors.GREEN,
+    "fail": typer.colors.RED,
+    "review": typer.colors.YELLOW,
+    "error": typer.colors.RED,
+}
+
+
+def _parse_param(text: str) -> tuple[str, str, object]:
+    """RULE:KEY=VALUE, where VALUE is JSON if it parses as JSON and a string otherwise."""
+    rule, sep, rest = text.partition(":")
+    key, eq, raw = rest.partition("=")
+    if not (sep and eq and rule.strip() and key.strip()):
+        raise typer.BadParameter(f"expected RULE:KEY=VALUE, got {text!r}", param_hint="--param")
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        value = raw
+    return rule.strip(), key.strip(), value
+
+
+def _print_standards(report: "StandardsReport", limit: int) -> None:
+    width = max((len(k) for k in report.results), default=4)
+    for rule_id, r in report.results.items():
+        status = f"{r.status:<14}"
+        typer.secho(f"{status}{rule_id:<{width}}", fg=_STATUS_COLORS.get(r.status), nl=False)
+        if r.status in ("fail", "review"):
+            typer.echo(f"  {r.violation_count} of {r.checked} checked")
+        elif r.message:
+            typer.echo(f"  {r.message}")
+        else:
+            typer.echo(f"  {r.checked} checked")
+        for v in r.violations[:limit]:
+            text = f' "{v.text}"' if v.text else ""
+            typer.echo(f"    {v.locator}{text}: {v.detail}")
+        if r.violation_count > limit:
+            typer.echo(f"    ... {r.violation_count - limit} more (see the JSON report)")
+    s = report.summary()
+    typer.echo(
+        f"Standards: {s['fail']} failed, {s['review']} to review, {s['pass']} passed, "
+        f"{s['not_applicable']} not applicable, {s['error']} errors"
+    )
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -137,6 +194,7 @@ def evaluate(
     tooltip_probes: ProbesOpt = 10,
     commercial_only: CommercialOpt = False,
     reference: ReferenceOpt = None,
+    standards: StandardsOpt = None,
 ) -> None:
     """Evaluate one screenshot or web page."""
     import uim.exceptions
@@ -157,6 +215,7 @@ def evaluate(
                 if is_url
                 else None
             ),
+            standards=standards,
         )
     except uim.exceptions.UIMError as err:
         typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
@@ -173,6 +232,8 @@ def evaluate(
             judgment = f"  {r.label} ({r.judgment})" if r.judgment else ""
             typer.echo(f"{r.id:>7}  {r.name}: {_fmt(r.value)}{pct}{judgment}")
     typer.echo(f"Evaluated {len(report.metrics)} metrics in {report.duration:.1f} s")
+    if report.standards is not None:
+        _print_standards(report.standards, limit=5)
     if output is not None:
         output.write_text(
             json.dumps(report.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8"
@@ -190,6 +251,14 @@ def capture(
     gui_type: GuiTypeOpt = "desktop",
     full_page: Annotated[bool, typer.Option(help="Also save a full-page screenshot.")] = False,
     dom: Annotated[bool, typer.Option(help="Save the DOM snapshot as JSON.")] = False,
+    standards: Annotated[
+        bool,
+        typer.Option(
+            "--standards",
+            help="Add the inputs of the domain standards checks to the DOM snapshot "
+            "(implies --dom).",
+        ),
+    ] = False,
     browser_channel: ChannelOpt = None,
     tooltip_probes: ProbesOpt = 10,
 ) -> None:
@@ -208,7 +277,8 @@ def capture(
             urls,
             gui_type,
             full_page=full_page,
-            collect_dom=dom,
+            collect_dom=dom or standards,
+            collect_standards=standards,
             browser_channel=browser_channel,
             tooltip_probes=tooltip_probes,
         ),
@@ -227,6 +297,137 @@ def capture(
         typer.echo(f"Captured {url} -> {stem}.png")
     if failures:
         raise typer.Exit(1)
+
+
+@app.command()
+def rules(
+    domain: Annotated[
+        list[str] | None, typer.Option("--domain", "-d", help="Show only these domains.")
+    ] = None,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print rules and sources as JSON.")
+    ] = False,
+    commercial_only: CommercialOpt = False,
+) -> None:
+    """List the domain standards rules and the clauses they implement."""
+    from uim import standards as std
+    from uim.exceptions import UIMError
+
+    try:
+        found = std.list_rules(domain or None, commercial_only=commercial_only)
+    except UIMError as err:
+        typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from err
+    if as_json:
+        cited = {c.source for r in found for c in r.citations}
+        data = {
+            "rules": {r.id: r.to_dict() for r in found},
+            "sources": {k: v.to_dict() for k, v in std.sources().items() if k in cited},
+        }
+        typer.echo(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+    width = max((len(r.id) for r in found), default=4)
+    for r in found:
+        flags = [f for f, on in (("advisory", r.advisory), ("needs scope", r.requires_scope)) if on]
+        extra = f"  [{', '.join(flags)}]" if flags else ""
+        clauses = "; ".join(f"{c.source} {c.clause}" for c in r.citations)
+        typer.echo(f"{r.id:<{width}}  {r.title}{extra}")
+        typer.echo(f"{'':<{width}}  {clauses}")
+
+
+@app.command()
+def check(
+    source: Annotated[
+        str,
+        typer.Argument(help="DOM snapshot (JSON from 'uim capture --standards') or http(s) URL."),
+    ],
+    config: Annotated[
+        Path | None, typer.Option("--config", "-c", help="TOML or JSON configuration file.")
+    ] = None,
+    domain: Annotated[
+        list[str] | None, typer.Option("--domain", "-d", help="Run all rules of a domain.")
+    ] = None,
+    rule: Annotated[list[str] | None, typer.Option("--rule", "-r", help="Run a rule.")] = None,
+    param: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--param",
+            "-p",
+            help="Rule parameter as RULE:KEY=VALUE; VALUE is read as JSON if possible, "
+            "e.g. medical.brackets:scope=.medication-line",
+        ),
+    ] = None,
+    viewing_distance: Annotated[
+        float | None, typer.Option(help="Viewing distance in mm (default 711.2).")
+    ] = None,
+    ppi: Annotated[
+        float | None,
+        typer.Option(help="Screenshot pixels per inch on the display (default 96)."),
+    ] = None,
+    advisory: Annotated[
+        bool, typer.Option(help="Run the advisory rules of the selected domains.")
+    ] = True,
+    commercial_only: CommercialOpt = False,
+    gui_type: GuiTypeOpt = "desktop",
+    browser_channel: ChannelOpt = None,
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write a JSON report.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+    strict: Annotated[
+        bool,
+        typer.Option(help="Exit with status 2 if a rule that is not advisory finds violations."),
+    ] = False,
+    limit: Annotated[int, typer.Option(help="Violations printed per rule.")] = 10,
+) -> None:
+    """Check a page against domain standards rules (nothing runs unless selected)."""
+    from uim import standards as std
+    from uim.exceptions import UIMError
+
+    params: dict[str, dict[str, object]] = {}
+    for text in param or []:
+        rule_id, key, value = _parse_param(text)
+        params.setdefault(rule_id, {})[key] = value
+    try:
+        cfg = std.resolve_config(
+            config,
+            domains=domain or None,
+            rules=rule or None,
+            params=params or None,
+            viewing={"distance_mm": viewing_distance, "pixel_density_ppi": ppi},
+            include_advisory=None if advisory else False,
+            commercial_only=commercial_only or None,
+        )
+        if not cfg.enabled:
+            typer.secho(
+                "No rules selected: use --domain, --rule, --param, or --config (see 'uim rules').",
+                fg=typer.colors.RED,
+                err=True,
+            )
+            raise typer.Exit(1)
+        if source.startswith(("http://", "https://")):
+            from uim.capture import capture as capture_page
+
+            dom = capture_page(
+                source, gui_type, collect_standards=True, browser_channel=browser_channel
+            ).dom
+        else:
+            dom = Path(source)
+        report = std.check(dom, cfg)
+    except UIMError as err:
+        typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from err
+    data = json.dumps(report.to_dict(), indent=2, ensure_ascii=False)
+    if as_json:
+        typer.echo(data)
+    else:
+        _print_standards(report, limit)
+    if output is not None:
+        output.write_text(data, encoding="utf-8")
+        if not as_json:
+            typer.echo(f"Report written to {output}")
+    if strict and report.failed:
+        raise typer.Exit(2)
 
 
 @app.command()

@@ -1,0 +1,32 @@
+{
+  "source": "https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-name-differentiation-project",
+  "title": "FDA Name Differentiation Project: established drug names recommended to use tall man lettering",
+  "content_current_as_of": "2026-06-12",
+  "retrieved": "2026-12-11",
+  "license": "U.S. government work in the public domain",
+  "rows": [
+    {"established": ["Acetohexamide", "Acetazolamide"], "recommended": ["acetoHEXAMIDE", "acetaZOLAMIDE"]},
+    {"established": ["Bupropion", "Buspirone"], "recommended": ["buPROPion", "busPIRone"]},
+    {"established": ["Chlorpromazine", "Chlorpropamide"], "recommended": ["chlorproMAZINE", "chlorproPAMIDE"]},
+    {"established": ["Cisplatin", "Carboplatin"], "recommended": ["CISplatin", "CARBOplatin"]},
+    {"established": ["Clomiphene", "Clomipramine"], "recommended": ["clomiPHENE", "clomiPRAMINE"]},
+    {"established": ["Cyclosporine", "Cycloserine"], "recommended": ["cycloSPORINE", "cycloSERINE"]},
+    {"established": ["Daunorubicin", "Doxorubicin"], "recommended": ["DAUNOrubicin", "DOXOrubicin"]},
+    {"established": ["Dimenhydrinate", "Diphenhydramine"], "recommended": ["dimenhyDRINATE", "diphenhydrAMINE"]},
+    {"established": ["Dobutamine", "Dopamine"], "recommended": ["DOBUTamine", "DOPamine"]},
+    {"established": ["Glipizide", "Glyburide"], "recommended": ["glipiZIDE", "glyBURIDE"]},
+    {"established": ["Hydralazine", "Hydroxyzine"], "recommended": ["hydrALAZINE", "hydrOXYzine"]},
+    {"established": ["Hydromorphone"], "recommended": ["HYDROmorphone"]},
+    {"established": ["Medroxyprogesterone", "Methylprednisolone", "Methyltestosterone"], "recommended": ["medroxyPROGESTERone", "methylPREDNISolone", "methylTESTOSTERone"]},
+    {"established": ["Methylprednisolone", "Methyltestosterone"], "recommended": ["methylPREDNISolone", "methylTESTOSTERone"]},
+    {"established": ["Migalastat", "Miglustat"], "recommended": ["migALAstat", "migLUstat"]},
+    {"established": ["Mitoxantrone"], "recommended": ["mitoXANTRONE"]},
+    {"established": ["Nicardipine", "Nifedipine"], "recommended": ["niCARdipine", "NIFEdipine"]},
+    {"established": ["Prednisone", "Prednisolone"], "recommended": ["predniSONE", "prednisoLONE"]},
+    {"established": ["Risperidone", "Ropinirole"], "recommended": ["risperiDONE", "rOPINIRole"]},
+    {"established": ["Sulfadiazine", "Sulfisoxazole"], "recommended": ["sulfADIAZINE", "sulfiSOXAZOLE"]},
+    {"established": ["Tolazamide", "Tolbutamide"], "recommended": ["TOLAZamide", "TOLBUTamide"]},
+    {"established": ["Trazodone", "Tramadol"], "recommended": ["traZODone", "traMADol"]},
+    {"established": ["Vinblastine", "Vincristine"], "recommended": ["vinBLAStine", "vinCRIStine"]}
+  ]
+}

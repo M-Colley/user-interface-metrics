@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - run: uv sync --locked --extra capture --extra segmentation --extra text --extra server --group dev
+      - run: uv sync --locked --extra capture --extra segmentation --extra text --extra server --extra standards --group dev
       - run: uv run playwright install --with-deps --only-shell chromium
       - run: uv run pytest --cov=uim --cov-report=term-missing:skip-covered
 

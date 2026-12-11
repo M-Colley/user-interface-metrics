@@ -116,6 +116,17 @@ report = uim.evaluate("shot.png", reference="alexa500")
 
 The web API takes the same choices. `POST /api/evaluate` and the WebSocket `execute` message accept an optional `reference`. `GET /api/references` lists the datasets with descriptions. `GET /api/reference/{result_id}` returns the histogram and takes the query parameters `dataset` and `gui_type` (`desktop` or `mobile`, default `desktop`). Without `dataset`, it uses the default of the GUI type and answers 404 if the dataset has no such result.
 
+### Check domain standards
+
+```sh
+uim rules --domain medical
+uim capture https://example.org -o shots/ --standards
+uim check shots/example.org_dom.json --domain medical --param medical.brackets:scope=.medication-line
+uim evaluate https://example.org --standards standards.toml -o report.json
+```
+
+`uim check` runs optional rules from medical, automotive, aviation, military, nuclear, space, maritime, and accessibility standards. No rule runs unless options or a configuration file select it. [Domain standards](standards.md) lists the rules with their sources and clauses and describes the configuration.
+
 ### Other commands
 
 | Command | Purpose |
@@ -146,6 +157,7 @@ report = uim.evaluate(url="https://example.org", gui_type="mobile")
 | `commercial_only` | Select only metrics whose licenses allow commercial use; an explicitly requested restricted metric raises `ValidationError` (default `False`) |
 | `reference` | Reference dataset for percentiles; default: the dataset of the GUI type (see [Reference distributions](#reference-distributions)) |
 | `raise_errors` | Raise the first metric error; by default, errors are recorded in the report |
+| `standards` | Configuration of the [domain standards checks](standards.md); the results are in `report.standards` (default `None`: no checks) |
 
 The returned `Evaluation` contains one `MetricResult` per metric in `report.metrics`. Each `MetricResult` has `results` (a list of `ResultValue` with `id`, `name`, `type`, `value`, `percentile`, `judgment`, and `label`), `execution_time`, and `error`. A failing metric records its error and does not stop the other metrics.
 
