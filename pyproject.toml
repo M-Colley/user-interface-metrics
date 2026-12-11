@@ -92,6 +92,7 @@ dev = [
   "pytest-cov>=6.0",
   "ruff>=0.9",
   "httpx>=0.28",
+  "ty>=1.4,<2",
 ]
 docs = [
   "mkdocs-material>=9.5",
@@ -147,3 +148,6 @@ markers = [
 filterwarnings = [
   "ignore::DeprecationWarning:pyrtools.*",
 ]
+
+[tool.ty.src]
+include = ["src/uim"]

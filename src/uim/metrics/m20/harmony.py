@@ -71,7 +71,7 @@ def arc_distance(x: np.ndarray | float, y: np.ndarray | float) -> np.ndarray | f
 
 
 def template_distance(
-    hues: np.ndarray | float, sectors: tuple[Sector, ...], alpha: float
+    hues: np.ndarray | float, sectors: tuple[Sector, ...], alpha: np.ndarray | float
 ) -> np.ndarray | float:
     """
     Distance of hues to the template with the given sectors rotated by alpha.
@@ -119,7 +119,7 @@ def distance_matrix(sectors: tuple[Sector, ...]) -> np.ndarray:
     """
     hues = 2.0 * np.arange(N_HUES)[None, :]
     alphas = np.arange(N_ALPHAS, dtype=np.float64)[:, None]
-    return template_distance(hues, sectors, alphas)  # type: ignore[return-value]
+    return np.asarray(template_distance(hues, sectors, alphas))
 
 
 def harmony_matrix(s: np.ndarray) -> np.ndarray:
@@ -197,7 +197,7 @@ def harmonize(rgb: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarra
     name, alpha, distance = select_template(harmony_matrix(s_source))
     table = hue_shift_table(TEMPLATES[name], alpha)
     hsv_new = hsv.copy()
-    hsv_new[..., 0] = table[hsv[..., 0]]
+    hsv_new[..., 0] = table[hsv[..., 0].astype(np.intp)]
     s_target = hue_histogram(hsv_new)
     # Only pixels with a shifted hue are converted back from HSV. The 8-bit
     # HSV round trip changes most colors by up to 6 levels per channel.

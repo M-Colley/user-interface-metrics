@@ -139,7 +139,7 @@ def evaluate(
     reference: ReferenceOpt = None,
 ) -> None:
     """Evaluate one screenshot or web page."""
-    import uim
+    import uim.exceptions
 
     is_url = source.startswith(("http://", "https://"))
     try:

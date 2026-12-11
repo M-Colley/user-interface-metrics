@@ -52,6 +52,7 @@ import itertools
 import math
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -135,7 +136,7 @@ def _closeness_to_ratios(ratio: np.ndarray) -> np.ndarray:
     return 1.0 - np.abs(PROPORTION_RATIOS - r).min(axis=-1) / 0.5
 
 
-def _min_max_ratio(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+def _min_max_ratio(a: ArrayLike, b: ArrayLike) -> np.ndarray:
     """min(a, b) / max(a, b) element-wise."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)

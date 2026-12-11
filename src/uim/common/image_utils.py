@@ -126,7 +126,7 @@ def deterministic_png_bytes(
     filter_type = cost.argmin(axis=0)
     chosen = np.take_along_axis(filtered, filter_type[None, :, None], axis=0)[0]
     scanlines = np.concatenate([filter_type.astype(np.uint8)[:, None], chosen], axis=1)
-    compressed = deflate.zlib_compress(scanlines.tobytes(), compress_level)
+    compressed = bytes(deflate.zlib_compress(scanlines.tobytes(), compress_level))
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         crc = zlib.crc32(kind + data)

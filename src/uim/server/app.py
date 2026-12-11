@@ -26,10 +26,10 @@ import logging
 import threading
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from urllib.parse import urlsplit
 
 import pydantic
@@ -110,7 +110,7 @@ def error_message(code: str, message: str, details: list[Any] | None = None) -> 
 
 
 def _validation_details(err: pydantic.ValidationError) -> tuple[str, list[dict[str, Any]]]:
-    details = [
+    details: list[dict[str, Any]] = [
         {"loc": [str(p) for p in e["loc"]], "msg": e["msg"]}
         for e in err.errors(include_url=False, include_context=False, include_input=False)
     ]
@@ -131,7 +131,7 @@ def _prepare_input(req: ExecuteRequest, settings: Settings) -> tuple[str, dict |
 
         needs_dom = any(registry.get_metric(m).dom_required for m in req.metric_ids)
         captured = capture(
-            req.url,
+            cast(str, req.url),
             gt,
             collect_dom=needs_dom,
             browser_channel=settings.browser_channel,
@@ -191,7 +191,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         if settings.warm_up:
             threading.Thread(target=_warm_up, name="uim-warm-up", daemon=True).start()
         yield

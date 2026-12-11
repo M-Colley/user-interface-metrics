@@ -12,6 +12,7 @@ Derived from the AIM metric interface by Markku Laine (Aalto University).
 """
 
 import abc
+from collections.abc import Sequence
 from typing import Any
 
 from uim.common.constants import GUI_TYPE_DESKTOP
@@ -37,7 +38,7 @@ class UIMMetricInterface(metaclass=abc.ABCMeta):
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
         gui_url: str | None = None,
-    ) -> list[MetricValue] | None:
+    ) -> Sequence[MetricValue] | None:
         """
         Execute the metric.
 

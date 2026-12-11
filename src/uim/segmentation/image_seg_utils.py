@@ -97,7 +97,8 @@ def binarization(org, grad_min):
     grad = gray_to_gradient(grey)  # get RoI with high gradient
     _, binary = cv2.threshold(grad, grad_min, 255, cv2.THRESH_BINARY)  # enhance the RoI
     # Upstream passes the tuple (3, 3) as kernel (a 2 x 1 structuring element)
-    morph = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, (3, 3))  # remove noises
+    # The stubs require an array kernel; OpenCV converts the tuple at runtime
+    morph = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, (3, 3))  # ty: ignore[no-matching-overload]  # remove noises
     return morph
 
 
@@ -625,7 +626,8 @@ def _flood_fill_region(img, mask, row, col, diff, min_area):
         inside the bounding rectangle of the filled pixels, or None if the
         region has fewer than ``min_area`` pixels
     """
-    area, _, _, (x, y, w, h) = cv2.floodFill(
+    # The stubs reject newVal=None, which OpenCV accepts together with FLOODFILL_MASK_ONLY
+    area, _, _, (x, y, w, h) = cv2.floodFill(  # ty: ignore[no-matching-overload]
         img, mask, (col, row), None, diff, diff, _FLOOD_FILL_FLAGS
     )
     if area == 0:
