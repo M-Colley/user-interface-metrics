@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Regression tests run all DOM metrics on fixed DOM snapshots of openly licensed pages (`tests/data/dom/`) and compare them with golden values. `scripts/update_dom_expected.py` recomputes the values. A nightly workflow runs the DOM metrics on live sites with `scripts/nightly_dom_check.py` and runs the tests with the latest dependencies.
+- `uim.capture.capture` and `capture_many` accept `block_resources`, a collection of resource types whose requests are blocked, for example `("image", "media")`. `uim.capture.robots_status` checks the robots.txt of a URL as specified in RFC 9309. It matches the rules with Protego (BSD-3-Clause), a new dependency of the `capture` extra.
 - `uim batch` and `uim.evaluation.evaluate_directory` pass a DOM snapshot `<name>_dom.json` next to `<name>.png` to the metrics, so folders captured with `uim capture --dom` get DOM metric results.
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 - Every metric has a `license` field in `metadata.json` with the SPDX expression, a `commercial_use` flag, and a note on the restricted component. m9, m10, m18, m20, and m30 do not allow commercial use, because their code, weights, or data are non-commercial or unlicensed. The metrics reference shows the license of each metric.
@@ -18,6 +20,11 @@ All notable changes to this project are documented in this file. The format foll
 - Percentiles are computed for all numeric results, including DOM metrics and mobile results. Judgments are unchanged. The web application shows the reference histogram only when the evaluation has a reference dataset, and names the dataset.
 - The fallback of `uim.__version__` without package metadata is `0+unknown` (before: `3.0.0`).
 - m1 (PNG file size) is identical on all platforms. It encodes the PNG with one filter per row, chosen by the libpng heuristic, and compresses with libdeflate through the `deflate` package (pinned to 0.9.0). Before, the Pillow encoder used the zlib or zlib-ng build of the platform, and the size varied by up to 1.7 % between platforms. On the test screenshots, the values are 1.8 %, 0.9 %, and 5.6 % lower. The m1 column of the ALEXA_500 reference data is recomputed (median change 2.1 %, maximum 18.2 % over 427 screenshots).
+
+### Fixed
+
+- The DOM snapshot converts colors on an `OffscreenCanvas`. It works on pages that replace `document.createElement` or `HTMLCanvasElement.prototype.getContext`.
+- `capture_many` reports a Playwright error on one page as a `CaptureError` and continues with the next URL.
 
 ## [3.1.0] - 2026-12-10
 

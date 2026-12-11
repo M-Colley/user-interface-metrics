@@ -7,10 +7,12 @@ UIM_BROWSER_CHANNEL (for example "chrome") to use an installed browser.
 
 import functools
 import http.server
+import io
 import os
 import threading
 
 import pytest
+from PIL import Image
 
 pytest.importorskip("playwright")
 
@@ -128,6 +130,47 @@ def test_zoomed_out_page_maps_boxes_to_screenshot_pixels(page_url, channel):
     assert grey["font_size"] == pytest.approx(2.5)
 
 
+@pytest.fixture
+def image_site(tmp_path):
+    """Local server with a page that embeds an image; records the requested paths."""
+    (tmp_path / "index.html").write_text(
+        '<!doctype html><html><body><img src="pic.png" width="50" height="50"></body></html>',
+        encoding="utf-8",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50), "red").save(buf, "PNG")
+    (tmp_path / "pic.png").write_bytes(buf.getvalue())
+    requested: list[str] = []
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            requested.append(self.path)
+            super().do_GET()
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(Handler, directory=str(tmp_path))
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}/index.html", requested
+    server.shutdown()
+
+
+def test_resource_types_can_be_blocked(image_site, channel):
+    url, requested = image_site
+    capture(url, collect_dom=False, browser_channel=channel, settle_ms=0)
+    assert "/pic.png" in requested
+    requested.clear()
+    result = capture(
+        url, collect_dom=False, browser_channel=channel, settle_ms=0, block_resources=("image",)
+    )
+    assert "/index.html" in requested
+    assert "/pic.png" not in requested
+    assert result.image
+
+
 def test_private_addresses_can_be_blocked(page_url):
     with pytest.raises(ValidationError, match="private"):
         validate_url(page_url, allow_private=False)
@@ -230,3 +273,45 @@ def test_snapshot_v2(page_url, channel, tmp_path):
     assert any(lb["text"] == "Information" and lb["tag"] == "h1" for lb in dom["labels"])
     assert {b["kind"] for b in dom["boxes"]} >= {"text", "control"}
     assert dom["tooltip_probes"]["probed"] >= 3
+
+
+HOSTILE_PAGE = """<!doctype html><html><head><script>
+HTMLCanvasElement.prototype.getContext = undefined;
+const create = document.createElement.bind(document);
+document.createElement = (tag) => (tag === "canvas" ? {} : create(tag));
+</script></head><body style="color: oklch(0.5 0.1 200)"><p>Text</p><a href="#a">Link</a></body></html>
+"""
+
+
+def test_snapshot_survives_pages_that_replace_canvas(channel, tmp_path):
+    (tmp_path / "hostile.html").write_text(HOSTILE_PAGE, encoding="utf-8")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.log_message = lambda *args: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/hostile.html"
+        dom = capture(url, browser_channel=channel, settle_ms=0, tooltip_probes=0).dom
+    finally:
+        server.shutdown()
+    assert dom["texts"] and dom["targets"]
+
+
+def test_capture_many_continues_after_a_page_error(page_url, channel, monkeypatch):
+    from playwright.sync_api import Error as PlaywrightError
+
+    import uim.capture
+
+    original = uim.capture._capture_page
+
+    def flaky(browser, url, *args):
+        if url.endswith("?bad"):
+            raise PlaywrightError("Page.evaluate: TypeError: boom")
+        return original(browser, url, *args)
+
+    monkeypatch.setattr(uim.capture, "_capture_page", flaky)
+    first, second = uim.capture.capture_many(
+        [f"{page_url}?bad", page_url], collect_dom=False, browser_channel=channel, settle_ms=0
+    )
+    assert isinstance(first, CaptureError) and "boom" in str(first)
+    assert not isinstance(second, CaptureError)
