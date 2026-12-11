@@ -10,7 +10,10 @@
 uim metrics                      # all metrics
 uim metrics --gui-type mobile    # metrics defined for mobile GUIs
 uim metrics --json               # full metadata
+uim metrics --commercial-only    # metrics whose licenses allow commercial use
 ```
+
+`uim metrics` marks metrics with `no commercial use`. These metrics use code, weights, or data that is non-commercial or has no license (m9, m10, m18, m20, and m30). The `license` field of each metric in `uim metrics --json` gives the SPDX expression and the restricted component ([Third-party notices](https://github.com/M-Colley/user-interface-metrics/blob/main/THIRD_PARTY_NOTICES.md)).
 
 The list includes the metrics of installed add-ons, which have IDs such as `biomech.reach` ([Contributing](contributing.md#metrics-in-a-separate-package)).
 
@@ -22,7 +25,7 @@ uim evaluate screenshot.png -m m1,m4,m13 -o report.json --images out/
 uim evaluate https://example.org --gui-type mobile -o report.json
 ```
 
-`-m` selects metrics by ID. Without `-m`, UIM runs every metric that applies to the input: image metrics for screenshots, and image and DOM metrics for URLs. `-o` writes the full report as JSON. `--images` writes the input image and the image results, such as saliency maps, to a folder.
+`-m` selects metrics by ID. Without `-m`, UIM runs every metric that applies to the input: image metrics for screenshots, and image and DOM metrics for URLs. `--commercial-only` restricts the default selection to metrics whose licenses allow commercial use. With `-m`, a restricted metric is an error. `uim batch` has the same option. `-o` writes the full report as JSON. `--images` writes the input image and the image results, such as saliency maps, to a folder.
 
 Screenshots are scaled and cropped to the canonical viewport of the GUI type before evaluation (see [Methods](methods.md#normalization)). `--no-normalize` skips this step.
 
@@ -116,6 +119,7 @@ report = uim.evaluate(url="https://example.org", gui_type="mobile")
 | `dom` | DOM snapshot of a captured screenshot, for DOM metrics |
 | `capture_options` | Options for URL capture, for example `{"browser_channel": "chrome"}` |
 | `on_result` | Callback called with each `MetricResult` as soon as it is available |
+| `commercial_only` | Select only metrics whose licenses allow commercial use; an explicitly requested restricted metric raises `ValidationError` (default `False`) |
 | `raise_errors` | Raise the first metric error; by default, errors are recorded in the report |
 
 The returned `Evaluation` contains one `MetricResult` per metric in `report.metrics`. Each `MetricResult` has `results` (a list of `ResultValue` with `id`, `name`, `type`, `value`, `percentile`, `judgment`, and `label`), `execution_time`, and `error`. A failing metric records its error and does not stop the other metrics.

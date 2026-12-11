@@ -12,6 +12,11 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "NOASSERTION",
+    "commercial_use": false,
+    "note": "NIMA weights from delldu/ImageNima: no license file, all rights reserved."
+  },
   "references": [
     {
       "citation": "Talebi, H. and Milanfar, P. (2018). NIMA: Neural Image Assessment. IEEE Transactions on Image Processing, 27(8), 3998-4011.",

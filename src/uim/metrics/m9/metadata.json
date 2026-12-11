@@ -11,6 +11,11 @@
   "gui_types": [
     "desktop"
   ],
+  "license": {
+    "spdx": "NOASSERTION",
+    "commercial_use": false,
+    "note": "UMSI code and weights from diviz-mit/predimportance-public: non-commercial research use only, custom license of MIT and Adobe."
+  },
   "references": [
     {
       "citation": "Fosco, C., Casser, V., Bedi, A.K., O'Donovan, P., Hertzmann, A., and Bylinskii, Z. (2020). Predicting Visual Importance Across Graphic Design Types. In Proceedings of the 33rd Annual ACM Symposium on User Interface Software and Technology (UIST '20), pp. 249-260. ACM.",
