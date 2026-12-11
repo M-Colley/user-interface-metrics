@@ -21,6 +21,7 @@ Keras semantics that are replicated exactly:
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -81,31 +82,32 @@ def load_keras_weights(
     for pattern, targets in (aliases or {}).items():
         found = sorted(
             (n for n in h5 if re.fullmatch(pattern, n)),
-            key=lambda n: int(re.search(r"(\d+)$", n).group(1)),
+            key=lambda n: int(cast(re.Match[str], re.search(r"(\d+)$", n)).group(1)),
         )
         if len(found) != len(targets):
             raise ValueError(f"{pattern}: {len(found)} H5 layers, {len(targets)} targets")
         renamed.update(zip(found, targets, strict=True))
 
+    layers = cast(nn.ModuleDict, model.layers)
     loaded: set[str] = set()
     for name, variables in h5.items():
         if name in ignore:
             continue
         target = renamed.get(name, name)
-        model.layers[target].load_keras(variables)
+        cast(Any, layers[target]).load_keras(variables)
         loaded.add(target)
-    missing = [n for n, m in model.layers.items() if hasattr(m, "load_keras") and n not in loaded]
+    missing = [n for n, m in layers.items() if hasattr(m, "load_keras") and n not in loaded]
     if missing:
         raise ValueError(f"No H5 weights for layers: {missing}")
 
 
 def _assign(param: torch.Tensor, value: np.ndarray, layout: Sequence[int] | None = None) -> None:
-    value = _tensor(value)
+    tensor = _tensor(value)
     if layout is not None:
-        value = value.permute(*layout)
-    if tuple(value.shape) != tuple(param.shape):
-        raise ValueError(f"shape {tuple(value.shape)} != {tuple(param.shape)}")
-    param.data.copy_(value)
+        tensor = tensor.permute(*layout)
+    if tuple(tensor.shape) != tuple(param.shape):
+        raise ValueError(f"shape {tuple(tensor.shape)} != {tuple(param.shape)}")
+    param.data.copy_(tensor)
 
 
 # ----------------------------------------------------------------------------
@@ -154,7 +156,7 @@ class Conv(nn.Module):
         return self.conv(x)
 
     def load_keras(self, w: Mapping[str, np.ndarray]) -> None:
-        kernel = w.get("kernel", w.get("depthwise_kernel"))
+        kernel = w["kernel"] if "kernel" in w else w["depthwise_kernel"]
         # HWIO to OIHW; depthwise HWC1 to C1HW
         _assign(self.conv.weight, kernel, (2, 3, 0, 1) if self.groups > 1 else (3, 2, 0, 1))
         if self.conv.bias is not None:
@@ -186,8 +188,8 @@ class BatchNorm(nn.BatchNorm2d):
     def load_keras(self, w: Mapping[str, np.ndarray]) -> None:
         _assign(self.weight, w["gamma"])
         _assign(self.bias, w["beta"])
-        _assign(self.running_mean, w["moving_mean"])
-        _assign(self.running_var, w["moving_variance"])
+        _assign(cast(torch.Tensor, self.running_mean), w["moving_mean"])
+        _assign(cast(torch.Tensor, self.running_var), w["moving_variance"])
 
 
 class Dense(nn.Linear):

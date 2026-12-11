@@ -72,7 +72,6 @@ from typing import Any
 import cv2
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
 # First-party modules
 from uim.common import image_utils
@@ -471,7 +470,7 @@ class Segmentation:
         cls,
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> dict[str, Any]:
         """
         Detect UI elements. See :func:`uim.segmentation.segment` for the

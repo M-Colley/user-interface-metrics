@@ -65,7 +65,6 @@ from typing import Any
 
 # Third-party modules
 import numpy as np
-from pydantic import HttpUrl
 from scipy.sparse.csgraph import connected_components
 
 # First-party modules
@@ -341,7 +340,7 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.

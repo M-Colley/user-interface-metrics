@@ -17,6 +17,7 @@ uv run pre-commit install
 ```sh
 uv run ruff check --fix
 uv run ruff format
+uv run ty check
 uv run pytest
 uv run python scripts/gen_metrics_reference.py
 ```

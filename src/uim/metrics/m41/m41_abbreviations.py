@@ -214,8 +214,9 @@ class _Scan:
             for idx, (written, letters) in enumerate(toks):
                 core = written.rstrip(".")
                 period = written.endswith(".")
-                if expansion_set.get(letters):
-                    self.text_set_words[i].append((core, expansion_set[letters]))
+                closed = expansion_set.get(letters)
+                if closed:
+                    self.text_set_words[i].append((core, closed))
                 if len(core) >= 2 and core.isupper() and not all_caps:
                     continue  # handled by the acronym rule
                 expansions: set[str] = set()

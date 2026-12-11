@@ -95,7 +95,7 @@ class MetricSpec:
     def supports(self, gui_type: GUIType) -> bool:
         return gui_type in self.gui_types
 
-    def load(self) -> type:
+    def load(self) -> type[Any]:
         """Import the implementation class (raises MissingDependencyError for absent extras)."""
         return _load_class(self.module_name, self.id)
 
@@ -123,7 +123,7 @@ class MetricSpec:
 
 
 @functools.cache
-def _load_class(module_name: str, metric_id: str) -> type:
+def _load_class(module_name: str, metric_id: str) -> type[Any]:
     try:
         module = importlib.import_module(module_name)
     except ImportError as err:

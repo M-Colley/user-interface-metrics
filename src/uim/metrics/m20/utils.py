@@ -22,7 +22,7 @@ loaded lazily) with one patch collection per bar series.
 # ----------------------------------------------------------------------------
 
 from io import BytesIO
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import cv2
 import numpy as np
@@ -254,7 +254,8 @@ def _polar_bars(
     rectangles = []
     for t, h in zip(theta, heights, strict=True):
         rectangle = Rectangle((t - width / 2, bottom), width, h)
-        rectangle.get_path()._interpolation_steps = 100
+        # Private Path attribute without a type stub; it sets the curve resolution
+        rectangle.get_path()._interpolation_steps = 100  # ty: ignore[missing-attribute]
         rectangles.append(rectangle)
     ax.add_collection(
         PatchCollection(
@@ -332,5 +333,5 @@ def get_img_from_fig(fig: "matplotlib.figure.Figure", dpi: int = 100) -> np.ndar
     fig.savefig(buf, format="png", dpi=dpi)
     img_buff: np.ndarray = np.frombuffer(buf.getvalue(), dtype=np.uint8)
     buf.close()
-    img_arr_bgr: np.ndarray = cv2.imdecode(img_buff, cv2.IMREAD_COLOR)
+    img_arr_bgr = cast(np.ndarray, cv2.imdecode(img_buff, cv2.IMREAD_COLOR))
     return cv2.cvtColor(img_arr_bgr, cv2.COLOR_BGR2RGB)

@@ -118,7 +118,7 @@ def evaluate(
     tooltip_probes: ProbesOpt = 10,
 ) -> None:
     """Evaluate one screenshot or web page."""
-    import uim
+    import uim.exceptions
 
     is_url = source.startswith(("http://", "https://"))
     try:
