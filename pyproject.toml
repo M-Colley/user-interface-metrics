@@ -74,7 +74,9 @@ server = [
   "python-multipart>=0.0.18",
   "user-interface-metrics[capture]",
 ]
-all = ["user-interface-metrics[capture,segmentation,ml,text,server]"]
+# CSS selectors (scope, exclude, alert elements) in the domain standards checks.
+standards = ["beautifulsoup4>=4.15.0", "soupsieve>=4.1.4"]
+all = ["user-interface-metrics[capture,segmentation,ml,text,server,standards]"]
 
 [project.scripts]
 uim = "uim.cli:main"

@@ -315,3 +315,92 @@ def test_capture_many_continues_after_a_page_error(page_url, channel, monkeypatc
     )
     assert isinstance(first, CaptureError) and "boom" in str(first)
     assert not isinstance(second, CaptureError)
+
+
+STANDARDS_PAGE = """<!doctype html>
+<html lang="en"><head><title>Orders</title><style>
+  body { margin: 0; font: 20px sans-serif; }
+  .ticker { animation: slide 4s linear infinite; white-space: nowrap; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .narrow { width: 160px; }
+  .up { text-transform: uppercase; font-style: italic; }
+</style></head><body>
+<main id="orders" class="medication list">
+  <p class="line" style="color: red">Give 5.0 mg</p>
+</main>
+<div class="ticker">Breaking news</div>
+<marquee>Moving text</marquee>
+<p class="narrow">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+<p class="up">upper case</p>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="80" height="60">
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="80" height="60">
+<svg role="img" aria-label="Logo" width="40" height="40"><rect width="40" height="40"/></svg>
+<svg role="img" width="40" height="40"><title>Map</title><rect width="40" height="40"/></svg>
+<input type="text"><input type="tel"><textarea disabled></textarea>
+<div contenteditable="true">Notes</div>
+</body></html>
+"""
+
+
+def test_standards_section(channel, tmp_path):
+    (tmp_path / "standards.html").write_text(STANDARDS_PAGE, encoding="utf-8")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.log_message = lambda *args: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/standards.html"
+        options = {"browser_channel": channel, "settle_ms": 0, "tooltip_probes": 0}
+        plain = capture(url, **options).dom
+        dom = capture(url, collect_dom=False, collect_standards=True, **options).dom
+    finally:
+        server.shutdown()
+    assert "standards" not in plain  # opt-in: the default snapshot is unchanged
+    section = dom["standards"]
+    assert section["version"] == 1 and "error" not in section
+    elements = section["elements"]
+    runs = {r["text"]: r for r in section["runs"]}
+    give = runs["Give 5.0 mg"]
+    assert elements[give["el"]]["tag"] == "p"
+    main = elements[elements[give["el"]]["parent"]]
+    assert main["attrs"] == {"id": "orders", "class": "medication list"}
+    assert "style" not in elements[give["el"]]["attrs"]
+    assert give["color"][:3] == [255, 0, 0] and give["background"] == [255, 255, 255]
+    assert 0.6 < give["cap_height"] / give["font_size"] < 0.8
+    assert runs["Breaking news"]["moving"] == "slide"
+    assert runs["Moving text"]["moving"] == "marquee"
+    assert runs["upper case"]["text_transform"] == "uppercase"
+    assert runs["upper case"]["font_style"] == "italic"
+    assert runs["Give 5.0 mg"]["moving"] is None
+    narrow = next(b for b in section["blocks"] if b["text"].startswith("Lorem"))
+    assert narrow["lines"] >= 3 and 0 < narrow["char_width"] < 20
+    assert narrow["width"] == 160
+    media = [(m["tag"], m["alt"], m["name"]) for m in section["media"]]
+    assert media == [
+        ("img", None, ""),
+        ("img", "", ""),
+        ("svg", None, "Logo"),
+        ("svg", None, "Map"),
+    ]
+    fields = [(f["type"], f["disabled"]) for f in section["inputs"]]
+    assert fields == [
+        ("text", False),
+        ("tel", False),
+        ("textarea", True),
+        ("contenteditable", False),
+    ]
+
+    from uim import standards
+
+    report = standards.check(
+        dom,
+        rules=["medical.trailing_zero", "automotive.scrolling_text", "accessibility.image_alt"],
+        params={"medical.trailing_zero": {"scope": "#orders"}},
+    )
+    assert {k: v.status for k, v in report.results.items()} == {
+        "medical.trailing_zero": "fail",
+        "automotive.scrolling_text": "fail",
+        "accessibility.image_alt": "fail",
+    }
+    violation = report.results["medical.trailing_zero"].violations[0]
+    assert violation.locator == "main#orders > p:nth-of-type(1)"

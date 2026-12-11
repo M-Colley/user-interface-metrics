@@ -16,6 +16,7 @@ UIM 3.0 builds on AIM 2 at upstream commit [89cee07](https://github.com/aalto-ui
 - **Package:** UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
 - **Mobile GUIs:** UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
 - **16 new metrics:** m26 to m29 measure mirror symmetry, quadtree decomposition, layout aesthetics (Ngo et al.), and fractal dimension. m31 measures text contrast in the image. The DOM metrics m32 to m41 check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations. m42 predicts aesthetic quality with the NIMA weights of idealo (Apache-2.0).
+- **Domain standards:** optional rules check captured pages against clauses of medical, automotive, aviation, military, nuclear, space, maritime, and accessibility standards. Each rule cites the version and clause of its source ([Domain standards](https://m-colley.github.io/user-interface-metrics/standards/)).
 - **Checks across pages:** `uim consistency` compares several pages of one interface: button and field sizes, the positions of repeated landmarks, the content grid, the order of navigation links, the names of repeated components, and abbreviations.
 - **Corrected values:** bug fixes change the values of several AIM metrics, for example m12, m16, and m19, and of the GUI element detection under NumPy 2. m1 measures a canonical PNG encoding.
 - **Speed:** vectorized code speeds up eight metrics. m20 takes 1.4 s (AIM 2: 316 s).
@@ -53,6 +54,7 @@ The base package computes all image metrics that need no deep learning. Optional
 | `ml` | NIMA (m18 and m42), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
 | `server` | Web application | FastAPI, Uvicorn, plus `capture` and `segmentation` |
+| `standards` | CSS selectors in the [domain standards checks](https://m-colley.github.io/user-interface-metrics/standards/) | Beautiful Soup, Soup Sieve |
 | `all` | All of the above | |
 
 The deep learning metrics download their weights (about 290 MB) on first use. `uim download-models` downloads and verifies them in advance.
@@ -138,7 +140,7 @@ docker compose up --build    # then open http://localhost:8888
 
 ## Documentation
 
-The documentation at <https://m-colley.github.io/user-interface-metrics/> covers installation, usage, the web API, the methods behind capture and normalization, the full metrics reference with score ranges and citations, and case studies of three websites.
+The documentation at <https://m-colley.github.io/user-interface-metrics/> covers installation, usage, the web API, the methods behind capture and normalization, the full metrics reference with score ranges and citations, the domain standards checks, and case studies of three websites.
 
 ## Citation
 

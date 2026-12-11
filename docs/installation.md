@@ -31,6 +31,7 @@ The base package computes all image metrics that need no deep learning. Extras a
 | `ml` | NIMA (m18 and m42), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
 | `server` | Web application | FastAPI, Uvicorn, plus `capture` |
+| `standards` | CSS selectors in the [domain standards checks](standards.md) | Beautiful Soup, Soup Sieve |
 | `all` | All of the above | |
 
 A metric whose dependencies are missing reports an error that names the extra to install. The other metrics still run.

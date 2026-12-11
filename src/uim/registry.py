@@ -40,6 +40,8 @@ _EXTRAS: dict[str, str] = {
     "playwright": "capture",
     "protego": "capture",
     "textstat": "text",
+    "bs4": "standards",
+    "soupsieve": "standards",
 }
 
 

@@ -35,6 +35,12 @@ The AVA photographs that the m42 weights were trained on are copyrighted by thei
 
 m10 uses the CIE 1931 xyY coordinates of Table S1 and the mean preference ratings of Fig. 1C of Palmer and Schloss (2010), PNAS 107(19), https://doi.org/10.1073/pnas.0906172107. UIM transcribed the coordinates and digitized the ratings from the figure (`src/uim/metrics/m10/palmer_schloss_2010.csv`, `scripts/digitize_m10_ratings.py`).
 
+## Data from public authorities
+
+`medical.tall_man` uses the established drug names and tall man forms of the FDA Name Differentiation Project (content current as of 2026-06-12), https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-name-differentiation-project. The list is a work of the U.S. government and in the public domain (`src/uim/standards/data/fda_tall_man.json`).
+
+The domain standards rules cite clauses of standards, regulations, and guidelines and quote at most 15 words of copyrighted sources. UIM contains no other text or data from these sources. `docs/standards.md` lists the sources and their terms.
+
 ## Restrictions
 
 The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Three components of three metrics carry stronger restrictions:

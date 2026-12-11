@@ -644,9 +644,191 @@ DOM_SNAPSHOT_JS = r"""
   const abbreviations = [...document.querySelectorAll('abbr[title], acronym[title]')].slice(0, 200)
     .map((el) => ({ text: clean(el.textContent, 40), title: clean(el.getAttribute('title'), 120) }));
 
+  // ---- Optional: inputs of the domain standards checks (uim.standards), section version 1 ----
+  // Elements are listed parents first, with their attributes, so that CSS selectors can be
+  // matched after the capture.
+  const standardsSnapshot = () => {
+    const elements = [];
+    const index = new Map();
+    const ref = (el) => {
+      if (!el || el.nodeType !== 1) return -1;
+      if (index.has(el)) return index.get(el);
+      const parent = ref(el.parentElement);
+      const attrs = {};
+      for (const a of [...el.attributes].slice(0, 30)) {
+        if (a.name !== 'style') attrs[a.name] = a.value.slice(0, a.name === 'class' ? 2000 : 300);
+      }
+      let nth = 1;
+      for (let sib = el.previousElementSibling; sib; sib = sib.previousElementSibling) {
+        if (sib.tagName === el.tagName) nth++;
+      }
+      index.set(el, elements.length);
+      elements.push({ tag: el.tagName.toLowerCase(), attrs, parent, nth });
+      return elements.length - 1;
+    };
+    // Cap height and average character width from the metrics of the computed font. Fonts are
+    // measured at 100px and scaled, because Chromium rounds bounding box metrics to whole pixels.
+    const mctx = new OffscreenCanvas(1, 1).getContext('2d');
+    const setFont = (cs) => {
+      mctx.font = '1px serif';
+      mctx.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
+      return !mctx.font.startsWith('1px');
+    };
+    const capCache = new Map();
+    const capHeight = (cs) => {
+      const key = `${cs.fontStyle}|${cs.fontWeight}|${cs.fontFamily}`;
+      if (!capCache.has(key)) {
+        capCache.set(key, setFont(cs) ? mctx.measureText('H').actualBoundingBoxAscent / 100 || null : null);
+      }
+      const ratio = capCache.get(key);
+      return ratio === null ? null : ratio * parseFloat(cs.fontSize);
+    };
+    const charWidth = (cs, text) => {
+      const sample = text.slice(0, 400);
+      if (!sample.length || !setFont(cs)) return null;
+      return (mctx.measureText(sample).width / sample.length / 100) * parseFloat(cs.fontSize);
+    };
+    // Text that moves on its own: a marquee, or an endlessly repeating animation of position
+    const MOVING = /^(transform|translate|left|right|top|bottom|inset|margin|marginLeft|marginRight|marginTop|marginBottom|textIndent|offsetDistance)$/;
+    const movingCache = new Map();
+    const movingOf = (node) => {
+      if (movingCache.has(node)) return movingCache.get(node);
+      let how = null;
+      if (node.tagName === 'MARQUEE') how = 'marquee';
+      else if (node.getAnimations) {
+        for (const anim of node.getAnimations()) {
+          const effect = anim.effect;
+          if (!effect || effect.getTiming().iterations !== Infinity) continue;
+          if (effect.getKeyframes().some((k) => Object.keys(k).some((p) => MOVING.test(p)))) {
+            how = anim.animationName || 'animation';
+            break;
+          }
+        }
+      }
+      movingCache.set(node, how);
+      return how;
+    };
+    const moving = (el) => {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const how = movingOf(n);
+        if (how) return how;
+      }
+      return null;
+    };
+
+    const runs = [];
+    let runChars = 0;
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode() && runs.length < 5000 && runChars < opts.maxText) {
+      const node = walker.currentNode;
+      const content = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (!content) continue;
+      const el = node.parentElement;
+      if (!el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG)$/i.test(el.tagName)) continue;
+      const cs = getComputedStyle(el);
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (!visible(cs, r)) continue;
+      const bg = background(el);
+      const cap = capHeight(cs);
+      runs.push({
+        el: ref(el),
+        text: content.slice(0, 500),
+        font_size: parseFloat(cs.fontSize) * s,
+        cap_height: cap === null ? null : cap * s,
+        font_style: cs.fontStyle,
+        text_transform: cs.textTransform,
+        color: parseColor(cs.color),
+        background: bg.rgb,
+        background_image: bg.image,
+        moving: moving(el),
+        ...lbox(r),
+      });
+      runChars += content.length;
+    }
+
+    // Prose blocks: lines are clusters of line-box tops; width is the content width
+    const blocks = [];
+    const proseSel = 'p, li, blockquote, dd, figcaption';
+    for (const el of document.querySelectorAll(proseSel)) {
+      if (blocks.length >= 1000) break;
+      if (el.parentElement && el.parentElement.closest(proseSel)) continue;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (!visible(cs, r)) continue;
+      const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      const tops = [];
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) {
+        const rg = document.createRange();
+        rg.selectNodeContents(tw.currentNode);
+        for (const cr of rg.getClientRects()) if (cr.width > 0 && cr.height > 0) tops.push(cr.top);
+      }
+      tops.sort((a, b) => a - b);
+      const gap = parseFloat(cs.fontSize) * 0.6;
+      let lines = 0;
+      tops.forEach((t, i) => { if (i === 0 || t - tops[i - 1] > gap) lines++; });
+      const cw = charWidth(cs, text);
+      blocks.push({
+        el: ref(el),
+        text: text.slice(0, 200),
+        chars: text.length,
+        lines,
+        width: (el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * s,
+        char_width: cw === null ? null : cw * s,
+        ...lbox(r),
+      });
+    }
+
+    // Media and elements with role img; the name approximates the accessible name
+    const nameOf = (el) => {
+      const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+      const labelled = ids.map((id) => (document.getElementById(id) || {}).textContent || '').join(' ').trim();
+      const alt = el.tagName === 'IMG' ? el.getAttribute('alt') : null;
+      const svgTitle = el.tagName.toLowerCase() === 'svg' ? (el.querySelector(':scope > title') || {}).textContent : null;
+      return clean(labelled || (el.getAttribute('aria-label') || '').trim() || alt || svgTitle || el.getAttribute('title') || '', 200);
+    };
+    const media = [];
+    for (const el of document.querySelectorAll('img, video, canvas, iframe, embed, object, svg, [role="img"]')) {
+      if (media.length >= 1000) break;
+      if (el.ownerSVGElement) continue;
+      const r = el.getBoundingClientRect();
+      if (!visible(getComputedStyle(el), r)) continue;
+      media.push({
+        el: ref(el),
+        tag: el.tagName.toLowerCase(),
+        role: el.getAttribute('role'),
+        alt: el.hasAttribute('alt') ? el.getAttribute('alt') : null,
+        name: nameOf(el),
+        hidden: el.closest('[aria-hidden="true"]') !== null,
+        ...lbox(r),
+      });
+    }
+
+    const inputs = [];
+    for (const el of document.querySelectorAll('input, textarea, [contenteditable]')) {
+      if (inputs.length >= 500) break;
+      let type = el.tagName === 'INPUT' ? (el.getAttribute('type') || 'text').toLowerCase()
+        : el.tagName === 'TEXTAREA' ? 'textarea' : 'contenteditable';
+      if (type === 'contenteditable' && !el.isContentEditable) continue;
+      const r = el.getBoundingClientRect();
+      if (!visible(getComputedStyle(el), r)) continue;
+      inputs.push({
+        el: ref(el),
+        type,
+        disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true' || !!el.readOnly,
+        ...lbox(r),
+      });
+    }
+    ref(document.documentElement);
+    return { version: 1, elements, runs, blocks, media, inputs };
+  };
+
   const meta = document.querySelector('meta[name="viewport"]');
   const root = document.documentElement;
-  return {
+  const snapshot = {
     snapshot_version: 2,
     url: location.href,
     title: document.title,
@@ -673,6 +855,14 @@ DOM_SNAPSHOT_JS = r"""
     labels,
     abbreviations,
   };
+  if (opts.standards) {
+    try {
+      snapshot.standards = standardsSnapshot();
+    } catch (err) {
+      snapshot.standards = { version: 1, error: String(err).slice(0, 300) };
+    }
+  }
+  return snapshot;
 }
 """
 
@@ -864,6 +1054,7 @@ def _capture_page(
     max_text: int,
     tooltip_probes: int = TOOLTIP_PROBES,
     block_resources: Collection[str] = (),
+    collect_standards: bool = False,
 ) -> Capture:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -908,7 +1099,15 @@ def _capture_page(
         )
         width, height = VIEWPORTS[gui_type]
         dom = (
-            page.evaluate(DOM_SNAPSHOT_JS, {"maxText": max_text, "width": width, "height": height})
+            page.evaluate(
+                DOM_SNAPSHOT_JS,
+                {
+                    "maxText": max_text,
+                    "width": width,
+                    "height": height,
+                    "standards": collect_standards,
+                },
+            )
             if collect_dom
             else None
         )
@@ -985,6 +1184,7 @@ def capture_many(
     max_text: int = 200_000,
     tooltip_probes: int = TOOLTIP_PROBES,
     block_resources: Collection[str] = (),
+    collect_standards: bool = False,
 ) -> Iterator[Capture | CaptureError]:
     """
     Capture several pages with one browser instance.
@@ -996,6 +1196,10 @@ def capture_many(
     ``block_resources`` lists Playwright resource types whose requests are
     aborted, for example ``("image", "media")`` to capture pages without
     photographs and videos.
+
+    ``collect_standards`` adds the section ``standards`` to the DOM snapshot: the
+    text runs, prose blocks, media, and text fields that the domain standards
+    checks read (see :mod:`uim.standards`). It implies ``collect_dom``.
 
     Yields a :class:`Capture` per URL, or the :class:`CaptureError` raised for it.
     """
@@ -1018,13 +1222,14 @@ def capture_many(
                         checked,
                         gt,
                         full_page,
-                        collect_dom,
+                        collect_dom or collect_standards,
                         timeout_ms,
                         settle_ms,
                         allow_private,
                         max_text,
                         tooltip_probes,
                         block_resources,
+                        collect_standards,
                     )
                 except (CaptureError, ValidationError) as err:
                     yield CaptureError(str(err))
