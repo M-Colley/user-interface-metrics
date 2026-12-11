@@ -13,7 +13,7 @@ uim metrics --json               # full metadata
 uim metrics --commercial-only    # metrics whose licenses allow commercial use
 ```
 
-`uim metrics` marks metrics with `no commercial use`. These metrics use code, weights, or data that is non-commercial or has no license (m9, m10, m18, m20, and m30). The `license` field of each metric in `uim metrics --json` gives the SPDX expression and the restricted component ([Third-party notices](https://github.com/M-Colley/user-interface-metrics/blob/main/THIRD_PARTY_NOTICES.md)).
+`uim metrics` marks metrics with `no commercial use`. These metrics use code, weights, or data that is non-commercial or has no license (m9, m18, and m30). The `license` field of each metric in `uim metrics --json` gives the SPDX expression and the restricted component ([Third-party notices](https://github.com/M-Colley/user-interface-metrics/blob/main/THIRD_PARTY_NOTICES.md)).
 
 The list includes the metrics of installed add-ons, which have IDs such as `biomech.reach` ([Contributing](contributing.md#metrics-in-a-separate-package)).
 

@@ -1,0 +1,133 @@
+{
+  "id": "m42",
+  "name": "NIMA aesthetics (MobileNet)",
+  "description": "The aesthetic quality predicted by a MobileNet NIMA model that idealo trained on photographs (AVA data set): the mean and standard deviation of the predicted distribution of 1 to 10 ratings.",
+  "category": "Aesthetics",
+  "evidence": 2,
+  "relevance": 2,
+  "speed": 2,
+  "segmentation_required": false,
+  "dom_required": false,
+  "gui_types": [
+    "desktop",
+    "mobile"
+  ],
+  "license": {
+    "spdx": "MIT AND Apache-2.0",
+    "commercial_use": true
+  },
+  "references": [
+    {
+      "citation": "Talebi, H. and Milanfar, P. (2018). NIMA: Neural Image Assessment. IEEE Transactions on Image Processing, 27(8), 3998-4011.",
+      "url": "https://doi.org/10.1109/TIP.2018.2831899",
+      "doi": "10.1109/TIP.2018.2831899"
+    },
+    {
+      "citation": "Murray, N., Marchesotti, L. and Perronnin, F. (2012). AVA: A Large-Scale Database for Aesthetic Visual Analysis. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2408-2415.",
+      "url": "https://doi.org/10.1109/CVPR.2012.6247954",
+      "doi": "10.1109/CVPR.2012.6247954"
+    },
+    {
+      "citation": "Lennan, C., Nguyen, H. and Tran, D. (2018). Image Quality Assessment. GitHub repository, Apache-2.0.",
+      "url": "https://github.com/idealo/image-quality-assessment"
+    }
+  ],
+  "results": [
+    {
+      "id": "m42_0",
+      "index": 0,
+      "type": "float",
+      "name": "NIMA mean score",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            5.0629
+          ],
+          "description": "Poor",
+          "icon": [
+            "fas",
+            "exclamation-triangle"
+          ],
+          "judgment": "bad"
+        },
+        {
+          "id": "r2",
+          "range": [
+            5.063,
+            5.5664
+          ],
+          "description": "Fair",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            5.5665,
+            10.0
+          ],
+          "description": "Good",
+          "icon": [
+            "far",
+            "check-circle"
+          ],
+          "judgment": "good"
+        }
+      ]
+    },
+    {
+      "id": "m42_1",
+      "index": 1,
+      "type": "float",
+      "name": "NIMA standard deviation score",
+      "description": false,
+      "scores": [
+        {
+          "id": "r1",
+          "range": [
+            0.0,
+            1.4806
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r2",
+          "range": [
+            1.4807,
+            1.5603
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        },
+        {
+          "id": "r3",
+          "range": [
+            1.5604,
+            null
+          ],
+          "description": "Meaningless",
+          "icon": [
+            null,
+            null
+          ],
+          "judgment": "normal"
+        }
+      ]
+    }
+  ]
+}

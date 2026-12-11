@@ -14,7 +14,7 @@ runner = CliRunner()
 def test_metrics_marks_and_filters_restricted_metrics():
     listing = runner.invoke(app, ["metrics"]).output.splitlines()
     marked = {line.split()[0] for line in listing if "no commercial use" in line}
-    assert {"m9", "m10", "m18", "m20", "m30"} <= marked
+    assert {"m9", "m18", "m30"} <= marked
     result = runner.invoke(app, ["metrics", "--commercial-only", "--json"])
     assert result.exit_code == 0, result.output
     ids = set(json.loads(result.output))

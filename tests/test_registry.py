@@ -56,7 +56,7 @@ def test_resolve_metrics():
         registry.resolve_metrics(["m999"])
 
 
-RESTRICTED = {"m9", "m10", "m18", "m20", "m30"}
+RESTRICTED = {"m9", "m18", "m30"}
 
 
 def test_commercial_use_filter():

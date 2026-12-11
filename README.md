@@ -15,7 +15,7 @@ UIM 3.0 builds on AIM 2 at upstream commit [89cee07](https://github.com/aalto-ui
 
 - **Package:** UIM is a Python package with a command line interface, a Python API, and a web application (FastAPI and Vue 3). The web application needs no database.
 - **Mobile GUIs:** UIM evaluates mobile GUIs at 390 × 844 CSS pixels next to desktop GUIs at 1280 × 800 CSS pixels ([aalto-ui/aim#11](https://github.com/aalto-ui/aim/issues/11)).
-- **15 new metrics:** m26 to m29 measure mirror symmetry, quadtree decomposition, layout aesthetics (Ngo et al.), and fractal dimension. m31 measures text contrast in the image. The DOM metrics m32 to m41 check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations.
+- **16 new metrics:** m26 to m29 measure mirror symmetry, quadtree decomposition, layout aesthetics (Ngo et al.), and fractal dimension. m31 measures text contrast in the image. The DOM metrics m32 to m41 check target size, text size, text contrast, reflow, and readability against the Web Content Accessibility Guidelines (WCAG) 2.2. They also rate icons, links and states that differ only in color, the number of button sizes, alignment, and the consistency of abbreviations. m42 predicts aesthetic quality with the NIMA weights of idealo (Apache-2.0).
 - **Checks across pages:** `uim consistency` compares several pages of one interface: button and field sizes, the positions of repeated landmarks, the content grid, the order of navigation links, the names of repeated components, and abbreviations.
 - **Corrected values:** bug fixes change the values of several AIM metrics, for example m12, m16, and m19, and of the GUI element detection under NumPy 2. m1 measures a canonical PNG encoding.
 - **Speed:** vectorized code speeds up eight metrics. m20 takes 1.4 s (AIM 2: 316 s).
@@ -50,12 +50,12 @@ The base package computes all image metrics that need no deep learning. Optional
 | --- | --- | --- |
 | `capture` | Screenshots and DOM snapshots of URLs | Playwright |
 | `segmentation` | GUI element detection for metrics that need segments | RapidOCR, OpenVINO |
-| `ml` | NIMA (m18), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
+| `ml` | NIMA (m18 and m42), UMSI (m9), and MD-EAM (m30) | PyTorch, pyfive |
 | `text` | Readability (m35) | textstat |
 | `server` | Web application | FastAPI, Uvicorn, plus `capture` and `segmentation` |
 | `all` | All of the above | |
 
-The deep learning metrics download their weights (about 270 MB) on first use. `uim download-models` downloads and verifies them in advance.
+The deep learning metrics download their weights (about 290 MB) on first use. `uim download-models` downloads and verifies them in advance.
 
 ## Quick start
 
@@ -101,7 +101,7 @@ docker compose up --build    # then open http://localhost:8888
 | m7 | [Subband entropy](https://m-colley.github.io/user-interface-metrics/metrics/#m7-subband-entropy) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
 | m8 | [Feature congestion](https://m-colley.github.io/user-interface-metrics/metrics/#m8-feature-congestion) | Perceptual Fluency | Image | desktop, mobile | medium | MIT |
 | m9 | [UMSI (Unified Model of Saliency and Importance)](https://m-colley.github.io/user-interface-metrics/metrics/#m9-umsi-unified-model-of-saliency-and-importance) | Perceptual Fluency | Image | desktop | medium | NOASSERTION, no commercial use |
-| m10 | [Color preference](https://m-colley.github.io/user-interface-metrics/metrics/#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
+| m10 | [Color preference](https://m-colley.github.io/user-interface-metrics/metrics/#m10-color-preference) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m11 | [Static clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m11-static-clusters) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m12 | [Dynamic clusters](https://m-colley.github.io/user-interface-metrics/metrics/#m12-dynamic-clusters) | Color Perception | Image | desktop, mobile | medium | MIT |
 | m13 | [Luminance standard deviation](https://m-colley.github.io/user-interface-metrics/metrics/#m13-luminance-standard-deviation) | Color Perception | Image | desktop, mobile | fast | MIT |
@@ -111,7 +111,7 @@ docker compose up --build    # then open http://localhost:8888
 | m17 | [Distinct values of Hue, Saturation, and Value](https://m-colley.github.io/user-interface-metrics/metrics/#m17-distinct-values-of-hue-saturation-and-value) | Color Perception | Image | desktop, mobile | fast | MIT |
 | m18 | [NIMA (Neural IMage Assessment)](https://m-colley.github.io/user-interface-metrics/metrics/#m18-nima-neural-image-assessment) | Aesthetics | Image | desktop, mobile | fast | NOASSERTION, no commercial use |
 | m19 | [Distinct RGB values per dynamic cluster](https://m-colley.github.io/user-interface-metrics/metrics/#m19-distinct-rgb-values-per-dynamic-cluster) | Color Perception | Image | desktop, mobile | medium | MIT |
-| m20 | [Color harmony](https://m-colley.github.io/user-interface-metrics/metrics/#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | NOASSERTION, no commercial use |
+| m20 | [Color harmony](https://m-colley.github.io/user-interface-metrics/metrics/#m20-color-harmony) | Color Perception | Image | desktop, mobile | slow | MIT |
 | m21 | [Grid quality](https://m-colley.github.io/user-interface-metrics/metrics/#m21-grid-quality) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
 | m22 | [White space](https://m-colley.github.io/user-interface-metrics/metrics/#m22-white-space) | Perceptual Fluency | Image + segments | desktop | fast | MIT AND Apache-2.0 |
 | m23 | [Color blindness](https://m-colley.github.io/user-interface-metrics/metrics/#m23-color-blindness) | Accessibility | Image | desktop, mobile | fast | MIT AND BSD-3-Clause |
@@ -133,6 +133,7 @@ docker compose up --build    # then open http://localhost:8888
 | m39 | [Component consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m39-component-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 | m40 | [Alignment](https://m-colley.github.io/user-interface-metrics/metrics/#m40-alignment) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
 | m41 | [Abbreviation consistency](https://m-colley.github.io/user-interface-metrics/metrics/#m41-abbreviation-consistency) | Consistency | URL (DOM) | desktop, mobile | fast | MIT |
+| m42 | [NIMA aesthetics (MobileNet)](https://m-colley.github.io/user-interface-metrics/metrics/#m42-nima-aesthetics-mobilenet) | Aesthetics | Image | desktop, mobile | fast | MIT AND Apache-2.0 |
 <!-- metrics:end -->
 
 ## Documentation
