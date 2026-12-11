@@ -11,8 +11,9 @@ export const store = reactive({
   total: 0,
   requested: [],
   duration: null,
+  referenceDataset: null, // dataset of the percentiles and histograms; null if none
   error: null, // { message, details, code }
-  references: {} // result id -> { status: 'loading'|'ok'|'none'|'error', data, message }
+  references: {} // dataset/result id -> { status: 'loading'|'ok'|'none'|'error', data, message }
 })
 
 let connection = null
@@ -31,7 +32,7 @@ export async function loadCatalog () {
 export function resetRun () {
   if (connection) connection.close()
   connection = null
-  Object.assign(store, { phase: 'idle', preview: null, segments: [], results: {}, total: 0, requested: [], duration: null, error: null })
+  Object.assign(store, { phase: 'idle', preview: null, segments: [], results: {}, total: 0, requested: [], duration: null, referenceDataset: null, error: null })
 }
 
 export function startRun (payload) {
@@ -42,7 +43,7 @@ export function startRun (payload) {
   connection = execute(payload, {
     onMessage (msg) {
       switch (msg.type) {
-        case 'preview': store.preview = msg.image; break
+        case 'preview': store.preview = msg.image; store.referenceDataset = msg.reference_dataset ?? null; break
         case 'segments': store.segments.push(msg.image); break
         case 'result': store.results[msg.metric] = msg; break
         case 'done': store.duration = msg.duration; store.phase = 'done'; break
@@ -59,21 +60,22 @@ export function startRun (payload) {
   })
 }
 
-/** Load the reference distribution once per result id. 404 means none exists. */
-export async function loadReference (resultId) {
-  const cached = store.references[resultId]
+/** Load the reference distribution once per dataset and result id. 404 means none exists. */
+export async function loadReference (dataset, resultId) {
+  const key = `${dataset}/${resultId}`
+  const cached = store.references[key]
   if (cached && cached.status !== 'error') return
-  store.references[resultId] = { status: 'loading' }
+  store.references[key] = { status: 'loading' }
   try {
-    const res = await fetch(`/api/reference/${encodeURIComponent(resultId)}`)
+    const res = await fetch(`/api/reference/${encodeURIComponent(resultId)}?dataset=${encodeURIComponent(dataset)}`)
     if (res.status === 404) {
-      store.references[resultId] = { status: 'none' }
+      store.references[key] = { status: 'none' }
     } else if (!res.ok) {
       throw new Error(`HTTP ${res.status}`)
     } else {
-      store.references[resultId] = { status: 'ok', data: await res.json() }
+      store.references[key] = { status: 'ok', data: await res.json() }
     }
   } catch (e) {
-    store.references[resultId] = { status: 'error', message: e.message }
+    store.references[key] = { status: 'error', message: e.message }
   }
 }

@@ -12,7 +12,7 @@ from importlib.metadata import PackageNotFoundError, version
 try:
     __version__ = version("user-interface-metrics")
 except PackageNotFoundError:  # running from a source checkout without installation
-    __version__ = "3.0.0"
+    __version__ = "0+unknown"
 
 from uim.api import Evaluation, MetricResult, ResultValue, evaluate
 from uim.common.constants import GUIType

@@ -10,8 +10,14 @@ All notable changes to this project are documented in this file. The format foll
 - Every metric has a `license` field in `metadata.json` with the SPDX expression, a `commercial_use` flag, and a note on the restricted component. m9, m10, m18, m20, and m30 do not allow commercial use, because their code, weights, or data are non-commercial or unlicensed. The metrics reference shows the license of each metric.
 - `--commercial-only` on `uim metrics`, `uim evaluate`, and `uim batch`, and the argument `commercial_only` of `uim.evaluate`, `registry.list_metrics`, and `registry.resolve_metrics` select metrics whose licenses allow commercial use. An explicitly requested restricted metric raises an error. Add-on metrics without a `license` field count as restricted.
 
+- Reference datasets for percentiles. The defaults are `tranco-2026-12-desktop` for desktop and `tranco-2026-12-mobile` for mobile. Without them, desktop uses `alexa500` and mobile has no reference. `--reference` on `uim evaluate` and `uim batch`, the argument `reference` of `uim.evaluate`, and the field `reference` of the server requests select a dataset. `Evaluation.reference_dataset`, the JSON report, and the batch `results.csv` record the dataset. `uim.reference` provides `available_datasets`, `default_dataset`, and `describe`.
+- `GET /api/references` lists the reference datasets. `GET /api/reference/{result_id}` takes the parameters `dataset` and `gui_type`, and its response includes a description of the dataset.
+- `uim batch` passes a `<name>_dom.json` file next to `<name>.png` to the evaluation as DOM snapshot.
+
 ### Changed
 
+- Percentiles are computed for all numeric results, including DOM metrics and mobile results. Judgments are unchanged. The web application shows the reference histogram only when the evaluation has a reference dataset, and names the dataset.
+- The fallback of `uim.__version__` without package metadata is `0+unknown` (before: `3.0.0`).
 - m1 (PNG file size) is identical on all platforms. It encodes the PNG with one filter per row, chosen by the libpng heuristic, and compresses with libdeflate through the `deflate` package (pinned to 0.9.0). Before, the Pillow encoder used the zlib or zlib-ng build of the platform, and the size varied by up to 1.7 % between platforms. On the test screenshots, the values are 1.8 %, 0.9 %, and 5.6 % lower. The m1 column of the ALEXA_500 reference data is recomputed (median change 2.1 %, maximum 18.2 % over 427 screenshots).
 
 ## [3.1.0] - 2026-12-10

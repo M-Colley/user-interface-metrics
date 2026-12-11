@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import BaseDialog from './BaseDialog.vue'
 import Rating from './Rating.vue'
 import ReferenceHistogram from './ReferenceHistogram.vue'
+import { store } from '../store.js'
 import { SPEED_LABEL } from '../lib/metrics.js'
 
 const props = defineProps({ metric: Object, result: Object })
@@ -36,13 +37,15 @@ function doi (ref) {
           </ol>
         </dd>
       </dl>
+      <template v-if="store.referenceDataset">
       <h3 class="h5">Reference distribution</h3>
       <p class="small text-muted">Histogram of this metric over the reference websites. The red line marks your value.</p>
       <p v-if="!numeric.length" class="text-muted">This metric has no numeric results.</p>
       <ReferenceHistogram
         v-for="r in numeric" :key="r.id"
-        :result-id="r.id" :name="r.name" :value="Number(r.value)"
+        :dataset="store.referenceDataset" :result-id="r.id" :name="r.name" :value="Number(r.value)"
       />
+      </template>
     </template>
   </BaseDialog>
 </template>

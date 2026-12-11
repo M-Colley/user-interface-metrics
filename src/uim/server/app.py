@@ -4,7 +4,9 @@ FastAPI application.
 Endpoints:
     GET  /api/health                  version and status
     GET  /api/metrics                 categories and metric metadata
-    GET  /api/reference/{result_id}   reference distribution (histogram) of a result
+    GET  /api/references              available reference datasets with descriptions
+    GET  /api/reference/{result_id}   reference distribution (histogram) of a result;
+                                      query: dataset, gui_type (desktop or mobile)
     POST /api/evaluate                evaluate and return the full report (JSON)
     WS   /ws                          evaluate and stream preview and results
 
@@ -38,7 +40,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from uim import __version__, reference, registry
-from uim.api import MetricResult, applicable, run_metric
+from uim.api import MetricResult, applicable, resolve_reference, run_metric
 from uim.common import image_utils
 from uim.common.constants import GUIType
 from uim.config import Settings, get_settings
@@ -71,6 +73,7 @@ class ExecuteRequest(BaseModel):
     filename: str | None = None
     metrics: dict[str, bool] | list[str]
     gui_type: Literal["desktop", "mobile"] = "desktop"
+    reference: str | None = None
 
     @model_validator(mode="after")
     def _check(self) -> "ExecuteRequest":
@@ -219,9 +222,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "metrics": {s.id: s.metadata for s in registry.list_metrics()},
         }
 
+    @app.get("/api/references")
+    def references() -> dict[str, Any]:
+        return {
+            "defaults": {g: reference.default_dataset(g) for g in reference.DEFAULT_DATASETS},
+            "datasets": [
+                {"name": name, "description": reference.describe(name)}
+                for name in reference.available_datasets()
+            ],
+        }
+
     @app.get("/api/reference/{result_id}")
-    def reference_distribution(result_id: str) -> dict[str, Any]:
-        hist = reference.histogram(result_id)
+    def reference_distribution(
+        result_id: str,
+        dataset: str | None = None,
+        gui_type: Literal["desktop", "mobile"] = "desktop",
+    ) -> dict[str, Any]:
+        dataset = dataset or reference.default_dataset(gui_type)
+        hist = None if dataset is None else reference.histogram(result_id, dataset=dataset)
         if hist is None:
             raise HTTPException(404, f"No reference distribution for {result_id}")
         return hist
@@ -243,6 +261,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         metrics=req.metric_ids,
                         gui_type=req.gui_type,
                         normalize=False,
+                        reference=req.reference,
                     )
                 )
             except (ValidationError, CaptureError) as err:
@@ -288,6 +307,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await ws.send_json(error_message("validation", message, details))
             return
         gt = GUIType.parse(req.gui_type)
+        try:
+            dataset = resolve_reference(req.reference, gt)
+        except ValidationError as err:
+            await ws.send_json(error_message("validation", str(err)))
+            return
         async with semaphore:
             try:
                 image, dom, url = await run_in_threadpool(_prepare_input, req, settings)
@@ -298,7 +322,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await ws.send_json(error_message("capture", str(err)))
                 return
             _store(settings, session, "input.png", image_utils.b64decode_strict(image))
-            await ws.send_json({"type": "preview", "image": image})
+            await ws.send_json({"type": "preview", "image": image, "reference_dataset": dataset})
 
             specs = [registry.get_metric(m) for m in req.metric_ids]
             results: list[MetricResult] = []
@@ -325,7 +349,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     return
 
             for spec in runnable:
-                mr = await run_in_threadpool(run_metric, spec, image, gt, segments, url, dom)
+                mr = await run_in_threadpool(
+                    run_metric, spec, image, gt, segments, url, dom, False, dataset
+                )
                 results.append(mr)
                 await ws.send_json({"type": "result", **mr.to_dict(include_images=True)})
 
@@ -342,6 +368,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "url": url,
                     "filename": req.filename,
                     "gui_type": req.gui_type,
+                    "reference_dataset": dataset,
                     "duration": duration,
                     "metrics": [r.to_dict() for r in results],
                 },

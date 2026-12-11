@@ -113,6 +113,7 @@ class Evaluation:
     segmentation_time: float | None = None
     uim_version: str = ""
     environment: dict[str, Any] = field(default_factory=dict)
+    reference_dataset: str | None = None
 
     def to_dict(self, include_images: bool = False) -> dict[str, Any]:
         """JSON-serializable representation. Images are omitted unless requested."""
@@ -123,6 +124,7 @@ class Evaluation:
             "duration": round(self.duration, 4),
             "gui_type": self.gui_type.name.lower(),
             "url": self.url,
+            "reference_dataset": self.reference_dataset,
             "segmentation_time": self.segmentation_time,
             "image": self.image if include_images else None,
             "metrics": {k: v.to_dict(include_images) for k, v in self.metrics.items()},
@@ -130,7 +132,7 @@ class Evaluation:
 
     def to_record(self) -> dict[str, Any]:
         """Flat mapping of numeric result ids to values (one row of a results table)."""
-        record: dict[str, Any] = {}
+        record: dict[str, Any] = {"reference_dataset": self.reference_dataset}
         for mr in self.metrics.values():
             record[f"{mr.metric_id}_time"] = round(mr.execution_time, 4)
             for r in mr.results:
@@ -201,7 +203,10 @@ def judge(result_meta: dict[str, Any], value: Any) -> tuple[str | None, str | No
 
 
 def _build_results(
-    spec: registry.MetricSpec, values: list[Any] | None, gui_type: GUIType
+    spec: registry.MetricSpec,
+    values: list[Any] | None,
+    gui_type: GUIType,
+    dataset: str | None = None,
 ) -> list[ResultValue]:
     if values is None:
         return []
@@ -216,12 +221,11 @@ def _build_results(
         percentile = None
         judgment = label = None
         if meta["type"] != "b64":
-            # Reference distributions and score ranges of image metrics were derived from
-            # desktop screenshots; DOM metrics use standard thresholds (WCAG) for all GUI types.
-            if spec.dom_required:
-                judgment, label = judge(meta, value)
-            elif gui_type is GUIType.DESKTOP:
-                percentile = reference.percentile_rank(meta["id"], value)
+            if dataset is not None:
+                percentile = reference.percentile_rank(meta["id"], value, dataset)
+            # Score ranges of image metrics were derived from desktop screenshots, so they are
+            # applied to desktop only. DOM metrics use standard thresholds (WCAG) for all GUI types.
+            if spec.dom_required or gui_type is GUIType.DESKTOP:
                 judgment, label = judge(meta, value)
         out.append(
             ResultValue(
@@ -235,6 +239,18 @@ def _build_results(
             )
         )
     return out
+
+
+def resolve_reference(name: str | None, gui_type: GUIType) -> str | None:
+    """Reference dataset for a request: the named one, or the default of the GUI type."""
+    if name is None:
+        return reference.default_dataset(gui_type.name.lower())
+    available = reference.available_datasets()
+    if name not in available:
+        raise ValidationError(
+            f"Unknown reference dataset '{name}'. Available: {', '.join(available) or 'none'}"
+        )
+    return name
 
 
 def applicable(spec: registry.MetricSpec, gui_type: GUIType, has_dom: bool) -> str | None:
@@ -254,6 +270,7 @@ def run_metric(
     url: str | None = None,
     dom: dict[str, Any] | None = None,
     raise_errors: bool = False,
+    reference_dataset: str | None = None,
 ) -> MetricResult:
     """Execute one metric and capture its results, runtime, and error."""
     start = time.perf_counter()
@@ -263,7 +280,7 @@ def run_metric(
         values = spec.execute(
             image, gui_type=gui_type, gui_segments=segments, gui_url=url, gui_dom=dom
         )
-        results = _build_results(spec, values, gui_type)
+        results = _build_results(spec, values, gui_type, reference_dataset)
         error = None
     except Exception as err:  # one failing metric must not abort the evaluation
         if raise_errors:
@@ -292,6 +309,7 @@ def evaluate(
     on_result: Callable[[MetricResult], None] | None = None,
     raise_errors: bool = False,
     commercial_only: bool = False,
+    reference: str | None = None,
 ) -> Evaluation:
     """
     Evaluate a GUI against UIM metrics.
@@ -313,6 +331,9 @@ def evaluate(
         raise_errors: Re-raise metric exceptions (default: record them in the report)
         commercial_only: Select only metrics whose licenses allow commercial use. An explicit
             selection that contains a restricted metric raises :class:`ValidationError`.
+        reference: Reference dataset for percentiles (see :func:`uim.reference.available_datasets`).
+            ``None`` selects the default of the GUI type, or no percentiles if none is available.
+            An unknown name raises :class:`ValidationError`.
 
     Returns:
         :class:`Evaluation` with one :class:`MetricResult` per selected metric
@@ -324,6 +345,7 @@ def evaluate(
         metrics is None or (isinstance(metrics, str) and metrics.strip().lower() == "all")
     )
     specs = registry.resolve_metrics(metrics, commercial_only=commercial_only)
+    dataset = resolve_reference(reference, gt)
 
     if image is None:
         if url is None:
@@ -358,7 +380,7 @@ def evaluate(
         segmentation_time = round(time.perf_counter() - t0, 4)
 
     for spec in runnable:
-        mr = run_metric(spec, image_b64, gt, segments, url, dom, raise_errors)
+        mr = run_metric(spec, image_b64, gt, segments, url, dom, raise_errors, dataset)
         results[spec.id] = mr
         if on_result is not None:
             on_result(mr)
@@ -376,4 +398,5 @@ def evaluate(
         segmentation_time=segmentation_time,
         uim_version=_version(),
         environment=environment(),
+        reference_dataset=dataset,
     )

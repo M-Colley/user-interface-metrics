@@ -46,12 +46,21 @@ def list_screenshots(input_dir: Path) -> list[Path]:
 
 
 def _evaluate_file(
-    path: Path, metrics: list[str] | None, gui_type: str, normalize: bool, commercial_only: bool
+    path: Path,
+    metrics: list[str] | None,
+    gui_type: str,
+    normalize: bool,
+    commercial_only: bool,
+    reference: str | None = None,
 ) -> dict[str, Any]:
     import uim
 
+    dom_file = path.with_name(f"{path.stem}_dom.json")  # written by "uim capture --dom"
+    dom = json.loads(dom_file.read_text(encoding="utf-8")) if dom_file.is_file() else None
     report = uim.evaluate(
         path,
+        dom=dom,
+        reference=reference,
         metrics=metrics,
         gui_type=gui_type,
         normalize=normalize,
@@ -135,6 +144,7 @@ def evaluate_directory(
     plot: bool = False,
     progress: Callable[[int, int, str], None] | None = None,
     commercial_only: bool = False,
+    reference: str | None = None,
 ) -> pd.DataFrame:
     """
     Evaluate all screenshots in a folder.
@@ -149,6 +159,9 @@ def evaluate_directory(
         plot: Write one histogram per result
         progress: Called with (done, total, filename) after each screenshot
         commercial_only: Select only metrics whose licenses allow commercial use
+        reference: Reference dataset for percentiles (recorded as ``reference_dataset``)
+
+    A ``<stem>_dom.json`` next to ``<stem>.png`` (from ``uim capture --dom``) is passed as DOM.
     """
     input_dir, output_dir = Path(input_dir), Path(output_dir)
     metric_list = list(metrics) if metrics is not None else None
@@ -156,6 +169,10 @@ def evaluate_directory(
         from uim import registry
 
         registry.resolve_metrics(metric_list, commercial_only=True)  # fail before any work
+    if reference is not None:
+        from uim.api import resolve_reference
+
+        resolve_reference(reference, GUIType.parse(gui_type))  # fail before any work
     output_dir.mkdir(parents=True, exist_ok=True)
     gt = GUIType.parse(gui_type).name.lower()
 
@@ -180,13 +197,15 @@ def evaluate_directory(
     if jobs <= 1:
         for path in todo:
             try:
-                record(_evaluate_file(path, metric_list, gt, normalize, commercial_only))
+                record(_evaluate_file(path, metric_list, gt, normalize, commercial_only, reference))
             except Exception as err:
                 log.error("Failed to evaluate %s: %s", path.name, err)
     else:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
             futures = {
-                pool.submit(_evaluate_file, p, metric_list, gt, normalize, commercial_only): p
+                pool.submit(
+                    _evaluate_file, p, metric_list, gt, normalize, commercial_only, reference
+                ): p
                 for p in todo
             }
             for future in as_completed(futures):

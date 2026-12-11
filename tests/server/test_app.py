@@ -41,6 +41,38 @@ def test_reference_histogram(client):
     assert client.get("/api/reference/m9_0").status_code == 404
 
 
+def test_reference_parameters_and_listing(client, tmp_path, monkeypatch):
+    from uim import reference
+
+    folder = tmp_path / "ref" / "fake-mobile"
+    folder.mkdir(parents=True)
+    (folder / "results.csv").write_text("filename,m4_0\na,0.1\nb,0.2\n")
+    monkeypatch.setattr(reference, "_root", lambda: tmp_path / "ref")
+    reference.reference_table.cache_clear()
+    try:
+        data = client.get("/api/references").json()
+        assert [d["name"] for d in data["datasets"]] == ["fake-mobile"]
+        assert data["datasets"][0]["description"]
+        assert client.get("/api/reference/m4_0?dataset=fake-mobile").json()["n"] == 2
+        assert client.get("/api/reference/m4_0?dataset=nope").status_code == 404
+        assert client.get("/api/reference/m4_0").status_code == 404  # no desktop default here
+        assert client.get("/api/reference/m4_0?gui_type=tablet").status_code == 422
+    finally:
+        reference.reference_table.cache_clear()
+
+
+def test_evaluate_endpoint_unknown_reference(client):
+    body = {
+        "input": "image",
+        "data": _data_url("aalto.fi_website.png"),
+        "metrics": ["m1"],
+        "reference": "nope",
+    }
+    res = client.post("/api/evaluate", json=body)
+    assert res.status_code == 422
+    assert "nope" in res.json()["detail"]
+
+
 def test_websocket_image_flow(client, tmp_path):
     with client.websocket_connect("/ws", headers={"origin": "http://testserver"}) as ws:
         ws.send_json(
