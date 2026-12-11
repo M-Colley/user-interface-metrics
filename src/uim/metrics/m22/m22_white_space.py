@@ -50,7 +50,6 @@ from typing import Any
 
 # Third-party modules
 import numpy as np
-from pydantic import HttpUrl
 
 # First-party modules
 from uim.common.constants import GUI_TYPE_DESKTOP, GUI_TYPE_MOBILE
@@ -83,7 +82,7 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.

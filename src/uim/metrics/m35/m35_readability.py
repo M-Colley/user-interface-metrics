@@ -92,7 +92,7 @@ class Metric(UIMMetricInterface):
             - Flesch-Kincaid grade level (float; None if not computable)
             - Number of prose words analyzed (int; blocks with sentence punctuation)
         """
-        import textstat
+        from textstat import textstat
 
         dom = dom_utils.require_dom(gui_dom)
         prose = " ".join(sentences(dom.get("prose", [])))

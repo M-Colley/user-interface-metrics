@@ -110,7 +110,8 @@ def _model() -> tuple[nn.Module, torch.device]:
     """DenseNet-121 with a 10-class softmax head, weights from delldu/ImageNima."""
     with _LOCK:
         model = densenet121()
-        model.classifier = nn.Sequential(
+        # torchvision types the DenseNet head as Linear; the replacement is a Sequential
+        model.classifier = nn.Sequential(  # ty: ignore[invalid-assignment]
             nn.Linear(model.classifier.in_features, _NUM_CLASSES), nn.Softmax(dim=1)
         )
         state_dict = torch.load(fetch("nima"), map_location="cpu", weights_only=True)

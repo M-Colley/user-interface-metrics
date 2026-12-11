@@ -134,9 +134,11 @@ def link_passes(link: dict[str, Any]) -> bool:
 
 def _border_differs(a: list | None, b: list | None) -> bool:
     for x, y in zip(a or [None] * 4, b or [None] * 4, strict=True):
-        if (x is None) != (y is None):
-            return True
-        if x is not None and abs(x["width"] - y["width"]) >= 1:
+        if x is None or y is None:
+            if x is not y:
+                return True
+            continue
+        if abs(x["width"] - y["width"]) >= 1:
             return True
     return False
 
@@ -146,10 +148,8 @@ def _shadow_shape(css: str | None) -> str:
 
 
 def _pseudo_differs(a: dict | None, b: dict | None) -> bool:
-    if (a is None) != (b is None):
-        return True
-    if a is None:
-        return False
+    if a is None or b is None:
+        return a is not b
     return (
         a.get("content") != b.get("content")
         or abs(a.get("width", 0) - b.get("width", 0)) >= 1

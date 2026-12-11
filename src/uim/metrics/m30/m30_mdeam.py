@@ -34,7 +34,7 @@ Change log:
 # ----------------------------------------------------------------------------
 
 # Standard library modules
-from typing import Any
+from typing import Any, cast
 
 # Third-party modules
 import cv2
@@ -43,7 +43,6 @@ import numpy as np
 import scipy.ndimage
 import skimage.transform as skit
 from PIL import Image
-from pydantic import HttpUrl
 
 # First-party modules
 from uim.common import image_utils
@@ -126,7 +125,7 @@ class Metric(UIMMetricInterface):
 
         original_shape: tuple[int, ...] | Any
         if cls._USE_CV2:
-            original_shape = original_image.shape
+            original_shape = cast(np.ndarray, original_image).shape
         else:
             original_shape = np.asarray(original_image).shape
 
@@ -136,9 +135,11 @@ class Metric(UIMMetricInterface):
         if rows_rate > cols_rate:
             new_cols: int = (original_shape[1] * cls._SHAPE_R) // original_shape[0]
             if cls._USE_CV2:
-                original_image = cv2.resize(original_image, (new_cols, cls._SHAPE_R))
+                original_image = cv2.resize(
+                    cast(np.ndarray, original_image), (new_cols, cls._SHAPE_R)
+                )
             else:
-                original_image = original_image.resize((new_cols, cls._SHAPE_R))
+                original_image = cast(Image.Image, original_image).resize((new_cols, cls._SHAPE_R))
 
             if new_cols > cls._SHAPE_C:
                 new_cols = cls._SHAPE_C
@@ -151,9 +152,11 @@ class Metric(UIMMetricInterface):
         else:
             new_rows: int = (original_shape[0] * cls._SHAPE_C) // original_shape[1]
             if cls._USE_CV2:
-                original_image = cv2.resize(original_image, (cls._SHAPE_C, new_rows))
+                original_image = cv2.resize(
+                    cast(np.ndarray, original_image), (cls._SHAPE_C, new_rows)
+                )
             else:
-                original_image = original_image.resize((cls._SHAPE_C, new_rows))
+                original_image = cast(Image.Image, original_image).resize((cls._SHAPE_C, new_rows))
 
             if new_rows > cls._SHAPE_R:
                 new_rows = cls._SHAPE_R
@@ -260,7 +263,7 @@ class Metric(UIMMetricInterface):
         heatmap_overlay_batch: list[np.ndarray] = []
         for i, original_image in enumerate(original_images):
             heatmap: np.ndarray = heatmaps[i]
-            cm_array: matplotlib.colors.ListedColormap = matplotlib.colormaps[colmap]
+            cm_array: matplotlib.colors.Colormap = matplotlib.colormaps[colmap]
             im_array: np.ndarray = np.asarray(original_image)
             heatmap_norm: np.ndarray = (heatmap - np.min(heatmap)) / float(
                 np.max(heatmap) - np.min(heatmap)
@@ -282,7 +285,7 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.

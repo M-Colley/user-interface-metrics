@@ -61,7 +61,6 @@ from typing import Any
 import cv2
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
 # First-party modules
 from uim.common import image_utils
@@ -127,7 +126,7 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.

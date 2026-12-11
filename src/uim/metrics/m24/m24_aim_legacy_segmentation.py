@@ -60,7 +60,6 @@ from typing import Any
 import cv2
 import numpy as np
 from PIL import Image
-from pydantic import HttpUrl
 
 # First-party modules
 from uim.common import image_utils
@@ -111,13 +110,13 @@ class Metric(UIMMetricInterface):
             Contours of all edge maps
         """
         # Imported here: scikit-image is only needed for this optional step
-        from skimage import img_as_ubyte
         from skimage.feature import canny
         from skimage.filters import rank
         from skimage.morphology import disk
+        from skimage.util import img_as_ubyte
 
         denoised = rank.median(img_grey, disk(5))
-        edge_maps = [
+        edge_maps: list[Any] = [
             rank.gradient(img_bgr[:, :, 0], disk(1)),
             rank.gradient(img_bgr[:, :, 1], disk(1)),
             rank.gradient(img_bgr[:, :, 2], disk(1)),
@@ -179,7 +178,7 @@ class Metric(UIMMetricInterface):
         gui_image: str,
         gui_type: int = GUI_TYPE_DESKTOP,
         gui_segments: dict[str, Any] | None = None,
-        gui_url: HttpUrl | None = None,
+        gui_url: str | None = None,
     ) -> list[int | float | str] | None:
         """
         Execute the metric.

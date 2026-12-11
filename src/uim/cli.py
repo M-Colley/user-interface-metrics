@@ -131,7 +131,7 @@ def evaluate(
     commercial_only: CommercialOpt = False,
 ) -> None:
     """Evaluate one screenshot or web page."""
-    import uim
+    import uim.exceptions
 
     is_url = source.startswith(("http://", "https://"))
     try:
