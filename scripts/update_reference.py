@@ -4,8 +4,8 @@ Recompute columns of the ALEXA_500 reference data.
 Use this script after adding an image metric or after a fix that changes the
 values of an existing metric. It evaluates the selected metrics on the
 ALEXA_500 screenshots, replaces their columns in results.csv, recomputes
-quantiles.csv, and records the provenance of every recomputed column in
-provenance.json.
+quantiles.csv, and records the provenance of every recomputed column,
+including the metric version, in provenance.json.
 
 The screenshots (about 290 MB) are in the AIM repository under
 backend/data/screenshots/ALEXA_500/, for example:
@@ -19,6 +19,7 @@ backend/data/screenshots/ALEXA_500/, for example:
 
 import argparse
 import datetime as dt
+import importlib
 import json
 import tempfile
 from pathlib import Path
@@ -26,6 +27,7 @@ from pathlib import Path
 import pandas as pd
 
 import uim
+from uim import registry
 from uim.environment import environment
 from uim.evaluation import evaluate_directory
 
@@ -73,7 +75,12 @@ def main() -> None:
         "date": dt.date.today().isoformat(),
         **environment(),
     }
-    provenance.update({column: stamp for column in replaced})
+    versions = {
+        spec.id: getattr(importlib.import_module(spec.module_name), "__version__", None)
+        for spec in registry.resolve_metrics(metrics)
+    }
+    for column in replaced:
+        provenance[column] = {**stamp, "metric_version": versions[column.rsplit("_", 1)[0]]}
     provenance_file.write_text(
         json.dumps(provenance, indent=2, sort_keys=True) + "\n", "utf-8", newline="\n"
     )

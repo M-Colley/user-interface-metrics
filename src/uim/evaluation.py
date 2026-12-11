@@ -50,13 +50,20 @@ def list_screenshots(input_dir: Path) -> list[Path]:
 
 
 def _evaluate_file(
-    path: Path, metrics: list[str] | None, gui_type: str, normalize: bool
+    path: Path, metrics: list[str] | None, gui_type: str, normalize: bool, commercial_only: bool
 ) -> dict[str, Any]:
     import uim
 
     dom_file = path.with_name(path.stem + DOM_SUFFIX)
     dom = json.loads(dom_file.read_text(encoding="utf-8")) if dom_file.is_file() else None
-    report = uim.evaluate(path, metrics=metrics, gui_type=gui_type, normalize=normalize, dom=dom)
+    report = uim.evaluate(
+        path,
+        metrics=metrics,
+        gui_type=gui_type,
+        normalize=normalize,
+        dom=dom,
+        commercial_only=commercial_only,
+    )
     row = {
         "filename": path.name,
         "evaluation_date": dt.date.today().isoformat(),
@@ -134,6 +141,7 @@ def evaluate_directory(
     jobs: int = 1,
     plot: bool = False,
     progress: Callable[[int, int, str], None] | None = None,
+    commercial_only: bool = False,
 ) -> pd.DataFrame:
     """
     Evaluate all screenshots in a folder.
@@ -147,10 +155,15 @@ def evaluate_directory(
         jobs: Number of worker processes
         plot: Write one histogram per result
         progress: Called with (done, total, filename) after each screenshot
+        commercial_only: Select only metrics whose licenses allow commercial use
     """
     input_dir, output_dir = Path(input_dir), Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
     metric_list = list(metrics) if metrics is not None else None
+    if commercial_only:
+        from uim import registry
+
+        registry.resolve_metrics(metric_list, commercial_only=True)  # fail before any work
+    output_dir.mkdir(parents=True, exist_ok=True)
     gt = GUIType.parse(gui_type).name.lower()
 
     rows: list[dict[str, Any]] = []
@@ -174,12 +187,15 @@ def evaluate_directory(
     if jobs <= 1:
         for path in todo:
             try:
-                record(_evaluate_file(path, metric_list, gt, normalize))
+                record(_evaluate_file(path, metric_list, gt, normalize, commercial_only))
             except Exception as err:
                 log.error("Failed to evaluate %s: %s", path.name, err)
     else:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
-            futures = {pool.submit(_evaluate_file, p, metric_list, gt, normalize): p for p in todo}
+            futures = {
+                pool.submit(_evaluate_file, p, metric_list, gt, normalize, commercial_only): p
+                for p in todo
+            }
             for future in as_completed(futures):
                 try:
                     record(future.result())

@@ -10,11 +10,14 @@ Tests for the 'PNG file size' metric (m1).
 # ----------------------------------------------------------------------------
 
 # Standard library modules
+import io
 import pathlib
 from typing import Any
 
 # Third-party modules
+import numpy as np
 import pytest
+from PIL import Image
 
 from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR
 
@@ -27,9 +30,9 @@ from uim.metrics.m1.m1_png_file_size import Metric
 # ----------------------------------------------------------------------------
 
 __author__ = "Markku Laine"
-__date__ = "2021-12-11"
+__date__ = "2026-12-11"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "1.1"
+__version__ = "1.2"
 
 
 # ----------------------------------------------------------------------------
@@ -40,9 +43,9 @@ __version__ = "1.1"
 @pytest.mark.parametrize(
     ["input_value", "expected_results"],
     [
-        ("aalto.fi_website.png", [691443]),  # AIM 2 (file as uploaded): 898817
-        ("myhelsinki.fi_website.png", [1140339]),  # AIM 2: 1410433
-        ("wikipedia.org_website.png", [316975]),  # AIM 2: 352787
+        ("aalto.fi_website.png", [679117]),  # AIM 2 (file as uploaded): 898817
+        ("myhelsinki.fi_website.png", [1129821]),  # AIM 2: 1410433
+        ("wikipedia.org_website.png", [299328]),  # AIM 2: 352787
     ],
 )
 def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) -> None:
@@ -67,5 +70,27 @@ def test_png_file_size_desktop(input_value: str, expected_results: list[Any]) ->
     assert len(result) == len(expected_results)
     for actual, expected in zip(result, expected_results, strict=True):
         assert isinstance(actual, int)
-        # zlib-ng compresses differently across platforms and processors (up to 1.7 % here)
-        assert actual == pytest.approx(expected, rel=0.03)
+        # Exact: libdeflate and the fixed filter selection give the same bytes on every platform
+        assert actual == expected
+
+
+@pytest.mark.parametrize(
+    "input_value",
+    ["aalto.fi_website.png", "myhelsinki.fi_website.png", "wikipedia.org_website.png"],
+)
+def test_png_decodes_to_original_pixels(input_value: str) -> None:
+    """
+    Test that the deterministic PNG encoding is lossless.
+
+    Args:
+        input_value: GUI image file name
+    """
+    gui_image_png_base64: str = image_utils.read_image(
+        pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
+    )
+    pixels: np.ndarray = image_utils.base64_to_data(gui_image_png_base64)
+
+    png: bytes = image_utils.deterministic_png_bytes(pixels)
+
+    decoded = np.array(Image.open(io.BytesIO(png)).convert("RGB"))
+    assert np.array_equal(decoded, pixels)

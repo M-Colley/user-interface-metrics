@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Hasler, D. and Suesstrunk, S.E. (2003). Measuring Colorfulness in Natural Images. In Human Vision and Electronic Imaging VIII, 5007, 87-95. SPIE.",

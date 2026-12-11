@@ -1,7 +1,7 @@
 {
   "id": "m1",
   "name": "PNG file size",
-  "description": "The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel). Sizes vary between zlib builds and processors, by up to 1.7 % on the test screenshots.",
+  "description": "The file size (in bytes) of an image, saved in the PNG format (24-bit per pixel). The encoding uses fixed PNG filters and libdeflate, so the size is identical on all platforms.",
   "category": "Color Perception",
   "evidence": 1,
   "relevance": 2,
@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Miniukovich, A. and De Angeli, A. (2015). Computation of Interface Aesthetics. In Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems (CHI '15), pp. 1163-1172. ACM.",

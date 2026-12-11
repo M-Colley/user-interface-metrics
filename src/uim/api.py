@@ -291,6 +291,7 @@ def evaluate(
     on_preview: Callable[[str], None] | None = None,
     on_result: Callable[[MetricResult], None] | None = None,
     raise_errors: bool = False,
+    commercial_only: bool = False,
 ) -> Evaluation:
     """
     Evaluate a GUI against UIM metrics.
@@ -310,6 +311,8 @@ def evaluate(
         on_preview: Called with the normalized input image before metrics run
         on_result: Called after each metric with its :class:`MetricResult`
         raise_errors: Re-raise metric exceptions (default: record them in the report)
+        commercial_only: Select only metrics whose licenses allow commercial use. An explicit
+            selection that contains a restricted metric raises :class:`ValidationError`.
 
     Returns:
         :class:`Evaluation` with one :class:`MetricResult` per selected metric
@@ -320,7 +323,7 @@ def evaluate(
     explicit = not (
         metrics is None or (isinstance(metrics, str) and metrics.strip().lower() == "all")
     )
-    specs = registry.resolve_metrics(metrics)
+    specs = registry.resolve_metrics(metrics, commercial_only=commercial_only)
 
     if image is None:
         if url is None:
