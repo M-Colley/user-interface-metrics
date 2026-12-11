@@ -1,7 +1,7 @@
 {
   "id": "m10",
   "name": "Color preference",
-  "description": "The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Achromatic pixels map to chromatic entries without empirical basis.",
+  "description": "The mean of a mapping of pixel colors to min-max scaled mean color preference ratings (Fig. 1C of Palmer and Schloss, 2010) of 32 chromatic colors. Each pixel maps to the nearest color in CIELAB, computed from the CIE coordinates in Table S1 of the paper. Achromatic pixels map to chromatic entries without empirical basis.",
   "category": "Color Perception",
   "evidence": 3,
   "relevance": 2,
@@ -13,9 +13,8 @@
     "mobile"
   ],
   "license": {
-    "spdx": "NOASSERTION",
-    "commercial_use": false,
-    "note": "WAVE color table from SchlossVRL/ColorConceptAssociations and SchlossVRL/coloremoblues: no license file, all rights reserved."
+    "spdx": "MIT",
+    "commercial_use": true
   },
   "references": [
     {
@@ -36,7 +35,7 @@
           "id": "r1",
           "range": [
             0.0,
-            0.5009
+            0.6711
           ],
           "description": "Poor",
           "icon": [
@@ -48,8 +47,8 @@
         {
           "id": "r2",
           "range": [
-            0.501,
-            0.6126
+            0.6712,
+            0.7168
           ],
           "description": "Fair",
           "icon": [
@@ -61,7 +60,7 @@
         {
           "id": "r3",
           "range": [
-            0.6127,
+            0.7169,
             1.0
           ],
           "description": "Good",

@@ -6,18 +6,31 @@ Metric:
 
 
 Description:
-    This is the mean of a simple mapping of pixel colors to the mean color
-    preference ratings experimentally obtained by Palmer and Schloss.
-
-    Details: Under their hypothesis that people's color preferences reflect
-    their dispositions towards objects of those colors, participants rated
-    their preference for 32 chromatic colors. The scores are these mean
-    preference ratings (Fig. 1C of [1]), min-max scaled to [0, 1]. The
-    WAVE values of [1] (Fig. 1D) correlate with them at r = .89.
+    The pixel-weighted mean of the color preference ratings that Palmer and
+    Schloss [1] measured for the 32 chromatic colors of the Berkeley Color
+    Project (BCP). Every pixel is mapped to the closest BCP color in CIELAB.
+    The scores are the mean ratings of the 48 participants of [1] (Fig. 1C),
+    min-max scaled to [0, 1]: dark yellow is 0 and saturated blue is 1.
     Sociocultural factors likely influence these preferences, so the values
-    may not reflect the impressions of all website visitors. Examples of
-    cross-cultural differences in color preference:
-    https://palmerlab.berkeley.edu/color1.html
+    may not reflect the impressions of all website visitors.
+
+
+Data:
+    * CIE 1931 xyY of the 32 colors: Table S1 of the supporting information
+      of [1], transcribed into palmer_schloss_2010.csv.
+    * Mean preference ratings (scale -100 to +100): Fig. 1C of [1],
+      digitized from the raster image of the published figure with
+      scripts/digitize_m10_ratings.py. The script calibrates the y axis
+      from its ticks (1.907 pixels per rating unit) and locates each marker
+      from its color or from the series lines that connect the markers.
+      The column "digitization" of the CSV names the method per color.
+      The digitized ratings deviate from the WAVE table of AIM 2 by a
+      median of 0.11 and a maximum of 0.99 rating units (median 0.0012,
+      maximum 0.011 on the scaled scores).
+    * Fig. 1C draws muted blue with the triangle glyph of the light colors.
+      Its marker color and its series line identify it as muted blue. Light
+      blue is hidden behind dark blue and is located from the light series
+      line.
 
 
 Funding information and contact:
@@ -32,26 +45,44 @@ References:
         Sciences, 107(19), pp.8877-8882.
         doi: https://doi.org/10.1073/pnas.0906172107
 
+    2.  ASTM D1535. Standard Practice for Specifying Color by the Munsell
+        System. ASTM International.
+
 
 Implementation notes:
-    Every pixel is mapped to the nearest of the 32 chromatic colors of [1]
-    by Euclidean distance in sRGB (0-255); ties go to the first color in
-    the table. [1] covers only these chromatic colors, so achromatic
-    pixels are mapped to chromatic colors as well: white maps
-    to Light Green (score 0.461), black to Dark Red (0.848), and mid gray
-    (128, 128, 128) to Muted Purple (0.745). These assignments have no
-    empirical basis. For typical GUIs, which consist mostly of white, gray,
-    and black pixels, they dominate the mean. The scores are the mean
-    preference ratings of [1, Fig. 1C], min-max scaled so that the lowest
-    value (Dark Yellow) is 0 and the highest (Saturated Blue) is 1.
-
-    The RGB values of the table have no documented source. Compared with
-    the Berkeley Color Project colorimetry (CIELAB values of the BCP-37
-    set, github.com/SchlossVRL/coloremoblues), the median CIE76 Delta E is
-    13.6 (maximum 26.4 for Saturated Purple).
+    * Pixels are converted from sRGB to CIELAB with the D65 white of sRGB.
+      The BCP colors are converted to CIELAB with the white of the BCP
+      display: the chromaticity of the neutral gray background of [1]
+      (x = 0.312, y = 0.318) and the luminance 119.0 cd/m2. The Munsell
+      values of Table S1 imply this luminance: for the colors with integer
+      Munsell values, Y divided by the luminance factor of [2] gives 118.9
+      to 119.0 cd/m2. Fig. 1B of [1] uses the gray background (19.26 cd/m2)
+      as the white, so its a* and b* are 1.835 times larger.
+    * Every pixel is mapped to the closest BCP color by Euclidean distance in
+      CIELAB (Delta E 1976); ties go to the first color in the table.
+    * [1] rated only chromatic colors. Achromatic pixels are mapped to
+      chromatic colors without empirical basis: white maps to light cyan
+      (score 0.705, Delta E 32.5), black to dark blue (0.741, Delta E 43.5),
+      and mid gray (128, 128, 128) to muted blue (0.828, Delta E 22.8).
+      For typical GUIs, which consist mostly of white, gray, and black
+      pixels, these assignments dominate the mean.
+    * Table S1 gives dark yellow the Munsell value 5, but its luminance
+      (18.43 cd/m2) is that of the colors with value 4.5. The metric uses
+      the CIE values.
 
 
 Change log:
+    v3.0 (2026-12-11)
+      * Rebuilt by Mark Colley from [1] without third-party data: CIE xyY
+        from Table S1, mean ratings digitized from Fig. 1C. The RGB values
+        of the AIM 2 table had no documented source and deviated from the
+        BCP colorimetry by a median Delta E 1976 of 13.6.
+      * Pixels map to the nearest color by Delta E 1976 in CIELAB (v2.2:
+        Euclidean distance in sRGB).
+      * White maps to Light Cyan (0.705; v2.2: Light Green, 0.461). On the
+        427 ALEXA_500 screenshots, the values correlate with v2.2 at
+        Spearman rho = 0.23.
+
     v2.2 (2026-12-09)
       * Documentation only: the scores are the mean preference ratings of
         Fig. 1C; the metric is renamed to Color preference. Results are
@@ -60,10 +91,7 @@ Change log:
     v2.1 (2026-12-09)
       * Modified for UIM by Mark Colley, 2026.
       * Maps each distinct color once and weights the scores by pixel
-        counts. v2.0 computed 32 distances per pixel in a 786 MB array.
-        The nearest colors are identical; the mean agrees with v2.0
-        within floating-point rounding (about 2.6 s -> 0.19 s per
-        1280 x 800 image).
+        counts.
 
     v2.0 (2022-05-11)
       * Revised implementation
@@ -76,9 +104,12 @@ Change log:
 # Imports
 # ----------------------------------------------------------------------------
 
+import csv
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from skimage import color as skcolor
 
 from uim.common import image_utils
 from uim.common.constants import GUI_TYPE_DESKTOP
@@ -89,9 +120,44 @@ from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 # ----------------------------------------------------------------------------
 
 __author__ = "Amir Hossein Kargaran, Markku Laine, Yustynn Panicker, Mark Colley"
-__date__ = "2026-12-09"
+__date__ = "2026-12-11"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "2.2"
+__version__ = "3.0"
+
+
+# ----------------------------------------------------------------------------
+# Data
+# ----------------------------------------------------------------------------
+
+TABLE_FILE: Path = Path(__file__).with_name("palmer_schloss_2010.csv")
+
+# White of the BCP display: chromaticity of the gray background of [1] and
+# the luminance (cd/m2) that the Munsell values of Table S1 imply
+WHITE_XYY: tuple[float, float, float] = (0.312, 0.318, 119.0)
+
+
+def xyy_to_xyz(xyy: np.ndarray) -> np.ndarray:
+    """Convert CIE xyY (..., 3) to CIE XYZ (..., 3)."""
+    x, y, big_y = np.moveaxis(np.asarray(xyy, dtype=np.float64), -1, 0)
+    return np.stack([x * big_y / y, big_y, (1.0 - x - y) * big_y / y], axis=-1)
+
+
+def load_table() -> tuple[list[str], np.ndarray, np.ndarray]:
+    """
+    Load the BCP colors of [1].
+
+    Returns:
+        - Color codes, for example "SB" for saturated blue
+        - CIELAB coordinates relative to the BCP white, shape (32, 3)
+        - Mean preference ratings of Fig. 1C (-100 to +100), shape (32,)
+    """
+    with TABLE_FILE.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    xyy = np.array([[float(r["x"]), float(r["y"]), float(r["Y_cd_m2"])] for r in rows])
+    xyz = xyy_to_xyz(xyy) / xyy_to_xyz(np.array(WHITE_XYY))
+    lab = skcolor.xyz2lab(xyz, illuminant="E")
+    ratings = np.array([float(r["preference"]) for r in rows])
+    return [r["code"] for r in rows], lab, ratings
 
 
 # ----------------------------------------------------------------------------
@@ -101,218 +167,12 @@ __version__ = "2.2"
 
 class Metric(UIMMetricInterface):
     """
-    Metric: Average color preference score.
+    Metric: Color preference.
     """
 
     # Private constants
-
-    # Scores are min-max scaled mean preference ratings from Fig. 1C in [1]. There are a total of 37 colors:
-    # For the 32 chromatic colors, the first letter is the
-    # saturation/lightness level (S[aturated], L[ight], M[uted], or D[ark])
-    # and the 2nd letter is the hue (R[ed], O[range], Y[ellow],
-    # [c]H[artreuse], G[reen], C[yan], B[lue], and P[urple])
-    # 5 achromatic colors, BK = Black, A1 = dark gray, A2 = medium gray,
-    # A3 = light gray, and WH = white are excluded from the table.
-    # Related source: https://github.com/SchlossVRL/coloremoblues
-    # Related source 2: https://github.com/SchlossVRL/ColorConceptAssociations
-
-    _WAVE_COLORS: dict[tuple[int, int, int], dict[str, str | float]] = {
-        (235, 45, 92): {
-            "Level": "Saturated",
-            "Hue": "Red",
-            "Abbreviation": "SR",
-            "Score": 0.5488069414316703,
-        },
-        (242, 149, 185): {
-            "Level": "Light",
-            "Hue": "Red",
-            "Abbreviation": "LR",
-            "Score": 0.4577006507592191,
-        },
-        (204, 119, 141): {
-            "Level": "Muted",
-            "Hue": "Red",
-            "Abbreviation": "MR",
-            "Score": 0.4859002169197397,
-        },
-        (162, 32, 66): {
-            "Level": "Dark",
-            "Hue": "Red",
-            "Abbreviation": "DR",
-            "Score": 0.8481561822125814,
-        },
-        (243, 145, 51): {
-            "Level": "Saturated",
-            "Hue": "Orange",
-            "Abbreviation": "SO",
-            "Score": 0.7114967462039046,
-        },
-        (251, 200, 166): {
-            "Level": "Light",
-            "Hue": "Orange",
-            "Abbreviation": "LO",
-            "Score": 0.3741865509761389,
-        },
-        (208, 154, 119): {
-            "Level": "Muted",
-            "Hue": "Orange",
-            "Abbreviation": "MO",
-            "Score": 0.39154013015184386,
-        },
-        (159, 90, 48): {
-            "Level": "Dark",
-            "Hue": "Orange",
-            "Abbreviation": "DO",
-            "Score": 0.18329718004338397,
-        },
-        (253, 228, 51): {
-            "Level": "Saturated",
-            "Hue": "Yellow",
-            "Abbreviation": "SY",
-            "Score": 0.7201735357917572,
-        },
-        (252, 232, 158): {
-            "Level": "Light",
-            "Hue": "Yellow",
-            "Abbreviation": "LY",
-            "Score": 0.5140997830802604,
-        },
-        (218, 198, 118): {
-            "Level": "Muted",
-            "Hue": "Yellow",
-            "Abbreviation": "MY",
-            "Score": 0.49132321041214755,
-        },
-        (162, 149, 59): {
-            "Level": "Dark",
-            "Hue": "Yellow",
-            "Abbreviation": "DY",
-            "Score": 0.0,
-        },
-        (179, 208, 68): {
-            "Level": "Saturated",
-            "Hue": "cHartreuse",
-            "Abbreviation": "SH",
-            "Score": 0.4652928416485901,
-        },
-        (224, 231, 153): {
-            "Level": "Light",
-            "Hue": "cHartreuse",
-            "Abbreviation": "LH",
-            "Score": 0.2928416485900217,
-        },
-        (177, 200, 101): {
-            "Level": "Muted",
-            "Hue": "cHartreuse",
-            "Abbreviation": "MH",
-            "Score": 0.33731019522776573,
-        },
-        (126, 152, 68): {
-            "Level": "Dark",
-            "Hue": "cHartreuse",
-            "Abbreviation": "DH",
-            "Score": 0.3579175704989154,
-        },
-        (101, 190, 131): {
-            "Level": "Saturated",
-            "Hue": "Green",
-            "Abbreviation": "SG",
-            "Score": 0.648590021691974,
-        },
-        (193, 224, 196): {
-            "Level": "Light",
-            "Hue": "Green",
-            "Abbreviation": "LG",
-            "Score": 0.46095444685466386,
-        },
-        (129, 199, 144): {
-            "Level": "Muted",
-            "Hue": "Green",
-            "Abbreviation": "MG",
-            "Score": 0.5726681127982647,
-        },
-        (37, 152, 114): {
-            "Level": "Dark",
-            "Hue": "Green",
-            "Abbreviation": "DG",
-            "Score": 0.7125813449023862,
-        },
-        (86, 197, 208): {
-            "Level": "Saturated",
-            "Hue": "Cyan",
-            "Abbreviation": "SC",
-            "Score": 0.8297180043383949,
-        },
-        (164, 219, 228): {
-            "Level": "Light",
-            "Hue": "Cyan",
-            "Abbreviation": "LC",
-            "Score": 0.7028199566160521,
-        },
-        (133, 204, 208): {
-            "Level": "Muted",
-            "Hue": "Cyan",
-            "Abbreviation": "MC",
-            "Score": 0.5932754880694144,
-        },
-        (24, 155, 154): {
-            "Level": "Dark",
-            "Hue": "Cyan",
-            "Abbreviation": "DC",
-            "Score": 0.6377440347071583,
-        },
-        (96, 163, 215): {
-            "Level": "Saturated",
-            "Hue": "Blue",
-            "Abbreviation": "SB",
-            "Score": 1.0,
-        },
-        (170, 194, 228): {
-            "Level": "Light",
-            "Hue": "Blue",
-            "Abbreviation": "LB",
-            "Score": 0.7537960954446855,
-        },
-        (124, 159, 201): {
-            "Level": "Muted",
-            "Hue": "Blue",
-            "Abbreviation": "MB",
-            "Score": 0.8318872017353579,
-        },
-        (59, 125, 181): {
-            "Level": "Dark",
-            "Hue": "Blue",
-            "Abbreviation": "DB",
-            "Score": 0.7396963123644252,
-        },
-        (156, 78, 155): {
-            "Level": "Saturated",
-            "Hue": "Purple",
-            "Abbreviation": "SP",
-            "Score": 0.6843817787418656,
-        },
-        (184, 158, 199): {
-            "Level": "Light",
-            "Hue": "Purple",
-            "Abbreviation": "LP",
-            "Score": 0.63882863340564,
-        },
-        (162, 115, 167): {
-            "Level": "Muted",
-            "Hue": "Purple",
-            "Abbreviation": "MP",
-            "Score": 0.7451193058568331,
-        },
-        (115, 56, 145): {
-            "Level": "Dark",
-            "Hue": "Purple",
-            "Abbreviation": "DP",
-            "Score": 0.8080260303687636,
-        },
-    }
-
-    _MATCH_COLORS: np.ndarray = np.array(list(_WAVE_COLORS), dtype=np.int64)  # (32, 3)
-    _SCORES: np.ndarray = np.array([color["Score"] for color in _WAVE_COLORS.values()])
+    _CODES, _LAB, _RATINGS = load_table()
+    _SCORES: np.ndarray = (_RATINGS - _RATINGS.min()) / (_RATINGS.max() - _RATINGS.min())
 
     # Public methods
     @classmethod
@@ -346,21 +206,22 @@ class Metric(UIMMetricInterface):
         unique_codes, counts = np.unique(codes, return_counts=True)
         colors: np.ndarray = np.stack(
             [unique_codes >> 16, (unique_codes >> 8) & 0xFF, unique_codes & 0xFF], axis=1
-        ).astype(np.int64)
+        )
+        lab: np.ndarray = skcolor.rgb2lab(colors.astype(np.float64) / 255.0)
 
-        # Nearest WAVE color (squared Euclidean distance in RGB) per color;
-        # strict comparison keeps the first color on ties, as argmin does
-        best_distances: np.ndarray = np.full(len(colors), np.iinfo(np.int64).max)
-        match_indices: np.ndarray = np.zeros(len(colors), dtype=np.intp)
-        for index, match_color in enumerate(cls._MATCH_COLORS):
-            squared_distances: np.ndarray = ((colors - match_color) ** 2).sum(axis=1)
-            closer: np.ndarray = squared_distances < best_distances
-            best_distances[closer] = squared_distances[closer]
-            match_indices[closer] = index
+        # Closest BCP color (squared Delta E 1976) per distinct color; strict
+        # comparison keeps the first color on ties, as argmin does
+        best: np.ndarray = np.full(len(colors), np.inf)
+        match: np.ndarray = np.zeros(len(colors), dtype=np.intp)
+        for index, reference in enumerate(cls._LAB):
+            distance: np.ndarray = ((lab - reference) ** 2).sum(axis=1)
+            closer: np.ndarray = distance < best
+            best[closer] = distance[closer]
+            match[closer] = index
 
         # Mean score over pixels
-        wave_mean: float = float(np.dot(counts, cls._SCORES[match_indices]) / counts.sum())
+        mean_score: float = float(np.dot(counts, cls._SCORES[match]) / counts.sum())
 
         return [
-            wave_mean,
+            mean_score,
         ]
