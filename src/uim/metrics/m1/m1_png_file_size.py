@@ -38,15 +38,23 @@ References:
 
 Implementation notes:
     The metric encodes every GUI image the same way before measuring it: RGB
-    (transparency composited on white), Pillow PNG encoder, zlib compression
-    level 6. AIM 2 measured the file as uploaded, so its values also depended
-    on the encoder, the color type (RGB or RGBA), and the compression level of
-    the screenshot tool. The compressed size still varies with the zlib build
-    and the processor. On the three test screenshots, Pillow 13.0 (zlib-ng)
-    gives sizes on a Linux CI runner that differ from those on a Windows PC by
-    up to 1.7 %.
+    (transparency composited on white), one PNG filter per row chosen by the
+    libpng heuristic (smallest sum of absolute differences, ties to the
+    lowest filter type), and libdeflate compression level 6 through the
+    deflate package. AIM 2 measured the file as uploaded, so its values also
+    depended on the encoder, the color type (RGB or RGBA), and the
+    compression level of the screenshot tool. Version 3.0 used the Pillow
+    encoder, whose zlib or zlib-ng build changed the size by up to 1.7 % between
+    platforms. The output of libdeflate does not depend on the CPU
+    architecture (libdeflate NEWS, version 0.8). The size can change with a
+    new libdeflate version, so the deflate package is pinned.
 
 Change log:
+    v3.1 (2026-12-11)
+      * Encode the PNG with a fixed filter selection and libdeflate, so the
+        value is identical on all platforms (v3.0 varied by up to 1.7 %
+        between zlib builds).
+
     v3.0 (2026-12-09)
       * Measure a canonical PNG encoding of the pixels (v2.1 measured the
         uploaded file).
@@ -65,7 +73,6 @@ Change log:
 # Imports
 # ----------------------------------------------------------------------------
 
-import base64
 from typing import Any
 
 from uim.common import image_utils
@@ -77,9 +84,9 @@ from uim.metrics.interfaces import MetricValue, UIMMetricInterface
 # ----------------------------------------------------------------------------
 
 __author__ = "Markku Laine, Thomas Langerak, Yuxi Zhu"
-__date__ = "2026-12-09"
+__date__ = "2026-12-11"
 __email__ = "markku.laine@aalto.fi"
-__version__ = "3.0"
+__version__ = "3.1"
 
 
 # ----------------------------------------------------------------------------
@@ -91,9 +98,9 @@ class Metric(UIMMetricInterface):
     """
     Metric: PNG file size.
 
-    The size of a canonical PNG encoding of the pixels (RGB, Pillow, zlib
-    compression level IMAGE_COMPRESS_LEVEL_PNG). The value varies by up to
-    1.7 % between zlib builds and processors.
+    The size of a canonical PNG encoding of the pixels (RGB, libpng filter
+    heuristic, libdeflate compression level IMAGE_COMPRESS_LEVEL_PNG). The
+    value is identical on all platforms.
     """
 
     # Public methods
@@ -119,12 +126,11 @@ class Metric(UIMMetricInterface):
             Results (list of measures)
             - PNG file size in bytes (int, [0, +inf))
         """
-        # Calculate PNG file size in bytes according to:
-        # https://blog.aaronlenoir.com/2017/11/10/get-original-length-from-base-64-string/
-        png_image_base64: str = image_utils.to_png_image_base64(
-            image_utils.rgb_image(gui_image), png_image_compress_level=IMAGE_COMPRESS_LEVEL_PNG
+        png_file_size_in_bytes: int = len(
+            image_utils.deterministic_png_bytes(
+                image_utils.base64_to_data(gui_image), IMAGE_COMPRESS_LEVEL_PNG
+            )
         )
-        png_file_size_in_bytes: int = len(base64.b64decode(png_image_base64))
 
         return [
             png_file_size_in_bytes,

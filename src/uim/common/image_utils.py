@@ -12,8 +12,11 @@ import base64
 import binascii
 import functools
 import pathlib
+import struct
+import zlib
 from io import BytesIO
 
+import deflate
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -84,6 +87,54 @@ def to_png_image_base64(
     buffer = BytesIO()
     pil_image.save(buffer, format="PNG", compress_level=png_image_compress_level)
     return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def deterministic_png_bytes(
+    rgb: np.ndarray, compress_level: int = IMAGE_COMPRESS_LEVEL_PNG
+) -> bytes:
+    """
+    Encode an RGB uint8 array of shape (height, width, 3) as PNG bytes that are identical on every platform.
+
+    Each row uses the filter (None, Sub, Up, Average, Paeth) with the smallest
+    sum of absolute differences, the libpng heuristic. Ties select the lowest
+    filter type. The filtered rows are compressed with libdeflate, whose output
+    does not depend on the CPU architecture (NEWS of libdeflate 0.8).
+    """
+    height, width, _ = rgb.shape
+    rows = rgb.reshape(height, width * 3).astype(np.int16)
+    left = np.zeros_like(rows)
+    left[:, 3:] = rows[:, :-3]
+    up = np.zeros_like(rows)
+    up[1:] = rows[:-1]
+    upper_left = np.zeros_like(rows)
+    upper_left[1:, 3:] = rows[:-1, :-3]
+    estimate = left + up - upper_left
+    dist_left, dist_up, dist_corner = (
+        np.abs(estimate - left),
+        np.abs(estimate - up),
+        np.abs(estimate - upper_left),
+    )
+    paeth = np.where(
+        (dist_left <= dist_up) & (dist_left <= dist_corner),
+        left,
+        np.where(dist_up <= dist_corner, up, upper_left),
+    )
+    filtered = np.stack(
+        [rows, rows - left, rows - up, rows - ((left + up) >> 1), rows - paeth]
+    ).astype(np.uint8)  # modulo 256
+    cost = np.abs(filtered.view(np.int8).astype(np.int32)).sum(axis=2)
+    filter_type = cost.argmin(axis=0)
+    chosen = np.take_along_axis(filtered, filter_type[None, :, None], axis=0)[0]
+    scanlines = np.concatenate([filter_type.astype(np.uint8)[:, None], chosen], axis=1)
+    compressed = deflate.zlib_compress(scanlines.tobytes(), compress_level)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(kind + data)
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    signature = bytes.fromhex("89504e470d0a1a0a")
+    return signature + chunk(b"IHDR", ihdr) + chunk(b"IDAT", compressed) + chunk(b"IEND", b"")
 
 
 def to_jpeg_image_base64(
