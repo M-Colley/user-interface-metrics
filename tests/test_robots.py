@@ -3,6 +3,7 @@
 import pytest
 
 pytest.importorskip("playwright")
+pytest.importorskip("protego")
 
 from uim import capture as cap
 
@@ -48,3 +49,11 @@ def test_robots_url_keeps_scheme_and_port(monkeypatch):
     seen = patch(monkeypatch, 404)
     cap.robots_status("http://example.org:8080/a/b?q=1")
     assert seen == ["http://example.org:8080/robots.txt"]
+
+
+def test_wildcards_and_longest_match(monkeypatch):
+    patch(monkeypatch, 200, "User-agent: *\nDisallow: /*\n")
+    assert cap.robots_status("https://example.org/") == "disallowed"
+    patch(monkeypatch, 200, "User-agent: *\nAllow: /$\nDisallow: /\n")
+    assert cap.robots_status("https://example.org/") == "allowed"
+    assert cap.robots_status("https://example.org/page") == "disallowed"

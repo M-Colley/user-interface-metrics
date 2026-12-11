@@ -25,7 +25,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.robotparser
 from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -41,9 +40,9 @@ DOM_SNAPSHOT_JS = r"""
   const vw = opts.width, vh = opts.height;
   const s = window.visualViewport ? window.visualViewport.scale : 1;
   // Convert any CSS color (rgb, hsl, oklch, color(), ...) to sRGB by drawing one pixel.
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  // An OffscreenCanvas keeps working on pages that replace document.createElement or
+  // HTMLCanvasElement.prototype.getContext.
+  const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   const colorCache = new Map();
   const parseColor = (value) => {
     if (!value) return null;
@@ -1001,6 +1000,7 @@ def capture_many(
     Yields a :class:`Capture` per URL, or the :class:`CaptureError` raised for it.
     """
     try:
+        from playwright.sync_api import Error as PlaywrightError
         from playwright.sync_api import sync_playwright
     except ImportError as err:
         from uim.registry import missing_dependency
@@ -1028,6 +1028,8 @@ def capture_many(
                     )
                 except (CaptureError, ValidationError) as err:
                     yield CaptureError(str(err))
+                except PlaywrightError as err:  # a page script broke the snapshot, or a crash
+                    yield CaptureError(f"Could not capture {url}: {err.message.splitlines()[0]}")
         finally:
             browser.close()
 
@@ -1072,7 +1074,16 @@ def robots_status(url: str, user_agent: str = "*", timeout: float = 15) -> str:
     - ``"unreachable"``: a 5xx response, a network error, or a timeout.
       RFC 9309 section 2.3.1.4 requires crawlers to assume a complete
       disallow in this case, so callers should skip the URL.
+
+    Protego matches the rules as RFC 9309 specifies: the longest matching
+    path wins, and paths may contain ``*`` and ``$``.
     """
+    try:
+        from protego import Protego
+    except ImportError as err:
+        from uim.registry import missing_dependency
+
+        raise missing_dependency(err, "robots.txt checks") from err
     parts = urllib.parse.urlparse(url)
     robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
     status, body = _fetch_robots(robots_url, timeout)
@@ -1080,9 +1091,7 @@ def robots_status(url: str, user_agent: str = "*", timeout: float = 15) -> str:
         return "unreachable"
     if 400 <= status < 500:
         return "allowed"
-    parser = urllib.robotparser.RobotFileParser()
-    parser.parse(body.splitlines())
-    return "allowed" if parser.can_fetch(user_agent, url) else "disallowed"
+    return "allowed" if Protego.parse(body).can_fetch(url, user_agent) else "disallowed"
 
 
 def url_slug(url: str) -> str:
