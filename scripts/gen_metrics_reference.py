@@ -38,6 +38,19 @@ def input_kind(meta: dict) -> str:
     return "Image"
 
 
+def license_short(meta: dict) -> str:
+    """SPDX expression of a metric, marked when the license does not allow commercial use."""
+    lic = meta.get("license") or {}
+    text = lic.get("spdx", "unknown")
+    return text if lic.get("commercial_use") is True else f"{text}, no commercial use"
+
+
+def license_text(meta: dict) -> str:
+    """License of the code and models of a metric, with the restricted component if any."""
+    note = (meta.get("license") or {}).get("note")
+    return f"{license_short(meta)} ({note.rstrip('.')})" if note else license_short(meta)
+
+
 def fmt_number(value: float | None) -> str:
     if value is None:
         return ""
@@ -69,14 +82,15 @@ def anchor(meta: dict) -> str:
 
 def overview_table(metas: list[dict], link_prefix: str) -> list[str]:
     lines = [
-        "| ID | Metric | Category | Input | GUI types | Speed |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| ID | Metric | Category | Input | GUI types | Speed | License |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for m in metas:
         name = f"[{cell(m['name'])}]({link_prefix}#{anchor(m)})"
         lines.append(
             f"| {m['id']} | {name} | {m['category']} | {input_kind(m)} "
-            f"| {', '.join(m['gui_types'])} | {SPEED.get(m['speed'], m['speed'])} |"
+            f"| {', '.join(m['gui_types'])} | {SPEED.get(m['speed'], m['speed'])} "
+            f"| {license_short(m)} |"
         )
     return lines
 
@@ -90,6 +104,8 @@ def metric_section(m: dict) -> list[str]:
         f"Input: {input_kind(m)}. GUI types: {', '.join(m['gui_types'])}. "
         f"Speed: {SPEED.get(m['speed'], m['speed'])}. "
         f"Evidence: {m['evidence']}/5. Relevance: {m['relevance']}/5.",
+        "",
+        f"License: {license_text(m)}.",
         "",
         "| Result | Name | Type | Description | Score ranges |",
         "| --- | --- | --- | --- | --- |",

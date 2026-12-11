@@ -170,3 +170,18 @@ def test_environment_records_addon_versions(monkeypatch):
         assert environment.environment()["packages"]["uim-fake"] == "1.2.3"
     finally:
         environment.environment.cache_clear()
+
+
+def test_addon_commercial_use_needs_license_entry(install):
+    licensed = {"spdx": "Apache-2.0", "commercial_use": True}
+    install(
+        "fake",
+        "fake_lic.metrics",
+        {
+            "open": {**metadata("fake.open"), "license": licensed},
+            "silent": metadata("fake.silent"),
+        },
+    )
+    allowed = [s.id for s in registry.list_metrics(commercial_only=True) if s.addon]
+    assert allowed == ["fake.open"]
+    assert not registry.get_metric("fake.silent").commercial_use

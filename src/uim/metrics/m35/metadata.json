@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Flesch, R. (1948). A New Readability Yardstick. Journal of Applied Psychology, 32(3), 221-233.",

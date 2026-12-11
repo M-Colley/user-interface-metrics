@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Miniukovich, A. and De Angeli, A. (2014). Visual Impressions of Mobile App Interfaces. In Proceedings of the 8th Nordic Conference on Human-Computer Interaction (NordiCHI '14), pp. 31-40. ACM.",

@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT AND Apache-2.0",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Ngo, D. C. L., Teo, L. S., and Byrne, J. G. (2000). A method for determining the properties of multi-screen interfaces. International Journal of Applied Mathematics and Computer Science, 10(2), 413-427."

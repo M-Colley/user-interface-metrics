@@ -12,6 +12,11 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "NOASSERTION",
+    "commercial_use": false,
+    "note": "WAVE color table from SchlossVRL/ColorConceptAssociations and SchlossVRL/coloremoblues: no license file, all rights reserved."
+  },
   "references": [
     {
       "citation": "Palmer, S.E. and Schloss, K.B. (2010). An Ecological Valence Theory of Human Color Preference. Proceedings of the National Academy of Sciences, 107(19), 8877-8882.",

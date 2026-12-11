@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Mahajan, R., and Shneiderman, B. (1997). Visual and Textual Consistency Checking Tools for Graphical User Interfaces. IEEE Transactions on Software Engineering, 23(11), 722-735.",

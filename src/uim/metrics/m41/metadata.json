@@ -12,6 +12,10 @@
     "desktop",
     "mobile"
   ],
+  "license": {
+    "spdx": "MIT",
+    "commercial_use": true
+  },
   "references": [
     {
       "citation": "Smith, S. L., and Mosier, J. N. (1986). Guidelines for Designing User Interface Software (ESD-TR-86-278). The MITRE Corporation. Guidelines 1.0/19, 1.0/20, 2.0/16, 2.0/18.",
