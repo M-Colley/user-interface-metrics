@@ -39,13 +39,13 @@ The `execute` message keeps its fields `input`, `url`, `data`, `filename`, and `
 - m16 converts hue with the factor 360/255 (AIM 2: 359/255). Mean hue changes by up to 3.24 degrees.
 - m19 changes by up to 0.059 (0.4 %), following the m12 fix.
 - m19 returns None for GUIs without a dynamic cluster, where AIM 2 returned 0. The ratio is undefined for these GUIs.
-- m20 keeps its distance values. Exact ties between templates are resolved deterministically, which can change the harmonized image.
+- m20 keeps its distance values. Version 3.0 is a reimplementation from the equations of Cohen-Or et al. (2006) and agrees with AIM 2 within a relative 1.1e-14. Exact ties between templates are resolved deterministically. The harmonized image rounds shifted hues to the nearest hue code and keeps hues on sector borders.
 - m21, m22, and m25 depend on the text boxes of RapidOCR. On the test screenshots, m21 changes by up to 9 alignment points and m22 by up to 0.055. m24 is unchanged.
 - Transparent pixels count as white in all metrics.
 - NIMA (m18) on the CPU reproduces the AIM 2 values.
 - The result IDs of m30 are consecutive (`m30_0` to `m30_5`). AIM 2 used `m30_0` and `m30_2` to `m30_6`.
 - Image metrics report percentiles and labels for desktop GUIs only.
-- m10 is named Color preference. Its values are unchanged.
+- m10 is named Color preference. Version 3.0 takes the colors from Table S1 of Palmer and Schloss (2010) and maps pixels in CIELAB. A white page scores 0.705 (AIM 2: 0.461). On ALEXA_500, the values correlate with AIM 2 at Spearman ρ = 0.23.
 - m28 returns a regularity of 0.5 for a single object and computes homogeneity from whole objects per quadrant.
 - m13 has no judgments.
 - The other image metrics reproduce the AIM 2 values within a relative difference of 10<sup>-9</sup>.

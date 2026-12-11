@@ -13,9 +13,8 @@
     "mobile"
   ],
   "license": {
-    "spdx": "NOASSERTION",
-    "commercial_use": false,
-    "note": "Color harmonization code adapted from tartarskunk/ColorHarmonization: no license file, all rights reserved."
+    "spdx": "MIT",
+    "commercial_use": true
   },
   "references": [
     {
