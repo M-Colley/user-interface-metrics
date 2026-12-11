@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Regression tests run all DOM metrics on fixed DOM snapshots of openly licensed pages (`tests/data/dom/`) and compare them with golden values. `scripts/update_dom_expected.py` recomputes the values. A nightly workflow runs the DOM metrics on live sites with `scripts/nightly_dom_check.py` and runs the tests with the latest dependencies.
+- `uim.capture.capture` and `capture_many` accept `block_resources`, a collection of resource types whose requests are blocked, for example `("image", "media")`. `uim.capture.robots_status` checks the robots.txt of a URL as specified in RFC 9309. It matches the rules with Protego (BSD-3-Clause), a new dependency of the `capture` extra.
 - Add-on packages can provide metrics through the entry point group `uim.metrics`. Their metric IDs have the form `<add-on>.<metric>`, for example `biomech.reach`. Reports record the version of each add-on. CONTRIBUTING.md describes the package layout.
 - Every metric has a `license` field in `metadata.json` with the SPDX expression, a `commercial_use` flag, and a note on the restricted component. m9, m18, and m30 do not allow commercial use, because their code or weights are non-commercial or unlicensed. The metrics reference shows the license of each metric.
 - `--commercial-only` on `uim metrics`, `uim evaluate`, and `uim batch`, and the argument `commercial_only` of `uim.evaluate`, `registry.list_metrics`, and `registry.resolve_metrics` select metrics whose licenses allow commercial use. An explicitly requested restricted metric raises an error. Add-on metrics without a `license` field count as restricted.
@@ -16,6 +18,11 @@ All notable changes to this project are documented in this file. The format foll
 - m10 (Color preference) 3.0 takes the CIE 1931 xyY coordinates of the 32 colors from Table S1 of Palmer and Schloss (2010) and the mean ratings digitized from Fig. 1C (`scripts/digitize_m10_ratings.py`). Pixels map to the nearest color in CIELAB. The metric is MIT licensed and allows commercial use. The colors of the previous table had no documented source and mapped white to Light Green (0.461). White now maps to Light Cyan (0.705). On ALEXA_500, the values correlate with version 2.2 at Spearman ρ = 0.23. The m10 column of the reference data and the judgment ranges are recomputed.
 - m20 (Color harmony) 3.0 is a reimplementation from the equations of Cohen-Or et al. (2006). It replaces code adapted from an unlicensed repository, is MIT licensed, and allows commercial use. Template, orientation, and distance agree with version 2.0 on all 41 test images and all 427 ALEXA_500 screenshots (relative difference of at most 1.1e-14). The harmonized image rounds shifted hues to the nearest hue code, keeps hues on sector borders, and keeps the RGB values of pixels with unshifted hues. Before, every pixel was converted back from 8-bit HSV, which changes most colors by up to 6 levels per channel.
 - m1 (PNG file size) is identical on all platforms. It encodes the PNG with one filter per row, chosen by the libpng heuristic, and compresses with libdeflate through the `deflate` package (pinned to 0.9.0). Before, the Pillow encoder used the zlib or zlib-ng build of the platform, and the size varied by up to 1.7 % between platforms. On the test screenshots, the values are 1.8 %, 0.9 %, and 5.6 % lower. The m1 column of the ALEXA_500 reference data is recomputed (median change 2.1 %, maximum 18.2 % over 427 screenshots).
+
+### Fixed
+
+- The DOM snapshot converts colors on an `OffscreenCanvas`. It works on pages that replace `document.createElement` or `HTMLCanvasElement.prototype.getContext`.
+- `capture_many` reports a Playwright error on one page as a `CaptureError` and continues with the next URL.
 
 ## [3.1.0] - 2026-12-10
 
