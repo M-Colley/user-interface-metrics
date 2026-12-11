@@ -26,7 +26,7 @@ Most metrics analyze a screenshot. Some also use the detected GUI elements (segm
 
 ## Interpreting results
 
-Each image metric value comes with its percentile in ALEXA_500, a set of 427 screenshots of popular websites. The good, normal, and bad labels of image metrics mark the bottom quartile, the middle half, and the top quartile of that set. They describe how a GUI compares to popular websites. The [methods page](methods.md) explains capture, normalization, the reference data, and the limitations of each kind of metric.
+Each numeric result comes with its percentile in a reference dataset. By default, desktop results refer to 700 and mobile results to 699 home pages sampled from the Tranco list of popular domains in December 2026. The good, normal, and bad labels of image metrics mark the bottom quartile, the middle half, and the top quartile of ALEXA_500, a set of 427 screenshots of popular websites from 2023. Percentiles and labels describe how a GUI compares to popular websites. The [methods page](methods.md) explains capture, normalization, the reference data, and the limitations of each kind of metric.
 
 ## Citation
 

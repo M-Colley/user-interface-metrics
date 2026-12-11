@@ -22,6 +22,7 @@ robots    checks robots.txt of all sampled domains again and deletes the
           robots.txt is unreachable keeps its earlier status. The changes
           are listed in ROOT/robots-changes.csv.
 evaluate  runs all metrics on the captures (uim batch reads the DOM snapshots).
+          ROOT/commits.txt lists the git commits that computed values.
 build     excludes pages disallowed by robots.txt, failed captures, pages
           that did not finish loading, HTTP errors, bot-protection challenges,
           parked domains, pages without content, blank pages and duplicate
@@ -32,8 +33,9 @@ build     excludes pages disallowed by robots.txt, failed captures, pages
 
 robots.txt is read as RFC 9309 specifies (uim.capture.robots_status). ROOT holds the screenshots and DOM
 snapshots. Keep it outside the repository, because the captures of third-party
-sites are not redistributed. The reference data contain the metric values,
-domains, rank bands, final URLs and capture dates. They leave out the exact
+sites are not redistributed. The reference data contain the numeric metric
+values, domains, rank bands, final URLs without query and fragment, and capture
+dates. Text results quote the pages and are left out. The data also leave out the exact
 ranks, because Tranco averages rankings that include Cloudflare Radar data
 under CC BY-NC 4.0. The list ID and the seed in provenance.json reproduce
 the sample and its ranks.
@@ -48,6 +50,7 @@ import functools
 import io
 import json
 import re
+import subprocess
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -58,7 +61,6 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-import uim
 from uim.common.constants import EVALUATOR_EXCLUDE_FILENAME, GUIType
 from uim.common.constants import VIEWPORTS as SIZES
 from uim.environment import environment
@@ -74,6 +76,27 @@ CHUNK = 10  # pages per browser start in the capture step
 
 def _now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+
+def _commit() -> str | None:
+    """Git commit of the repository, with the suffix -dirty if tracked files changed."""
+
+    def git(*args: str) -> str:
+        out = subprocess.run(
+            ["git", *args],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return out.stdout.strip()
+
+    try:
+        head = git("rev-parse", "HEAD")
+        dirty = git("status", "--porcelain", "--untracked-files=no")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return f"{head}-dirty" if dirty else head
 
 
 def _fetch(url: str, timeout: float = 60) -> bytes:
@@ -243,6 +266,13 @@ def evaluate(root: Path, jobs: int) -> None:
     """
     from uim.evaluation import evaluate_directory
 
+    # Every commit that computes values is listed, because evaluate resumes.
+    commits = root / "commits.txt"
+    seen = commits.read_text("utf-8").split() if commits.exists() else []
+    commit = _commit()
+    if commit and commit not in seen:
+        with commits.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(f"{commit}\n")
     for viewport in VIEWPORTS:
         folder = root / viewport
         _, _, excluded = _exclude(_table(root, viewport), folder, evaluated=None)
@@ -293,9 +323,20 @@ PARKED_TEXT = re.compile(
     r"|related searches",
     re.IGNORECASE,
 )
+# Domains whose final URL path names the district of the capture location
+LOCATION_PATHS = {"weather.com"}
 # A page without interactive elements and with less visible text than this is
 # a service endpoint, a placeholder, or a page that did not render.
 MIN_TEXT = 50
+
+
+def _public_url(url: object, domain: str) -> object:
+    """Final URL without query and fragment, which can hold session tokens."""
+    if not isinstance(url, str):
+        return url
+    parts = urllib.parse.urlsplit(url)
+    path = "/" if domain in LOCATION_PATHS else parts.path
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", ""))
 
 
 @functools.cache
@@ -382,10 +423,12 @@ def _exclude(
 def build(root: Path, name: str) -> None:
     """Write the reference data of both viewports."""
     selection = json.loads((root / "selection.json").read_text("utf-8"))
+    commits = root / "commits.txt"
     for viewport in VIEWPORTS:
         folder = root / viewport
         results = pd.read_csv(root / f"evaluation-{viewport}" / "results.csv")
-        results["domain"] = results["filename"].str.removesuffix(".png").str.split("_", n=1).str[1]
+        domain = results["filename"].str.removesuffix(".png").str.split("_", n=1).str[1]
+        results = pd.concat([results, domain.rename("domain")], axis=1)
         table, counts, excluded = _exclude(_table(root, viewport), folder, results["domain"])
         excluded.to_csv(root / f"exclusions-{viewport}.csv", index=False, lineterminator="\n")
         table = table.merge(results, on="domain", how="inner")
@@ -394,11 +437,18 @@ def build(root: Path, name: str) -> None:
         metric_columns = [
             c
             for c in results.columns
-            if c.startswith("m") and c[1].isdigit() and not c.endswith("_error")
+            if c.startswith("m")
+            and c[1].isdigit()
+            and not c.endswith("_error")
+            # Text results quote the pages, which are not redistributed.
+            and pd.api.types.is_numeric_dtype(results[c])
         ]
         first = ["domain", "band", "final_url", "captured_at", "evaluation_date"]
         timing = [c for c in ("total_evaluation_time", "segmentation_time") if c in table]
         out = table[first + timing + metric_columns].reset_index(drop=True)
+        out["final_url"] = [
+            _public_url(u, d) for u, d in zip(out["final_url"], out["domain"], strict=True)
+        ]
 
         target = REFERENCE_DIR / f"{name}-{viewport}"
         target.mkdir(parents=True, exist_ok=True)
@@ -416,7 +466,8 @@ def build(root: Path, name: str) -> None:
             "captured": [str(table["captured_at"].min()), str(table["captured_at"].max())],
             "user_agents": agents,
             "counts": counts,
-            "uim_version": uim.__version__,
+            "uim_version": ", ".join(sorted(results["uim_version"].dropna().unique())),
+            "uim_commits": commits.read_text("utf-8").split() if commits.exists() else [],
             "built_at": _now(),
             "environment": environment(),
         }

@@ -124,7 +124,12 @@ def describe(dataset: str) -> str | None:
         first, last = (str(t)[:10] for t in captured)
         parts.append(f"captured {first}" if first == last else f"captured {first} to {last}")
     if prov.get("uim_version"):
-        parts.append(f"evaluated with UIM {prov['uim_version']}")
+        version = f"evaluated with UIM {prov['uim_version']}"
+        commits = prov.get("uim_commits")
+        if isinstance(commits, list) and commits:
+            short = (c[:7] + ("-dirty" if c.endswith("-dirty") else "") for c in map(str, commits))
+            version += f" (commit {', '.join(short)})"
+        parts.append(version)
     return f"{dataset}: {', '.join(parts)}."
 
 

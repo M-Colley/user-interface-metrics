@@ -23,6 +23,7 @@ TRANCO = {
     "tranco": {"tranco_list_id": "ABCDE", "tranco_date": "2026-12-01"},
     "captured": ["2026-12-03T10:00:00Z", "2026-12-05T11:00:00Z"],
     "uim_version": "3.1.0",
+    "uim_commits": ["45e8d3430676048ad56e7d3fe886e22cab5687bf", "0123456789abcdef-dirty"],
 }
 
 
@@ -78,7 +79,7 @@ def test_describe(root):
     text = reference.describe("fake-desktop")
     for part in ("4 pages", "1280 x 800 px", "ABCDE", "2026-12-01", "2026-12-03", "2026-12-05"):
         assert part in text
-    assert "UIM 3.1.0" in text
+    assert "UIM 3.1.0 (commit 45e8d34, 0123456-dirty)" in text
     assert reference.describe("plain") == "plain: 4 pages."
     assert reference.histogram("m4_0", dataset="fake-desktop")["description"] == text
 

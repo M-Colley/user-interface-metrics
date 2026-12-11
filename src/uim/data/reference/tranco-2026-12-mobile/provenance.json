@@ -1,0 +1,95 @@
+{
+  "dataset": "tranco-2026-12-mobile",
+  "gui_type": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "tranco": {
+    "tranco_list_id": "8PNVV",
+    "tranco_date": "2026-12-10",
+    "tranco_url": "https://tranco-list.eu/list/8PNVV",
+    "tranco_configuration": {
+      "listPrefix": "1000000",
+      "endDate": "2026-12-10",
+      "filterTLD": "false",
+      "filterPLD": "on",
+      "combinationMethod": "dowdall",
+      "providers": [
+        "crux",
+        "farsight",
+        "majestic",
+        "radar",
+        "umbrella"
+      ],
+      "startDate": "2026-11-11",
+      "isDailyList": true
+    }
+  },
+  "sampling": {
+    "bands": [
+      [
+        1,
+        1000
+      ],
+      [
+        1001,
+        10000
+      ],
+      [
+        10001,
+        100000
+      ]
+    ],
+    "per_band": 400,
+    "seed": 2026
+  },
+  "captured": [
+    "2026-12-11T11:29:52+00:00",
+    "2026-12-11T12:57:06+00:00"
+  ],
+  "user_agents": [
+    "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+  ],
+  "counts": {
+    "sampled": 1200,
+    "robots_disallowed": 31,
+    "robots_unreachable": 318,
+    "capture_failed": 9,
+    "load_timeout": 6,
+    "http_error": 93,
+    "challenge": 5,
+    "parked": 3,
+    "no_content": 16,
+    "blank": 1,
+    "duplicate_final_url": 18,
+    "not_evaluated": 1,
+    "rows": 699
+  },
+  "uim_version": "3.1.0",
+  "uim_commits": [
+    "45e8d3430676048ad56e7d3fe886e22cab5687bf"
+  ],
+  "built_at": "2026-12-11T22:07:56+00:00",
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "deflate": "0.9.0",
+      "opencv-python-headless": "5.1.0.95",
+      "scikit-image": "0.26.0",
+      "pyrtools": "1.2.0",
+      "matplotlib": "3.11.2",
+      "rapidocr": "3.10.1",
+      "openvino": "2026.5.1",
+      "torch": "2.15.0+cpu",
+      "pyfive": "1.3.1",
+      "playwright": "1.65.3",
+      "textstat": "0.7.13"
+    }
+  }
+}

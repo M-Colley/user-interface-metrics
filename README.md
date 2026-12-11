@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/user-interface-metrics)](https://pypi.org/project/user-interface-metrics/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25044837.svg)](https://doi.org/10.5281/zenodo.25044837)
 
-User Interface Metrics (UIM) is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, accessibility, and consistency. UIM reports each image metric with its percentile in a reference set of 427 popular websites.
+User Interface Metrics (UIM) is the successor of [Aalto Interface Metrics (AIM)](https://github.com/aalto-ui/aim) by the User Interfaces group at Aalto University (Oulasvirta et al., 2018). UIM computes quantitative metrics of graphical user interfaces (GUIs) from screenshots and live web pages. The metrics cover visual complexity, color perception, aesthetics, visual saliency, accessibility, and consistency. UIM reports each numeric result with its percentile in a reference dataset. By default, the reference datasets contain 700 desktop and 699 mobile home pages sampled from the Tranco list of popular domains in December 2026.
 
 UIM keeps all AIM metrics and the AIM reference set. Each metric's documentation cites the publication that defines it.
 

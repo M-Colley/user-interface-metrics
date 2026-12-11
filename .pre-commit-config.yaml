@@ -23,5 +23,5 @@ repos:
       - id: trailing-whitespace
       - id: check-added-large-files
         args: [--maxkb=1024]
-        # Case study captures are research data
-        exclude: ^case-studies/
+        # Case study captures and reference datasets are research data
+        exclude: ^(case-studies/|src/uim/data/reference/)
