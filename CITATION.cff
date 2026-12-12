@@ -4,8 +4,8 @@ message: >-
   Aalto Interface Metrics (AIM), on which UIM is based.
 title: "User Interface Metrics (UIM)"
 type: software
-version: 3.1.0
-date-released: 2026-12-10
+version: 3.2.0
+date-released: 2026-12-12
 doi: 10.5281/zenodo.25044837
 url: "https://m-colley.github.io/user-interface-metrics/"
 license: MIT
@@ -14,8 +14,9 @@ abstract: >-
   User Interface Metrics (UIM) computes metrics of graphical user interfaces
   from screenshots and rendered web pages. It covers visual complexity,
   color perception, aesthetics, saliency, accessibility, and consistency.
-  It reports each image metric against a reference distribution of 427
-  popular websites.
+  It reports the percentile of each numeric result among the home pages
+  of 700 popular websites, for desktop and for mobile. Optional rules
+  check domain-specific user interface standards.
   UIM continues Aalto Interface Metrics (AIM).
 keywords:
   - human-computer interaction
