@@ -9,7 +9,9 @@ Desktop pages are rendered at 1280 x 800 CSS pixels and mobile pages at
 390 x 844 CSS pixels with touch and mobile emulation, both at a device pixel
 ratio of 1 so that one screenshot pixel equals one CSS pixel. Animations are
 disabled and ``prefers-reduced-motion: reduce`` is emulated to make captures
-repeatable. Consent banners and pop-ups are captured as rendered.
+repeatable. Consent banners and pop-ups are captured as rendered. Every
+screenshot of the first viewport has the viewport size (see
+:func:`_fit_to_viewport`).
 
 Requires the ``capture`` extra and a browser: run ``playwright install chromium``
 once, or use an installed Chrome with ``browser_channel="chrome"``.
@@ -18,6 +20,7 @@ once, or use an installed Chrome with ``browser_channel="chrome"``.
 import base64
 import datetime as dt
 import functools
+import io
 import ipaddress
 import re
 import socket
@@ -29,6 +32,10 @@ from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+from PIL import Image
+
+from uim.common import image_utils
 from uim.common.constants import VIEWPORTS, GUIType
 from uim.exceptions import CaptureError, ValidationError
 
@@ -958,7 +965,14 @@ TOOLTIP_PROBE_BUDGET_S: float = 12.0  # total time for all probes of one page
 
 @dataclass
 class Capture:
-    """Result of capturing one web page."""
+    """
+    Result of capturing one web page.
+
+    ``image`` has the viewport size of ``gui_type``. If the browser returned a
+    screenshot of another size, ``image_correction`` holds that size as
+    ``browser_width`` and ``browser_height``, and the DOM snapshot holds the
+    same record (see :func:`_fit_to_viewport`). Otherwise it is None.
+    """
 
     url: str
     final_url: str
@@ -970,6 +984,7 @@ class Capture:
     status: int | None = None
     title: str = ""
     full_page_image: str | None = None
+    image_correction: dict[str, int] | None = None
 
 
 @functools.lru_cache(maxsize=256)
@@ -1042,6 +1057,45 @@ def _launch(playwright: Any, browser_channel: str | None, headless: bool) -> Any
         ) from err
 
 
+def _fit_to_viewport(
+    png: bytes, width: int, height: int, tolerance: float = 1
+) -> tuple[str, dict[str, int] | None]:
+    """
+    Fit a screenshot of the first viewport to exactly ``width`` x ``height`` pixels.
+
+    Playwright divides the viewport size by the page scale and rounds the
+    result down to whole CSS pixels. Chromium then renders this area at the
+    page scale. If a mobile page is zoomed (page scale other than 1), the
+    screenshot can therefore lack up to one scaled CSS pixel at the right
+    and bottom edges. A page of 402 CSS pixels width, for example, has the
+    page scale 390 / 402 and gives 390 x 843 instead of 390 x 844 pixels.
+    Missing rows and columns repeat the last row or column, and extra rows
+    and columns are cropped.
+
+    Returns the PNG image encoded in Base64. The second value is None if the
+    screenshot already had the viewport size. Otherwise it records the size
+    that the browser returned as ``browser_width`` and ``browser_height``.
+
+    Raises:
+        CaptureError: a dimension differs by more than ``tolerance`` pixels
+    """
+    with Image.open(io.BytesIO(png)) as img:
+        if img.size == (width, height):
+            return base64.b64encode(png).decode("ascii"), None
+        browser_width, browser_height = img.size
+        if max(abs(browser_width - width), abs(browser_height - height)) > tolerance:
+            raise CaptureError(
+                f"The screenshot has {browser_width} x {browser_height} pixels "
+                f"instead of the viewport size {width} x {height} pixels"
+            )
+        pixels = np.asarray(img if img.mode in ("RGB", "RGBA") else img.convert("RGBA"))
+    pixels = pixels[:height, :width]
+    padding = ((0, height - pixels.shape[0]), (0, width - pixels.shape[1]), (0, 0))
+    fitted = Image.fromarray(np.pad(pixels, padding, mode="edge"))
+    correction = {"browser_width": browser_width, "browser_height": browser_height}
+    return image_utils.to_png_image_base64(fitted), correction
+
+
 def _capture_page(
     browser: Any,
     url: str,
@@ -1091,13 +1145,16 @@ def _capture_page(
             pass  # pages with long polling never become idle
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(settle_ms)
+        width, height = VIEWPORTS[gui_type]
         shot = page.screenshot(type="png", animations="disabled", caret="hide")
+        # A zoomed page can lack up to one scaled CSS pixel per edge (see _fit_to_viewport).
+        tolerance = page.evaluate("Math.max(1, Math.ceil(window.visualViewport?.scale)) || 1")
+        image, correction = _fit_to_viewport(shot, width, height, tolerance)
         full = (
             page.screenshot(type="png", full_page=True, animations="disabled", caret="hide")
             if full_page
             else None
         )
-        width, height = VIEWPORTS[gui_type]
         dom = (
             page.evaluate(
                 DOM_SNAPSHOT_JS,
@@ -1113,17 +1170,20 @@ def _capture_page(
         )
         if dom is not None:
             _probe_tooltips(page, dom, tooltip_probes)
+            if correction is not None:
+                dom["image_correction"] = correction
         return Capture(
             url=url,
             final_url=page.url,
             gui_type=gui_type,
-            image=base64.b64encode(shot).decode("ascii"),
+            image=image,
             dom=dom,
             captured_at=dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             user_agent=page.evaluate("navigator.userAgent"),
             status=None if response is None else response.status,
             title=page.title(),
             full_page_image=None if full is None else base64.b64encode(full).decode("ascii"),
+            image_correction=correction,
         )
     finally:
         context.close()

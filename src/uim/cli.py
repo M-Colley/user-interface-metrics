@@ -294,7 +294,11 @@ def capture(
             image_utils.write_image(result.full_page_image, output_dir / f"{stem}_full.png")
         if result.dom is not None:
             (output_dir / f"{stem}_dom.json").write_text(json.dumps(result.dom), encoding="utf-8")
-        typer.echo(f"Captured {url} -> {stem}.png")
+        note = ""
+        if result.image_correction is not None:
+            size = result.image_correction
+            note = f" (fitted from {size['browser_width']} x {size['browser_height']} pixels)"
+        typer.echo(f"Captured {url} -> {stem}.png{note}")
     if failures:
         raise typer.Exit(1)
 

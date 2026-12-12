@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - The DOM snapshot converts colors on an `OffscreenCanvas`. It works on pages that replace `document.createElement` or `HTMLCanvasElement.prototype.getContext`.
 - `capture_many` reports a Playwright error on one page as a `CaptureError` and continues with the next URL.
+- Mobile captures of zoomed pages have the viewport size. Playwright rounds the screenshot area down to whole CSS pixels, so a page of 402 CSS pixels width gave 390 × 843 pixels, and the evaluation rejected the screenshot as too small. Capture now repeats the last row or column of the screenshot and crops excess pixels. `Capture.image_correction`, the key `image_correction` of the DOM snapshot, and the output of `uim capture` record the size that the browser returned. Captures that already had the viewport size are unchanged.
 
 ## [3.1.0] - 2026-12-10
 
