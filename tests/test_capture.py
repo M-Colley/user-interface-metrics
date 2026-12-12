@@ -5,18 +5,20 @@ Skipped if Playwright or a Chromium-based browser is unavailable. Set
 UIM_BROWSER_CHANNEL (for example "chrome") to use an installed browser.
 """
 
+import base64
 import functools
 import http.server
 import io
 import os
 import threading
 
+import numpy as np
 import pytest
 from PIL import Image
 
 pytest.importorskip("playwright")
 
-from uim.capture import capture, validate_url
+from uim.capture import _fit_to_viewport, capture, validate_url
 from uim.common import image_utils
 from uim.exceptions import CaptureError, ValidationError
 
@@ -46,6 +48,14 @@ PAGE = """<!doctype html>
 </body></html>
 """
 
+# 402 px wide content: mobile emulation zooms out to the page scale 390 / 402.
+WIDE_PAGE = """<!doctype html>
+<html lang="en"><head><meta name="viewport" content="width=device-width"></head>
+<body style="margin: 0">
+  <div style="width: 402px; height: 2000px; background: linear-gradient(#fff, #036)"></div>
+</body></html>
+"""
+
 
 @pytest.fixture(scope="module")
 def page_url(tmp_path_factory):
@@ -53,6 +63,7 @@ def page_url(tmp_path_factory):
     (root / "index.html").write_text(PAGE, encoding="utf-8")
     noscale = PAGE.replace(", initial-scale=1, maximum-scale=1", "")
     (root / "noscale.html").write_text(noscale, encoding="utf-8")
+    (root / "wide.html").write_text(WIDE_PAGE, encoding="utf-8")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
     handler.log_message = lambda *args: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -101,6 +112,53 @@ def test_mobile_capture(page_url, channel):
     assert result.dom["viewport"]["width"] == 390
     assert result.dom["page_scale"] == 1  # initial-scale=1 keeps the page at scale 1
     assert "Mobile" in result.user_agent
+    assert result.image_correction is None
+    assert "image_correction" not in result.dom
+
+
+def test_zoomed_page_gives_screenshot_of_viewport_size(page_url, channel):
+    # Playwright captures floor(844 / (390 / 402)) = 869 CSS pixels of height at the page
+    # scale 390 / 402, which Chromium renders as 843 pixels. UIM adds the missing row.
+    url = page_url.replace("index.html", "wide.html")
+    result = capture(url, gui_type="mobile", browser_channel=channel, settle_ms=0)
+    assert result.dom["page_scale"] == pytest.approx(390 / 402)
+    assert image_utils.image_size(result.image) == (390, 844)
+    assert result.image_correction == {"browser_width": 390, "browser_height": 843}
+    assert result.dom["image_correction"] == result.image_correction
+    normalized = image_utils.crop_image(result.image, gui_type="mobile")  # no ValidationError
+    assert normalized == result.image
+
+
+def _png(pixels: np.ndarray) -> bytes:
+    buffer = io.BytesIO()
+    Image.fromarray(pixels).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def test_fit_to_viewport_repeats_edges_and_crops():
+    pixels = np.random.default_rng(0).integers(0, 256, (843, 389, 3), dtype=np.uint8)
+    image, correction = _fit_to_viewport(_png(pixels), 390, 844)
+    fitted = np.asarray(image_utils.open_image(image))
+    assert correction == {"browser_width": 389, "browser_height": 843}
+    assert fitted.shape == (844, 390, 3)
+    assert np.array_equal(fitted[:843, :389], pixels)
+    assert np.array_equal(fitted[843, :389], pixels[842])  # last row repeated
+    assert np.array_equal(fitted[:843, 389], pixels[:, 388])  # last column repeated
+
+    image, correction = _fit_to_viewport(_png(pixels), 388, 842)
+    assert correction == {"browser_width": 389, "browser_height": 843}
+    assert np.array_equal(np.asarray(image_utils.open_image(image)), pixels[:842, :388])
+
+
+def test_fit_to_viewport_keeps_matching_screenshots_and_rejects_large_differences():
+    png = _png(np.zeros((843, 390, 3), dtype=np.uint8))
+    image, correction = _fit_to_viewport(png, 390, 843)
+    assert correction is None
+    assert base64.b64decode(image) == png  # the browser's bytes are kept
+    with pytest.raises(CaptureError, match="390 x 843 pixels instead of the viewport size"):
+        _fit_to_viewport(png, 390, 845)
+    _, correction = _fit_to_viewport(png, 390, 845, tolerance=2)
+    assert correction == {"browser_width": 390, "browser_height": 843}
 
 
 def test_evaluate_url_runs_dom_metrics(page_url, channel):
