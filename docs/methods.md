@@ -76,7 +76,7 @@ UIM reports the percentile of a result value as its mid-rank in a reference data
 | Dataset | GUI type | Pages | Source |
 | --- | --- | ---: | --- |
 | `tranco-2026-12-desktop` (default) | desktop | 700 | Home pages sampled from the Tranco list, captured and evaluated with UIM in December 2026 |
-| `tranco-2026-12-mobile` (default) | mobile | 699 | Home pages of the same sample at the mobile viewport |
+| `tranco-2026-12-mobile` (default) | mobile | 700 | Home pages of the same sample at the mobile viewport |
 | `alexa500` | desktop | 427 | ALEXA_500, evaluated with AIM 2 on 10 June 2023 |
 
 `alexa500` holds the AIM 2 results of ALEXA_500. UIM recomputed the columns of the metrics whose values changed and added m42. Its `provenance.json` lists these columns. Select it with `--reference alexa500` to compare results with AIM 2.
@@ -85,7 +85,7 @@ UIM reports the percentile of a result value as its mid-rank in a reference data
 
 Tranco combines the daily rankings of the Chrome UX Report, Cloudflare Radar, Cisco Umbrella, Majestic, and Farsight over 30 days with the Dowdall rule ([Le Pochat et al., 2019](https://doi.org/10.14722/ndss.2019.23386)). `scripts/build_corpus.py` used Tranco list [8PNVV](https://tranco-list.eu/list/8PNVV), which covers 11 November to 10 December 2026 and ranks pay-level domains. The script drew 400 domains at random from each of three rank bands: 1 to 1,000, 1,001 to 10,000, and 10,001 to 100,000 (seed 2026).
 
-UIM captured the home page `https://<domain>/` of every domain at the desktop viewport (1280 × 800 px) and the mobile viewport (390 × 844 px), each with a DOM snapshot. The capture ran on 11 December 2026 between 10:25 and 12:57 UTC from London, United Kingdom, with Chromium through Playwright. Pages show consent banners and regional content as visitors from the United Kingdom see them. UIM did not dismiss banners.
+UIM captured the home page `https://<domain>/` of every domain at the desktop viewport (1280 × 800 px) and the mobile viewport (390 × 844 px), each with a DOM snapshot. The capture ran on 11 December 2026 between 10:25 and 12:57 UTC from London, United Kingdom, with Chromium through Playwright. The first mobile screenshot of openedition.org was 843 px high and failed the evaluation (see [URL capture](#url-capture)). UIM captured this page again on 12 December 2026 at 11:49 UTC with the corrected capture. Pages show consent banners and regional content as visitors from the United Kingdom see them. UIM did not dismiss banners.
 
 The script read the robots.txt of each domain as RFC 9309 specifies. A 4xx response allows all pages. A 5xx response, a network error, or a timeout counts as a complete disallow. Protego matched the rules. The script repeated the check for all domains after the capture. A domain that robots.txt then disallowed lost its captures. A domain whose robots.txt was unreachable in the repeated check kept its earlier status. Most domains with an unreachable robots.txt serve no website. They belong to content delivery networks, DNS services, advertising services, and APIs, for example cloudfront.net, root-servers.net, and amazon-adsystem.com.
 
@@ -103,19 +103,19 @@ The exclusion rules ran in this order on the 1,200 sampled domains. Each row cou
 | No content | 15 | 16 |
 | Blank screenshot | 0 | 1 |
 | Duplicate final URL | 18 | 18 |
-| Screenshot rejected by UIM | 0 | 1 |
-| **Pages in the dataset** | **700** | **699** |
+| Screenshot rejected by UIM | 0 | 0 |
+| **Pages in the dataset** | **700** | **700** |
 
 - A challenge page matches the title or text patterns of the bot protection of Cloudflare, Akamai, Imperva, PerimeterX, DataDome, AWS WAF, Sucuri, or DDoS-Guard.
 - A parked page offers the domain for sale or lists sponsored links.
 - A page without content has no interactive target and fewer than 50 characters of text.
 - A blank screenshot has a single color.
 - Of pages with the same final URL (host without `www.` and path), the best-ranked page remains.
-- UIM rejects screenshots smaller than the viewport. One mobile screenshot was 843 px high.
+- UIM rejects screenshots that it cannot evaluate, for example screenshots smaller than the viewport.
 
-The top band lost the most domains: 123 of its 400 domains had an unreachable robots.txt, against 112 and 83 in the other bands. The desktop dataset contains 212, 228, and 260 pages from the three bands, and the mobile dataset 211, 227, and 261. The two datasets share 690 domains.
+The top band lost the most domains: 123 of its 400 domains had an unreachable robots.txt, against 112 and 83 in the other bands. The desktop dataset contains 212, 228, and 260 pages from the three bands, and the mobile dataset 211, 228, and 261. The two datasets share 691 domains.
 
-The datasets contain the numeric results, the domain, the rank band, the final URL, and the capture and evaluation dates of every page. Text results, such as lists of link texts, quote the pages and are left out. The final URL leaves out the query and the fragment, which can hold session tokens. For weather.com, it also leaves out the path, which names the district of the capture location. They leave out the exact Tranco ranks, because Tranco combines rankings that include Cloudflare Radar data under CC BY-NC 4.0. The list ID and the seed reproduce the sample and its ranks. The screenshots and DOM snapshots are not redistributed. `provenance.json` records the Tranco list, the sampling, the capture period, the user agents, the exclusion counts, the package versions, and the UIM commit that computed the values. All values come from commit 45e8d34, which follows release 3.1.0.
+The datasets contain the numeric results, the domain, the rank band, the final URL, and the capture and evaluation dates of every page. Text results, such as lists of link texts, quote the pages and are left out. The final URL leaves out the query and the fragment, which can hold session tokens. For weather.com, it also leaves out the path, which names the district of the capture location. They leave out the exact Tranco ranks, because Tranco combines rankings that include Cloudflare Radar data under CC BY-NC 4.0. The list ID and the seed reproduce the sample and its ranks. The screenshots and DOM snapshots are not redistributed. `provenance.json` records the Tranco list, the sampling, the capture period, the user agents, the exclusion counts, the package versions, and the UIM commits that computed the values. All values come from commit 45e8d34, which follows release 3.1.0. The mobile values of openedition.org come from commit 2db3800, which adds the corrected capture. The evaluation of this page used the same Python and package versions as the other pages.
 
 ## Labels
 

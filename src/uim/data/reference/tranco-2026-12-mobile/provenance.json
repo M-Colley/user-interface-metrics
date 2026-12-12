@@ -46,7 +46,7 @@
   },
   "captured": [
     "2026-12-11T11:29:52+00:00",
-    "2026-12-11T12:57:06+00:00"
+    "2026-12-12T11:49:21+00:00"
   ],
   "user_agents": [
     "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
@@ -63,14 +63,15 @@
     "no_content": 16,
     "blank": 1,
     "duplicate_final_url": 18,
-    "not_evaluated": 1,
-    "rows": 699
+    "not_evaluated": 0,
+    "rows": 700
   },
   "uim_version": "3.1.0",
   "uim_commits": [
-    "45e8d3430676048ad56e7d3fe886e22cab5687bf"
+    "45e8d3430676048ad56e7d3fe886e22cab5687bf",
+    "2db3800d0d6036a074a0ccd5d0481837c99bc1ed"
   ],
-  "built_at": "2026-12-11T22:07:56+00:00",
+  "built_at": "2026-12-12T11:58:24+00:00",
   "environment": {
     "python": "3.13.12",
     "platform": "Windows-11",
