@@ -90,7 +90,31 @@ uim batch shots/ -o results/ --jobs 4 --plot
 - `quantiles.csv`: the 25th, 50th, and 75th percentile of every column.
 - `<result>_histogram.png`: one histogram per result, with `--plot`.
 
+A DOM snapshot `<name>_dom.json` next to `<name>.png`, as written by `uim capture --dom`, enables the DOM metrics for that screenshot.
+
 The table is saved after every screenshot. Running the same command again resumes and skips screenshots that already have a complete row. Screenshots listed in an `exclude.txt` file in the input folder are skipped. `--jobs` sets the number of worker processes.
+
+### Reference distributions
+
+UIM places each numeric result in a reference distribution and reports the percentile. The web application shows the distribution as a histogram. Each dataset is a folder in `uim/data/reference/<name>/` with `results.csv`, `quantiles.csv`, and `provenance.json`.
+
+The default dataset depends on the GUI type. Desktop uses `tranco-2026-12-desktop` and mobile uses `tranco-2026-12-mobile`. Both contain pages sampled from the Tranco list and captured with UIM. If the default dataset is not installed, desktop falls back to `alexa500` (AIM 2 evaluation of ALEXA_500, 2023). Mobile then has no reference, and its results have no percentile.
+
+Percentiles apply to all numeric results, including DOM metrics and mobile results. Judgments are unchanged. DOM metrics are always judged. Image metrics are judged for desktop GUIs only.
+
+`--reference NAME` selects another dataset in `uim evaluate` and `uim batch`. An unknown name is an error that lists the available datasets. `uim batch` records the dataset in the column `reference_dataset` of `results.csv`.
+
+```sh
+uim evaluate shot.png --reference alexa500
+```
+
+In Python, the argument `reference` of `uim.evaluate` does the same. `report.reference_dataset` holds the dataset that was used, or `None`. `uim.reference.available_datasets()` lists the installed datasets, and `uim.reference.describe(name)` returns a description with the sampling and capture details.
+
+```python
+report = uim.evaluate("shot.png", reference="alexa500")
+```
+
+The web API takes the same choices. `POST /api/evaluate` and the WebSocket `execute` message accept an optional `reference`. `GET /api/references` lists the datasets with descriptions. `GET /api/reference/{result_id}` returns the histogram and takes the query parameters `dataset` and `gui_type` (`desktop` or `mobile`, default `desktop`). Without `dataset`, it uses the default of the GUI type and answers 404 if the dataset has no such result.
 
 ### Check domain standards
 
@@ -131,6 +155,7 @@ report = uim.evaluate(url="https://example.org", gui_type="mobile")
 | `capture_options` | Options for URL capture, for example `{"browser_channel": "chrome"}` |
 | `on_result` | Callback called with each `MetricResult` as soon as it is available |
 | `commercial_only` | Select only metrics whose licenses allow commercial use; an explicitly requested restricted metric raises `ValidationError` (default `False`) |
+| `reference` | Reference dataset for percentiles; default: the dataset of the GUI type (see [Reference distributions](#reference-distributions)) |
 | `raise_errors` | Raise the first metric error; by default, errors are recorded in the report |
 | `standards` | Configuration of the [domain standards checks](standards.md); the results are in `report.standards` (default `None`: no checks) |
 

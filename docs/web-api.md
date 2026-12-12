@@ -44,7 +44,8 @@ A public deployment needs the following settings:
 | --- | --- |
 | `GET /api/health` | Status and version |
 | `GET /api/metrics` | Categories and the metadata of all metrics |
-| `GET /api/reference/{result_id}` | Reference histogram of a result: `dataset`, `n`, `edges`, `counts`, `quartiles`, `min`, `max`; 404 if the result has no reference data |
+| `GET /api/references` | Available reference datasets with descriptions, and the default dataset of each GUI type |
+| `GET /api/reference/{result_id}` | Reference histogram of a result: `dataset`, `description`, `n`, `edges`, `counts`, `quartiles`, `min`, `max`. Query parameters: `dataset` and `gui_type` (default `desktop`). 404 if the dataset or the result has no reference data |
 | `POST /api/evaluate` | Full evaluation report; image results are included with `?include_images=true` |
 
 The body of `POST /api/evaluate` has the same fields as the WebSocket `execute` message below. Validation errors return status 422, missing optional dependencies status 501. The interactive OpenAPI documentation is available at `/docs`.
@@ -63,13 +64,13 @@ A client opens `/ws` and sends one `execute` message:
 }
 ```
 
-For image input, set `"input": "image"` and send the image as a data URL in `data` (PNG, JPEG, or WebP), optionally with its `filename`. `metrics` is a list of metric IDs or an object that maps IDs to booleans.
+For image input, set `"input": "image"` and send the image as a data URL in `data` (PNG, JPEG, or WebP), optionally with its `filename`. `metrics` is a list of metric IDs or an object that maps IDs to booleans. The optional `reference` selects the reference dataset for percentiles.
 
 The server answers with a sequence of messages and closes the connection:
 
 | Message | Content |
 | --- | --- |
-| `preview` | Normalized screenshot as Base64 PNG |
+| `preview` | Normalized screenshot as Base64 PNG and `reference_dataset` (the dataset of the percentiles, or `null`) |
 | `segments` | Visualization of the detected GUI elements, if a selected metric needs segments |
 | `result` | One per metric: `metric`, `name`, `execution_time`, `error`, `skipped`, and `results` with `id`, `name`, `type`, `value`, `percentile`, `judgment`, `label` |
 | `done` | Total `duration` in seconds |

@@ -44,7 +44,8 @@ The `execute` message keeps its fields `input`, `url`, `data`, `filename`, and `
 - Transparent pixels count as white in all metrics.
 - NIMA (m18) on the CPU reproduces the AIM 2 values.
 - The result IDs of m30 are consecutive (`m30_0` to `m30_5`). AIM 2 used `m30_0` and `m30_2` to `m30_6`.
-- Image metrics report percentiles and labels for desktop GUIs only.
+- Percentiles refer to the Tranco datasets by default and cover all numeric results, including DOM metrics and mobile results. `--reference alexa500` selects the ALEXA_500 set of AIM 2.
+- Image metrics report labels for desktop GUIs only.
 - m10 is named Color preference. Version 3.0 takes the colors from Table S1 of Palmer and Schloss (2010) and maps pixels in CIELAB. A white page scores 0.705 (AIM 2: 0.461). On ALEXA_500, the values correlate with AIM 2 at Spearman ρ = 0.23.
 - m28 returns a regularity of 0.5 for a single object and computes homogeneity from whole objects per quadrant.
 - m13 has no judgments.

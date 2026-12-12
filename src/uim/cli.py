@@ -38,6 +38,13 @@ MetricsOpt = Annotated[
 GuiTypeOpt = Annotated[
     str, typer.Option("--gui-type", "-g", help="desktop (1280x800) or mobile (390x844).")
 ]
+ReferenceOpt = Annotated[
+    str | None,
+    typer.Option(
+        "--reference",
+        help="Reference dataset for percentiles (default: by GUI type, see docs/usage.md).",
+    ),
+]
 CommercialOpt = Annotated[
     bool,
     typer.Option(
@@ -186,6 +193,7 @@ def evaluate(
     browser_channel: ChannelOpt = None,
     tooltip_probes: ProbesOpt = 10,
     commercial_only: CommercialOpt = False,
+    reference: ReferenceOpt = None,
     standards: StandardsOpt = None,
 ) -> None:
     """Evaluate one screenshot or web page."""
@@ -200,6 +208,7 @@ def evaluate(
             gui_type=gui_type,
             normalize=normalize,
             commercial_only=commercial_only,
+            reference=reference,
             dom=json.loads(dom.read_text(encoding="utf-8")) if dom is not None else None,
             capture_options=(
                 {"browser_channel": browser_channel, "tooltip_probes": tooltip_probes}
@@ -494,6 +503,7 @@ def batch(
     plot: Annotated[bool, typer.Option(help="Write one histogram per result.")] = False,
     normalize: Annotated[bool, typer.Option()] = True,
     commercial_only: CommercialOpt = False,
+    reference: ReferenceOpt = None,
 ) -> None:
     """Evaluate a folder of screenshots (replaces the AIM evaluator)."""
     import uim
@@ -510,6 +520,7 @@ def batch(
             plot=plot,
             progress=lambda i, n, name: typer.echo(f"[{i}/{n}] {name}"),
             commercial_only=commercial_only,
+            reference=reference,
         )
     except uim.exceptions.UIMError as err:
         typer.secho(f"Error: {err}", fg=typer.colors.RED, err=True)
