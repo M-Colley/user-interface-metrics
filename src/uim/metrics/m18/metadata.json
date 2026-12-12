@@ -15,7 +15,7 @@
   "license": {
     "spdx": "NOASSERTION",
     "commercial_use": false,
-    "note": "NIMA weights from delldu/ImageNima: no license file, all rights reserved."
+    "note": "NIMA weights dense121_all.pt from huangeddie/ML-Aesthetics-NIMA, trained on AVA. delldu/ImageNima is a fork of that repository. Neither repository has a license, so the author holds all rights. Amir Hossein Kargaran added the file to AIM in 2022 (aalto-ui/aim pull request 49). Kargaran did not author the weights, so the MIT License of AIM does not cover them."
   },
   "references": [
     {

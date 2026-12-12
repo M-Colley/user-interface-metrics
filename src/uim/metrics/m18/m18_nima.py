@@ -10,8 +10,9 @@ Description:
 
 
 Source:
-    Model is imported from here:
-    https://github.com/delldu/ImageNima/tree/master/models
+    Weights dense121_all.pt from
+    https://github.com/huangeddie/ML-Aesthetics-NIMA (no license). The
+    repository delldu/ImageNima is a fork of it.
 
 
 Funding information and contact:
@@ -107,7 +108,7 @@ def _device() -> torch.device:
 
 @functools.cache
 def _model() -> tuple[nn.Module, torch.device]:
-    """DenseNet-121 with a 10-class softmax head, weights from delldu/ImageNima."""
+    """DenseNet-121 with a 10-class softmax head, weights from huangeddie/ML-Aesthetics-NIMA."""
     with _LOCK:
         model = densenet121()
         # torchvision types the DenseNet head as Linear; the replacement is a Sequential

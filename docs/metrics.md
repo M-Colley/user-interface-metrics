@@ -261,7 +261,7 @@ The predicted technical and aesthetic qualities of images.
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
-License: NOASSERTION, no commercial use (NIMA weights from delldu/ImageNima: no license file, all rights reserved).
+License: NOASSERTION, no commercial use (NIMA weights dense121_all.pt from huangeddie/ML-Aesthetics-NIMA, trained on AVA. delldu/ImageNima is a fork of that repository. Neither repository has a license, so the author holds all rights. Amir Hossein Kargaran added the file to AIM in 2022 (aalto-ui/aim pull request 49). Kargaran did not author the weights, so the MIT License of AIM does not cover them).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -350,7 +350,7 @@ The aesthetic quality predicted by a MobileNet NIMA model that idealo trained on
 
 Input: Image. GUI types: desktop, mobile. Speed: fast. Evidence: 2/5. Relevance: 2/5.
 
-License: MIT AND Apache-2.0.
+License: MIT AND Apache-2.0 (Apache-2.0 covers the code and weights of idealo/image-quality-assessment. The weights were trained on the AVA photographs, whose photographers hold the copyright. The Apache-2.0 license does not settle the terms of AVA).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -822,7 +822,7 @@ The predicted human attention at three viewing durations (0.5, 3, and 5 seconds)
 
 Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
 
-License: NOASSERTION, no commercial use (MD-EAM code and weights from diviz-mit/multiduration-saliency: no license file, all rights reserved).
+License: NOASSERTION, no commercial use (Yao Wang added the MD-EAM code and checkpoint to aalto-ui/aim (MIT) in June 2023, in commits d5b53bb, e8639d4, and 4ecf991. Under section D.6 of the GitHub terms of service, the checkpoint may therefore be MIT licensed. The authors have not confirmed this. The AIM code, from which UIM ported the architecture to PyTorch, derives from diviz-mit/multiduration-saliency, which has no license. Wang, Bâce, and Bulling (2023) fine-tuned MD-EAM on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |

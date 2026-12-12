@@ -46,7 +46,7 @@ WEIGHTS: dict[str, WeightFile] = {
         url=f"{_AIM_RAW}/m18/dense121_all.pt",
         sha256="eb62d6b0413f5f4e6a0216c3e843fab61740d48576f8e2daeb95f0b7fc928ac9",
         size=28_354_695,
-        source="https://github.com/delldu/ImageNima (DenseNet-121 trained on AVA)",
+        source="https://github.com/huangeddie/ML-Aesthetics-NIMA (DenseNet-121 trained on AVA, no license)",
         used_by="m18",
     ),
     "umsi": WeightFile(
@@ -62,7 +62,7 @@ WEIGHTS: dict[str, WeightFile] = {
         url=f"{_AIM_LFS}/m30/massvis_bucket_500_2000_5000_kl10cc-5nss-1ccmatch3_ep06_valloss1.1899.hdf5",
         sha256="d092744b0606d05d20f7d9ddbb5e71f043cb880200b2dd386eb66d7a6a902285",
         size=124_041_192,
-        source="https://github.com/diviz-mit/multiduration-saliency (Fosco et al., CVPR 2020)",
+        source="https://github.com/aalto-ui/aim/commit/d5b53bb (Yao Wang, architecture of Fosco et al., CVPR 2020)",
         used_by="m30",
     ),
     "nima_mobilenet": WeightFile(
