@@ -25,7 +25,7 @@ Weights are not part of the package. `uim download-models` downloads them from t
 | --- | --- | --- | --- |
 | NIMA, DenseNet-121 backbone (Talebi and Milanfar, 2018), trained on AVA (Murray et al., 2012) | m18 | https://github.com/huangeddie/ML-Aesthetics-NIMA (`weights/dense121_all.pt`), also in its fork https://github.com/delldu/ImageNima. Added to AIM in 2022 by a contributor who did not author the weights. | no license file; all rights reserved by the author |
 | UMSI, Xception backbone (Fosco et al., 2020) | m9 | https://github.com/diviz-mit/predimportance-public | custom license of MIT and Adobe: non-commercial research use only |
-| MD-EAM (Wang, Bâce, and Bulling, 2023), multi-duration architecture of Fosco et al. (2020), trained on MASSVIS according to the file name | m30 | Added to https://github.com/aalto-ui/aim by Yao Wang in June 2023 (commits d5b53bb, e8639d4, and 4ecf991) | checkpoint possibly MIT under section D.6 of the GitHub terms of service, not confirmed by the authors; AIM code derived from https://github.com/diviz-mit/multiduration-saliency, which has no license |
+| MD-EAM (Wang, Bâce, and Bulling, 2023), multi-duration architecture of Fosco et al. (2020), fine-tuned on MASSVIS-MDEFD, derived from MASSVIS | m30 | Added to https://github.com/aalto-ui/aim by Yao Wang in June 2023 (commits d5b53bb, e8639d4, and 4ecf991) | checkpoint possibly MIT under section D.6 of the GitHub terms of service, not confirmed by the authors; AIM code derived from https://github.com/diviz-mit/multiduration-saliency, which has no license |
 | NIMA, MobileNet backbone (Talebi and Milanfar, 2018; Howard et al., 2017), trained on AVA (Murray et al., 2012) by idealo | m42 | https://github.com/idealo/image-quality-assessment | Apache-2.0 |
 | RapidOCR text detection and recognition models, converted from PaddleOCR models by the PaddlePaddle authors (Baidu) | `uim.segmentation` | https://github.com/RapidAI/RapidOCR, https://github.com/PaddlePaddle/PaddleOCR | Apache-2.0 |
 
@@ -47,7 +47,7 @@ The MIT License of UIM covers code whose authors licensed it under MIT or compat
 
 - The UMSI weights (m9) are licensed for non-commercial research only.
 - The NIMA weights (m18) have no license. Their author holds all rights. AIM redistributes them, but the contributor who added them did not author them, so the MIT License of AIM does not cover them.
-- The MD-EAM code (m30) in AIM derives from diviz-mit/multiduration-saliency, which has no license. UIM ported this code to PyTorch. Yao Wang added the checkpoint to AIM, so section D.6 of the GitHub terms of service may license it under MIT. The authors have not confirmed this.
+- The MD-EAM code (m30) in AIM derives from diviz-mit/multiduration-saliency, which has no license. UIM ported this code to PyTorch. Yao Wang added the checkpoint to AIM, so section D.6 of the GitHub terms of service may license it under MIT. The authors have not confirmed this. The checkpoint was fine-tuned on data derived from MASSVIS, whose images and annotations are for research and educational use only.
 
 Commercial use of these metrics requires permission from the respective authors. Their `metadata.json` files set `commercial_use` to false, and `--commercial-only` excludes them. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
 

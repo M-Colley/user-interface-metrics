@@ -822,7 +822,7 @@ The predicted human attention at three viewing durations (0.5, 3, and 5 seconds)
 
 Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
 
-License: NOASSERTION, no commercial use (Yao Wang added the MD-EAM code and checkpoint to aalto-ui/aim (MIT) in June 2023, in commits d5b53bb, e8639d4, and 4ecf991. Under section D.6 of the GitHub terms of service, the checkpoint may therefore be MIT licensed. The authors have not confirmed this. The AIM code, from which UIM ported the architecture to PyTorch, derives from diviz-mit/multiduration-saliency, which has no license. The file name of the checkpoint indicates training on MASSVIS).
+License: NOASSERTION, no commercial use (Yao Wang added the MD-EAM code and checkpoint to aalto-ui/aim (MIT) in June 2023, in commits d5b53bb, e8639d4, and 4ecf991. Under section D.6 of the GitHub terms of service, the checkpoint may therefore be MIT licensed. The authors have not confirmed this. The AIM code, from which UIM ported the architecture to PyTorch, derives from diviz-mit/multiduration-saliency, which has no license. Wang, Bâce, and Bulling (2023) fine-tuned MD-EAM on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
