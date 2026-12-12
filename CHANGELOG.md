@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-12
+
 ### Added
 
 - Optional checks of domain-specific UI standards: `uim.standards`, `uim check`, and `uim rules`. 36 rules in eight domains (medical, automotive, aviation, military, nuclear, space, maritime, and accessibility) implement clauses of 16 sources. The sources include the NHS CUI Medication Line guidance, the ISMP guidelines, The Joint Commission NPG.14.01.01, the FDA tall man list, the NHTSA driver distraction guidelines, 14 CFR 25.1322, MIL-STD-1472H, NUREG-0700 Rev. 4, NASA-STD-3001 Vol. 2 Rev. F, IMO MSC.191(79), WCAG 2.2, and EN 301 549 V4.1.1. Each rule cites the version and clause of its sources. No rule runs unless CLI options, a TOML or JSON file, or the Python API select it. Results list each violation with a CSS locator, a box, and a text excerpt. Rules on character size convert pixels to visual angle with a configurable viewing distance and pixel density. `docs/standards.md` lists the rules, the excluded requirements with reasons, and the sources.
