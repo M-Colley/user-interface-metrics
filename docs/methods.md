@@ -38,6 +38,8 @@ Cookie banners and other overlays are captured as rendered. The results therefor
 
 Chromium's mobile emulation zooms out pages that are wider than the screen and do not set an initial scale, as mobile browsers do. The screenshot shows the zoomed-out page in this case. The DOM snapshot reports all positions and font sizes in screenshot pixels, which equal CSS pixels multiplied by the page scale.
 
+Playwright rounds the screenshot area of a zoomed page down to whole CSS pixels. The screenshot can therefore lack up to one scaled CSS pixel at the right and bottom edges. A page of 402 CSS pixels width, for example, has the page scale 390 / 402 and gives a screenshot of 390 × 843 pixels. UIM repeats the last row or column of such a screenshot until it has the viewport size. It crops a screenshot that is larger than the viewport. It records the size that the browser returned as `image_correction` in the capture result and in the DOM snapshot. `uim capture` reports it in its output. Unchanged screenshots have no `image_correction` in the DOM snapshot. A screenshot that differs from the viewport by more than the rounding allows is a capture error.
+
 ## DOM snapshot
 
 The snapshot contains the following elements of the rendered page:
