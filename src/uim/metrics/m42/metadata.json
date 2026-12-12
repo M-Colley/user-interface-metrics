@@ -14,7 +14,8 @@
   ],
   "license": {
     "spdx": "MIT AND Apache-2.0",
-    "commercial_use": true
+    "commercial_use": true,
+    "note": "Apache-2.0 covers the code and weights of idealo/image-quality-assessment. The weights were trained on the AVA photographs, whose photographers hold the copyright. The Apache-2.0 license does not settle the terms of AVA."
   },
   "references": [
     {
