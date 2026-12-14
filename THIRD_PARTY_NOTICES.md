@@ -47,7 +47,7 @@ The MIT License of UIM covers code whose authors licensed it under MIT or compat
 
 - The UMSI weights (m9) are licensed for non-commercial research only.
 - The NIMA weights (m18) have no license. Their author holds all rights. AIM redistributes them, but the contributor who added them did not author them, so the MIT License of AIM does not cover them.
-- The MD-EAM code (m30) in AIM derives from diviz-mit/multiduration-saliency, which has no license. UIM ported this code to PyTorch. Yao Wang added the checkpoint to AIM, so section D.6 of the GitHub terms of service may license it under MIT. The authors have not confirmed this. The checkpoint was fine-tuned on data derived from MASSVIS, whose images and annotations are for research and educational use only.
+- The authors of MD-EAM (m30) have not stated a license for its checkpoint. Yao Wang added the checkpoint to AIM in June 2023. The authors publish their code under GPLv3 without the checkpoint. The checkpoint was trained on data derived from MASSVIS, whose images and annotations are for research and educational use only.
 
 Commercial use of these metrics requires permission from the respective authors. Their `metadata.json` files set `commercial_use` to false, and `--commercial-only` excludes them. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
 
