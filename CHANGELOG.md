@@ -4,9 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- m30 has a new implementation written for UIM. On the test screenshots, the results are bit-identical to those of the previous implementation. The previous implementation derived from the AIM file m30_mdeam.py, whose author, Yao Wang, agreed to the MIT license for it.
+- The license note of m30 cites the GPLv3 code release of the authors (DaRUS-3361). It records that the authors give no license for the checkpoint.
+- m30 cites Fosco et al. (2020), whose multi-duration architecture MD-EAM uses.
+
 ### Fixed
 
-- The license notes of m18 and m30, `weights.py`, and `THIRD_PARTY_NOTICES.md` name the origins of the weights. The m18 weights come from huangeddie/ML-Aesthetics-NIMA, of which delldu/ImageNima is a fork. Yao Wang added the m30 code and checkpoint to AIM in June 2023, and the AIM code derives from diviz-mit/multiduration-saliency. The m30 note also states that MD-EAM was fine-tuned on data derived from MASSVIS, which allows research and educational use only. The m42 note states that its Apache-2.0 license does not settle the terms of AVA. The `commercial_use` flags are unchanged.
+- m30 failed with a `ValueError` for screenshots more than 240 times as tall as wide or more than 320 times as wide as tall.
+- The m30 overlays show the screenshot when the predicted map is constant. Before, they were black, and NumPy warned about invalid values.
+- The license notes of m18 and m30, `weights.py`, and `THIRD_PARTY_NOTICES.md` name the origins of the weights. The m18 weights come from huangeddie/ML-Aesthetics-NIMA, of which delldu/ImageNima is a fork. Yao Wang added the m30 checkpoint to AIM in June 2023 (commit d5b53bb). The m30 note also states that the checkpoint was trained on data derived from MASSVIS, which allows research and educational use only. The m42 note states that its Apache-2.0 license does not settle the terms of AVA. The `commercial_use` flags are unchanged.
 
 ## [3.2.0] - 2026-12-12
 
