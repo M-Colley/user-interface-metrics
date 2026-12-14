@@ -1,104 +1,64 @@
-#!/usr/bin/env python
-
 """
-Tests for the 'MD-EAM' metric (m30).
+Tests for the MD-EAM metric (m30).
 """
 
-
-# ----------------------------------------------------------------------------
-# Imports
-# ----------------------------------------------------------------------------
-
-# Standard library modules
-import pathlib
-from typing import Any
-
-# Third-party modules
+import numpy as np
 import pytest
 
-pytest.importorskip("torch")
-pytest.importorskip("pyfive")
-pytestmark = pytest.mark.slow
-
-from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE  # noqa: E402
-from tests.common.utils import load_expected_result  # noqa: E402
-
-# First-party modules
-from uim.common import image_utils  # noqa: E402
-from uim.metrics.m30.m30_mdeam import Metric  # noqa: E402
-
-# ----------------------------------------------------------------------------
-# Metadata
-# ----------------------------------------------------------------------------
-
-__author__ = "Markku Laine, Yao Wang"
-__date__ = "2023-06-08"
-__email__ = "markku.laine@aalto.fi"
-__version__ = "1.0"
+from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
+from tests.common.utils import load_expected_result
+from uim.common import image_utils
+from uim.metrics.m30.m30_mdeam import Metric, letterbox, overlay_image
 
 
-# ----------------------------------------------------------------------------
-# Tests
-# ----------------------------------------------------------------------------
+def test_geometry_wide():
+    box = letterbox(1280, 800)
+    assert not box.tall
+    assert (box.placed_columns, box.placed_rows) == (320, 200)
+    assert (box.top, box.left) == (20, 0)
+    assert (box.output_rows, box.output_columns) == (960, 1280)
+    assert box.crop_start == 80
 
 
-@pytest.mark.parametrize(
-    ["input_value", "expected_results"],
-    [
-        (
-            "aalto.fi_website.png",
-            [
-                load_expected_result("m30_0_aalto.fi_website.png"),
-                load_expected_result("m30_1_aalto.fi_website.png"),
-                load_expected_result("m30_2_aalto.fi_website.png"),
-                load_expected_result("m30_3_aalto.fi_website.png"),
-                load_expected_result("m30_4_aalto.fi_website.png"),
-                load_expected_result("m30_5_aalto.fi_website.png"),
-            ],
-        ),
-        (
-            "myhelsinki.fi_website.png",
-            [
-                load_expected_result("m30_0_myhelsinki.fi_website.png"),
-                load_expected_result("m30_1_myhelsinki.fi_website.png"),
-                load_expected_result("m30_2_myhelsinki.fi_website.png"),
-                load_expected_result("m30_3_myhelsinki.fi_website.png"),
-                load_expected_result("m30_4_myhelsinki.fi_website.png"),
-                load_expected_result("m30_5_myhelsinki.fi_website.png"),
-            ],
-        ),
-    ],
-)
-def test_mdeam_desktop(input_value: str, expected_results: list[Any]) -> None:
-    """
-    Test MD-EAM (desktop GUIs).
+def test_geometry_tall():
+    box = letterbox(390, 844)
+    assert box.tall
+    assert (box.placed_columns, box.placed_rows) == (110, 240)
+    assert (box.top, box.left) == (0, 105)
+    assert (box.output_rows, box.output_columns) == (844, 1125)
+    assert box.crop_start == 367
 
-    Args:
-        input_value: GUI image file name
-        expected_results: Expected results (list of measures)
-    """
-    # Build GUI image file path
-    gui_image_filepath: pathlib.Path = pathlib.Path(DATA_TESTS_INPUT_VALUES_DIR) / input_value
 
-    # Read GUI image (PNG)
-    gui_image_png_base64: str = image_utils.read_image(gui_image_filepath)
+def test_geometry_four_to_three():
+    box = letterbox(640, 480)
+    assert not box.tall
+    assert (box.placed_columns, box.placed_rows) == (320, 240)
+    assert (box.top, box.left) == (0, 0)
+    assert (box.output_rows, box.output_columns) == (480, 640)
+    assert box.crop_start == 0
 
-    # Execute metric
-    result: list[int | float | str] | None = Metric.execute_metric(gui_image_png_base64)
 
-    # Test result
-    if (
-        result is not None
-        and isinstance(result[0], str)
-        and isinstance(result[1], str)
-        and isinstance(result[2], str)
-        and isinstance(result[3], str)
-        and isinstance(result[4], str)
-        and isinstance(result[5], str)
-    ):
-        assert image_utils.idiff(result[0], expected_results[0]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[2], expected_results[2]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[3], expected_results[3]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[4], expected_results[4]) <= IDIFF_TOLERANCE
-        assert image_utils.idiff(result[5], expected_results[5]) <= IDIFF_TOLERANCE
+def test_geometry_extreme():
+    box = letterbox(1, 400)
+    assert box.tall
+    assert box.placed_columns == 1
+    assert box.left == 159
+    assert letterbox(400, 1).placed_rows == 1
+
+
+def test_overlay_of_constant_map_is_screenshot():
+    screenshot = np.full((4, 6, 3), 200, dtype=np.uint8)
+    overlay = overlay_image(np.ones((4, 6), dtype=np.float32), screenshot)
+    assert np.array_equal(np.asarray(overlay), screenshot)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["aalto.fi_website.png", "myhelsinki.fi_website.png"])
+def test_results(name):
+    pytest.importorskip("torch")
+    pytest.importorskip("pyfive")
+    results = Metric.execute_metric(image_utils.read_image(DATA_TESTS_INPUT_VALUES_DIR / name))
+    assert len(results) == 6
+    for i, result in enumerate(results):
+        expected = load_expected_result(f"m30_{i}_{name}")
+        assert image_utils.idiff(result, expected) <= IDIFF_TOLERANCE

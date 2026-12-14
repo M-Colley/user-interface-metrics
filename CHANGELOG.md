@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- m30 has a new implementation written for UIM. On the test screenshots, the results are bit-identical to those of the previous implementation. The previous implementation derived from the AIM file m30_mdeam.py, whose author, Yao Wang, agreed to the MIT license for it.
+- The license note of m30 cites the GPLv3 code release of the authors (DaRUS-3361). It records that the authors give no license for the checkpoint.
+- m30 cites Fosco et al. (2020), whose multi-duration architecture MD-EAM uses.
+
+### Fixed
+
+- m30 failed with a `ValueError` for screenshots more than 240 times as tall as wide or more than 320 times as wide as tall.
+- The m30 overlays show the screenshot when the predicted map is constant. Before, they were black, and NumPy warned about invalid values.
+
 ## [3.2.0] - 2026-12-12
 
 ### Added

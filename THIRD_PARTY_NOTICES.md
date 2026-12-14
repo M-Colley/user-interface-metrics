@@ -4,7 +4,7 @@ UIM is released under the MIT License (see `LICENSE`). It contains or downloads 
 
 ## Code derived from AIM
 
-All metrics m1 to m25 and m30, the segmentation pipeline, and the reference data set ALEXA_500 come from Aalto Interface Metrics (AIM), https://github.com/aalto-ui/aim, MIT License, Copyright (c) 2018-present, User Interfaces group, Aalto University. The imported snapshot is upstream commit `89cee07f5809a7fb26d11d16822ed0738318b377`. The metrics m26 and m27 build on the open AIM pull requests [#75](https://github.com/aalto-ui/aim/pull/75) and [#77](https://github.com/aalto-ui/aim/pull/77) by Amir Hossein Kargaran, contributed under the same license.
+All metrics m1 to m25, the segmentation pipeline, and the reference data set ALEXA_500 come from Aalto Interface Metrics (AIM), https://github.com/aalto-ui/aim, MIT License, Copyright (c) 2018-present, User Interfaces group, Aalto University. The imported snapshot is upstream commit `89cee07f5809a7fb26d11d16822ed0738318b377`. The metrics m26 and m27 build on the open AIM pull requests [#75](https://github.com/aalto-ui/aim/pull/75) and [#77](https://github.com/aalto-ui/aim/pull/77) by Amir Hossein Kargaran, contributed under the same license. UIM implements m30 itself. Its checkpoint comes from AIM (see Model weights).
 
 ## Code adapted from other projects
 
@@ -25,7 +25,7 @@ Weights are not part of the package. `uim download-models` downloads them from t
 | --- | --- | --- | --- |
 | NIMA, DenseNet-121 backbone (Talebi and Milanfar, 2018), trained on AVA (Murray et al., 2012) | m18 | https://github.com/huangeddie/ML-Aesthetics-NIMA (`weights/dense121_all.pt`), also in its fork https://github.com/delldu/ImageNima. Added to AIM in 2022 by a contributor who did not author the weights. | no license file; all rights reserved by the author |
 | UMSI, Xception backbone (Fosco et al., 2020) | m9 | https://github.com/diviz-mit/predimportance-public | custom license of MIT and Adobe: non-commercial research use only |
-| MD-EAM (Wang, Bâce, and Bulling, 2023), multi-duration architecture of Fosco et al. (2020), fine-tuned on MASSVIS-MDEFD, derived from MASSVIS | m30 | Added to https://github.com/aalto-ui/aim by Yao Wang in June 2023 (commits d5b53bb, e8639d4, and 4ecf991) | checkpoint possibly MIT under section D.6 of the GitHub terms of service, not confirmed by the authors; AIM code derived from https://github.com/diviz-mit/multiduration-saliency, which has no license |
+| MD-EAM (Wang, Bâce, and Bulling, 2023), multi-duration architecture of Fosco et al. (2020), fine-tuned on MASSVIS-MDEFD, derived from MASSVIS | m30 | Added to https://github.com/aalto-ui/aim by Yao Wang in June 2023 (commit d5b53bb) | not stated by the authors, who publish their code under GPLv3 in DaRUS (https://doi.org/10.18419/DARUS-3361) without the checkpoint; MASSVIS images and annotations are for research and educational use only |
 | NIMA, MobileNet backbone (Talebi and Milanfar, 2018; Howard et al., 2017), trained on AVA (Murray et al., 2012) by idealo | m42 | https://github.com/idealo/image-quality-assessment | Apache-2.0 |
 | RapidOCR text detection and recognition models, converted from PaddleOCR models by the PaddlePaddle authors (Baidu) | `uim.segmentation` | https://github.com/RapidAI/RapidOCR, https://github.com/PaddlePaddle/PaddleOCR | Apache-2.0 |
 

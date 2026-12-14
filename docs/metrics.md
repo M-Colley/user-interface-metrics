@@ -818,11 +818,11 @@ References:
 
 ### m30 MD-EAM (Multi-Duration Element Attention Model)
 
-The predicted human attention at three viewing durations (0.5, 3, and 5 seconds), visualized as heatmaps and heatmap overlays.
+Predicted visual attention after 0.5, 3, and 5 seconds of viewing, as heatmaps and as heatmaps blended over the screenshot.
 
 Input: Image. GUI types: desktop. Speed: medium. Evidence: 4/5. Relevance: 5/5.
 
-License: NOASSERTION, no commercial use (Yao Wang added the MD-EAM code and checkpoint to aalto-ui/aim (MIT) in June 2023, in commits d5b53bb, e8639d4, and 4ecf991. Under section D.6 of the GitHub terms of service, the checkpoint may therefore be MIT licensed. The authors have not confirmed this. The AIM code, from which UIM ported the architecture to PyTorch, derives from diviz-mit/multiduration-saliency, which has no license. Wang, Bâce, and Bulling (2023) fine-tuned MD-EAM on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only).
+License: NOASSERTION, no commercial use (The UIM code of m30 is MIT licensed. Its PyTorch model reimplements the architecture of Fosco et al. (2020) and loads the original Keras checkpoint. Yao Wang added this checkpoint to aalto-ui/aim (MIT) in June 2023, in commit d5b53bb, and uim download-models fetches it from there. The authors publish their code under GPLv3 in DaRUS (doi:10.18419/DARUS-3361). This record does not contain the checkpoint, and the authors have not stated a license for it. Wang, Bâce, and Bulling (2023) trained the checkpoint on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only).
 
 | Result | Name | Type | Description | Score ranges |
 | --- | --- | --- | --- | --- |
@@ -836,6 +836,7 @@ License: NOASSERTION, no commercial use (Yao Wang added the MD-EAM code and chec
 References:
 
 1. Wang, Y., Bâce, M., and Bulling, A. (2023). Scanpath Prediction on Information Visualisations. IEEE Transactions on Visualization and Computer Graphics, 1-15. <https://doi.org/10.1109/TVCG.2023.3242293>
+2. Fosco, C., Newman, A., Sukhum, P., Zhang, Y.B., Zhao, N., Oliva, A., and Bylinskii, Z. (2020). How Much Time Do You Have? Modeling Multi-Duration Saliency. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 4472-4481. <https://doi.org/10.1109/CVPR42600.2020.00453>
 
 ## Consistency
 
