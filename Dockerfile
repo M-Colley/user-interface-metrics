@@ -12,7 +12,7 @@ RUN npm run build
 # Application
 # Python 3.14: pyclipper, a dependency of rapidocr, has no Python 3.15 wheels yet
 # (fonttools/pyclipper#68), and the slim image has no compiler to build it.
-FROM python:3.14-slim-trixie
+FROM python:3.15-slim-trixie
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
 # Optional dependency groups; add ",ml" for NIMA, UMSI, and MD-EAM (about 1 GB more)
