@@ -100,7 +100,7 @@ UIM places each numeric result in a reference distribution and reports the perce
 
 The default dataset depends on the GUI type. Desktop uses `tranco-2026-12-desktop` and mobile uses `tranco-2026-12-mobile`. Both contain pages sampled from the Tranco list and captured with UIM. If the default dataset is not installed, desktop falls back to `alexa500` (AIM 2 evaluation of ALEXA_500, 2023). Mobile then has no reference, and its results have no percentile.
 
-Percentiles apply to all numeric results, including DOM metrics and mobile results. Judgments are unchanged. DOM metrics are always judged. Image metrics are judged for desktop GUIs only.
+Percentiles apply to all numeric results, including DOM metrics and mobile results. An add-on can supply reference values for its own metrics ([Contributing](contributing.md#metrics-in-a-separate-package)). Judgments are unchanged. DOM metrics are always judged. Image metrics are judged for desktop GUIs only.
 
 `--reference NAME` selects another dataset in `uim evaluate` and `uim batch`. An unknown name is an error that lists the available datasets. `uim batch` records the dataset in the column `reference_dataset` of `results.csv`.
 

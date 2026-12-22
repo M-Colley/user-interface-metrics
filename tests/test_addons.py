@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from uim import environment, registry
+from uim import environment, reference, registry
 from uim.common.constants import GUIType
 
 METRIC_CODE = """
@@ -53,6 +53,7 @@ def clear_caches() -> None:
         registry.categories,
         registry._load_class,
         environment.environment,
+        reference.addon_table,
     ):
         cached.cache_clear()
 
@@ -170,6 +171,31 @@ def test_environment_records_addon_versions(monkeypatch):
         assert environment.environment()["packages"]["uim-fake"] == "1.2.3"
     finally:
         environment.environment.cache_clear()
+
+
+def test_addon_supplies_reference_values(install, tmp_path):
+    install("fake", "fake_reference.metrics", {"reach": metadata("fake.reach")})
+    dataset = reference.DEFAULT_DATASETS["mobile"]
+    folder = tmp_path / "fake_reference" / "metrics" / "reference"
+    folder.mkdir()
+    (folder / f"{dataset}.csv").write_text("domain,fake.reach_0\na,1\nb,2\nc,\nd,4\n")
+    assert reference.percentile_rank("fake.reach_0", 2, dataset) == 50.0
+    histogram = reference.histogram("fake.reach_0", dataset=dataset)
+    assert (histogram["n"], histogram["dataset"]) == (3, dataset)
+    assert reference.percentile_rank("fake.reach_1", 2, dataset) is None  # no column
+    assert reference.percentile_rank("fake.reach_0", 2, "alexa500") is None  # no file
+    assert reference.percentile_rank("other.reach_0", 2, dataset) is None  # no add-on
+    assert reference.percentile_rank("fake.reach_0", 2, "../metrics") is None  # no dataset
+
+
+def test_broken_reference_values_of_an_addon_are_skipped(install, tmp_path):
+    install("fake", "fake_broken.metrics", {"reach": metadata("fake.reach")})
+    dataset = reference.DEFAULT_DATASETS["mobile"]
+    folder = tmp_path / "fake_broken" / "metrics" / "reference"
+    folder.mkdir()
+    (folder / f"{dataset}.csv").write_text('domain,fake.reach_0\na,1,2,3\n"b')
+    with pytest.warns(UserWarning, match="Skipped the reference values of the add-on 'fake'"):
+        assert reference.percentile_rank("fake.reach_0", 2, dataset) is None
 
 
 def test_addon_commercial_use_needs_license_entry(install):

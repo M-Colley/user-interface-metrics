@@ -70,6 +70,8 @@ biomech = "uim_biomech.uim_metrics"
 
 UIM finds the metrics of every installed package with such an entry point. The entry point name is the name of the add-on and matches `[a-z][a-z0-9_]*`. Each metric is a folder of the registered package with the layout of a built-in metric: `metadata.json` and `<folder>_<name>.py` with a `Metric` class. The folder name matches the same pattern. The metric ID is `<add-on>.<folder>`, for example `biomech.reach`. Its results have the IDs `biomech.reach_0`, `biomech.reach_1`, and so on. The `id` fields in `metadata.json` use these IDs. A `categories.json` in the registered package adds categories with `name` and `icon`. The `metadata.json` of an add-on metric has the same `license` object as a built-in metric. UIM treats an add-on metric without a `license` object as not allowed for commercial use, so `--commercial-only` excludes it.
 
+An add-on can supply reference values for the percentiles of its results. The file `reference/<dataset>.csv` in the registered package, for example `reference/tranco-2026-12-mobile.csv`, holds one row per page of that dataset and one column per result ID, for example `biomech.reach_0`. UIM reads the file for the datasets that it ships (see `uim.reference.available_datasets`). A result without a column has no percentile.
+
 UIM lists the metrics of add-ons after the built-in metrics. Reports record the name and version of each add-on. `uim metrics` lists metrics without importing their implementations, so importing the registered package must not load heavy dependencies. UIM skips an add-on that fails to load and issues a warning.
 
 ## Changes to metric values
