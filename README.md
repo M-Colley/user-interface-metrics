@@ -152,7 +152,7 @@ If you use UIM, cite the version you used ([CITATION.cff](https://github.com/M-C
   title   = {User Interface Metrics (UIM)},
   version = {3.3.0},
   year    = {2026},
-  doi     = {10.5281/zenodo.25044837},
+  doi     = {10.5281/zenodo.25559672},
   url     = {https://github.com/M-Colley/user-interface-metrics},
   license = {MIT}
 }
