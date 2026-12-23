@@ -1,6 +1,6 @@
 {
   "name": "uim-frontend",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "User Interface Metrics (UIM) web UI",
   "private": true,
   "type": "module",
