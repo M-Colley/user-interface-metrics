@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-23
+
 ### Added
 
 - Add-on packages can supply reference values for the percentiles of their results in `reference/<dataset>.csv`. CONTRIBUTING.md describes the file. Before, results of add-on metrics had no percentile.
