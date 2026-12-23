@@ -12,6 +12,10 @@ Datasets that ship with UIM:
   screenshots captured at 1280 x 800 pixels in 2023). It is the fallback for
   desktop GUIs when the Tranco dataset is missing.
 
+An add-on package can supply the values of its own metrics for these datasets
+in ``reference/<name>.csv`` inside its registered package, with one row per
+page and one column per result ID.
+
 The lookup functions return ``None`` for a dataset that does not exist or a
 result that the dataset does not contain. They never raise for either case.
 """
@@ -20,11 +24,14 @@ import functools
 import importlib.resources
 import json
 import numbers
+import warnings
 from importlib.resources.abc import Traversable
 from io import StringIO
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+from uim import registry
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -144,9 +151,36 @@ def reference_table(dataset: str = DATASET) -> "pd.DataFrame | None":
     return pd.read_csv(StringIO(folder.joinpath("results.csv").read_text(encoding="utf-8")))
 
 
+@functools.cache
+def addon_table(addon: str, dataset: str) -> "pd.DataFrame | None":
+    """Per-page results of the metrics of an add-on for an available dataset, or None."""
+    import pandas as pd
+
+    package = next((a.package for a in registry.addons() if a.name == addon), None)
+    if package is None or dataset not in available_datasets():
+        return None
+    path = importlib.resources.files(package) / "reference" / f"{dataset}.csv"
+    if not path.is_file():
+        return None
+    try:
+        return pd.read_csv(StringIO(path.read_text(encoding="utf-8")))
+    except ValueError as err:  # includes the parser errors of pandas
+        warnings.warn(
+            f"Skipped the reference values of the add-on '{addon}' for {dataset}: {err!r}",
+            stacklevel=2,
+        )
+        return None
+
+
 def reference_values(result_id: str, dataset: str = DATASET) -> np.ndarray | None:
-    """Finite reference values of one result (for example ``"m4_0"``), or None."""
-    table = reference_table(dataset)
+    """
+    Finite reference values of one result (for example ``"m4_0"``), or None.
+
+    Results of add-on metrics (for example ``"biomech.reach_0"``) use the table
+    of the add-on.
+    """
+    addon, dot, _ = result_id.partition(".")
+    table = addon_table(addon, dataset) if dot else reference_table(dataset)
     if table is None or result_id not in table.columns:
         return None
     import pandas as pd

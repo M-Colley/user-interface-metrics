@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- Add-on packages can supply reference values for the percentiles of their results in `reference/<dataset>.csv`. CONTRIBUTING.md describes the file. Before, results of add-on metrics had no percentile.
+
 ### Changed
 
 - m30 has a new implementation written for UIM. On the test screenshots, the results are bit-identical to those of the previous implementation. The previous implementation derived from the AIM file m30_mdeam.py, whose author, Yao Wang, agreed to the MIT license for it.
