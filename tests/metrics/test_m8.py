@@ -14,6 +14,7 @@ import pathlib
 from typing import Any
 
 # Third-party modules
+import numpy as np
 import pytest
 
 from tests.common.constants import DATA_TESTS_INPUT_VALUES_DIR, IDIFF_TOLERANCE
@@ -88,3 +89,15 @@ def test_feature_congestion_desktop(input_value: str, expected_results: list[Any
     if len(expected_results) == 2:
         assert isinstance(result[1], str)
         assert image_utils.idiff(result[1], expected_results[1]) <= IDIFF_TOLERANCE
+
+
+def test_collapse_takes_the_maximum_over_scales() -> None:
+    """Test that finer levels keep their values where they are larger."""
+    fine = np.zeros((9, 12))
+    fine[0, 0] = 5.0
+    # Upsampling doubles both axes with a kernel of sum 1, which divides the values by 4
+    collapsed = Metric._collapse([fine, np.full((5, 6), 4.0)])
+    assert collapsed.shape == fine.shape
+    assert collapsed[0, 0] == 5.0
+    np.testing.assert_allclose(collapsed[2:-2, 2:-2], 1.0)
+    assert fine[4, 4] == 0.0  # the input is unchanged

@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format foll
 - m30 has a new implementation written for UIM. On the test screenshots, the results are bit-identical to those of the previous implementation. The previous implementation derived from the AIM file m30_mdeam.py, whose author, Yao Wang, agreed to the MIT license for it.
 - The license note of m30 cites the GPLv3 code release of the authors (DaRUS-3361). It records that the authors give no license for the checkpoint.
 - m30 cites Fosco et al. (2020), whose multi-duration architecture MD-EAM uses.
+- m7 (Subband entropy) and m8 (Feature congestion) are 3 to 11 times faster. On the desktop screenshot of the Wikipedia main page, m7 takes 4.0 s (before: 17.2 s) and m8 takes 3.6 s (before: 38.8 s). OpenCV computes the convolutions, and NumPy replaces two Python loops over all pixels. On 91 test screenshots and case studies, the m7 values are identical and the m8 values agree to a relative difference of 8.4e-10. The m8 image is identical for 56 of them. In a sample of 18 images, the largest change of a pixel is one gray level.
 
 ### Fixed
 

@@ -171,13 +171,11 @@ class Metric(UIMMetricInterface):
                     start=[0, 0],
                 )
 
-            common_sz = (
-                min(clutter_map.shape[0], clutter_here.shape[0]),
-                min(clutter_map.shape[1], clutter_here.shape[1]),
-            )
-            for i in range(common_sz[0]):
-                for j in range(common_sz[1]):
-                    clutter_map[i][j] = max(clutter_map[i][j], clutter_here[i][j])
+            rows = min(clutter_map.shape[0], clutter_here.shape[0])
+            columns = min(clutter_map.shape[1], clutter_here.shape[1])
+            clutter_base = clutter_map[:rows, :columns]
+            clutter_here = clutter_here[:rows, :columns]
+            np.copyto(clutter_base, clutter_here, where=clutter_here > clutter_base)
 
         return clutter_map
 

@@ -119,7 +119,20 @@ def conv2(x: np.ndarray, y: np.ndarray, mode: str | None = None) -> np.ndarray:
         Convolution ndarray of input matrices
     """
     if mode == "same":
-        return np.rot90(signal.convolve2d(np.rot90(x, 2), np.rot90(y, 2), mode=mode), 2)
+        # OpenCV computes a correlation, so the kernel is flipped. The anchor keeps
+        # the part of the full convolution that MATLAB returns, also for even sizes.
+        image = np.asarray(x, dtype=np.float64)
+        kernel = np.asarray(y, dtype=np.float64)[::-1, ::-1]
+        rows, columns = kernel.shape
+        anchor = ((columns - 1) // 2, (rows - 1) // 2)
+        border = cv2.BORDER_CONSTANT  # zeros outside the image
+        if 1 in (rows, columns):  # sums the products; filter2D uses a less exact DFT
+            one = np.ones(1)
+            horizontal, vertical = (kernel[0], one) if rows == 1 else (one, kernel[:, 0])
+            return cv2.sepFilter2D(
+                image, cv2.CV_64F, horizontal, vertical, anchor=anchor, borderType=border
+            )
+        return cv2.filter2D(image, cv2.CV_64F, kernel, anchor=anchor, borderType=border)
     else:
         return signal.convolve2d(x, y)
 
@@ -141,9 +154,9 @@ def RRoverlapconv(kernel: np.ndarray, in_: np.ndarray) -> np.ndarray:
     # Convolve with the original kernel
     out = conv2(in_, kernel, mode="same")
 
-    # Convolve kernel with an image of 1's, of the same size as the input image
-    rect = np.ones_like(in_)
-
+    # Convolve kernel with an image of 1's. Along an axis where the kernel has one
+    # element, all sums are equal, so one row or column is enough.
+    rect = np.ones([1 if k == 1 else n for k, n in zip(kernel.shape, in_.shape, strict=True)])
     overlapsum = conv2(rect, kernel, "same")
     # Now scale the output image at each pixel by the relative overlap of the filter with the image
     out = np.sum(kernel) * out / overlapsum
@@ -547,26 +560,6 @@ def orient_filtnew(
     return hvdd
 
 
-def histc(x: np.ndarray, bins: np.ndarray) -> np.ndarray:
-    """
-     MATLAB `histc` equivalent function.
-
-     Args:
-         x: Input array
-         bins: Array of bins. It has to be 1-dimensional and monotonic
-
-    Rrturns
-        Counts the number of values in x that are within each specified bin range
-    """
-    map_to_bins = np.digitize(
-        x, bins
-    )  # Get indices of the bins to which each value in input array belongs.
-    res = np.zeros(bins.shape)
-    for el in map_to_bins:
-        res[el - 1] += 1  # Increment appropriate bin.
-    return res
-
-
 def entropy(x: np.ndarray, nbins: int | None = None) -> float:
     """
     Computes the entropy of signal "x", given the number of bins "nbins" used
@@ -586,8 +579,12 @@ def entropy(x: np.ndarray, nbins: int | None = None) -> float:
     elif nbins == 1:
         return 0
 
-    edges = np.histogram(x, bins=nbins - 1)[1]
-    ref_hist = histc(x, edges)
+    # Counts per bin [edge, next edge) as in MATLAB's histc: the last bin holds the
+    # samples at the last edge, which np.histogram adds to the bin before
+    counts, edges = np.histogram(x, bins=nbins - 1)
+    last = np.count_nonzero(x == edges[-1])
+    ref_hist = np.append(counts, last)
+    ref_hist[-2] -= last
     ref_hist = ref_hist / float(np.sum(ref_hist))
     ref_hist = ref_hist[np.nonzero(ref_hist)]
     ref_ent = -np.sum(ref_hist * np.log(ref_hist))
