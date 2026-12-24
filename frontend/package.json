@@ -14,12 +14,12 @@
   "dependencies": {
     "bootstrap": "^5.3.8",
     "chart.js": "^4.5.1",
-    "vue": "^3.5.0",
+    "vue": "^3.5.48",
     "vue-chartjs": "^5.3.7"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
-    "vite": "^8.4.3",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "engines": {
