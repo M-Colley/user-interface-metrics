@@ -14,7 +14,7 @@
   "license": {
     "spdx": "NOASSERTION",
     "commercial_use": false,
-    "note": "m30_mdeam.py is UIM code under the MIT License. multiduration_models.py is a PyTorch port of the file of the same name in aalto-ui/aim. That file derives from src/multiduration_models.py of diviz-mit/multiduration-saliency. That repository has no license. Its authors hold all rights, so the MIT License of aalto-ui/aim does not cover their code. The model has the architecture of Fosco et al. (2020) and loads the original Keras checkpoint. Yao Wang added this checkpoint to aalto-ui/aim (MIT) in June 2023, in commit d5b53bb, and uim download-models fetches it from there. The authors publish their code under GPLv3 in DaRUS (doi:10.18419/DARUS-3361). This record does not contain the checkpoint, and the authors have not stated a license for it. Wang, Bâce, and Bulling (2023) trained the checkpoint on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only."
+    "note": "The UIM code of m30 is MIT licensed. Its PyTorch model reimplements the architecture of Fosco et al. (2020) and loads the original Keras checkpoint. Yao Wang added this checkpoint to aalto-ui/aim (MIT) in June 2023, in commit d5b53bb, and uim download-models fetches it from there. The authors publish their code under GPLv3 in DaRUS (doi:10.18419/DARUS-3361). This record does not contain the checkpoint, and the authors have not stated a license for it. Wang, Bâce, and Bulling (2023) trained the checkpoint on MASSVIS-MDEFD, which derives from MASSVIS. The MASSVIS images and annotations are for research and educational use only."
   },
   "references": [
     {

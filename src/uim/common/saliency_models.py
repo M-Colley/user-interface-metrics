@@ -1,7 +1,7 @@
 """
 PyTorch building blocks for the UMSI (m9) and MD-EAM (m30) saliency models.
 
-The pretrained models were trained with Keras 2.2.4 / TF 1.x. This module
+The pretrained models were trained with Keras 2 and TensorFlow. This module
 reproduces their numerics in plain PyTorch and reads their legacy H5 weight
 files with pyfive (pure Python HDF5 reader), so neither TensorFlow, Keras,
 nor h5py is needed.
