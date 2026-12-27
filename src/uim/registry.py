@@ -135,7 +135,13 @@ class MetricSpec:
             "gui_dom": gui_dom,
         }
         kwargs = {k: v for k, v in candidates.items() if accepts_any or k in params}
-        return fn(gui_image, **kwargs)
+        try:
+            return fn(gui_image, **kwargs)
+        except ModuleNotFoundError as err:
+            # Some metrics import their optional dependency only when they run.
+            if err.name and not err.name.startswith("uim"):
+                raise missing_dependency(err, f"Metric {self.id}") from err
+            raise
 
 
 @functools.cache
