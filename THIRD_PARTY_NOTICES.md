@@ -4,7 +4,7 @@ UIM is released under the MIT License (see `LICENSE`). It contains or downloads 
 
 ## Code derived from AIM
 
-All metrics m1 to m25, the segmentation pipeline, and the reference data set ALEXA_500 come from Aalto Interface Metrics (AIM), https://github.com/aalto-ui/aim, MIT License, Copyright (c) 2018-present, User Interfaces group, Aalto University. The imported snapshot is upstream commit `89cee07f5809a7fb26d11d16822ed0738318b377`. The metrics m26 and m27 build on the open AIM pull requests [#75](https://github.com/aalto-ui/aim/pull/75) and [#77](https://github.com/aalto-ui/aim/pull/77) by Amir Hossein Kargaran, contributed under the same license. UIM implements m30 itself. Its checkpoint comes from AIM (see Model weights).
+All metrics m1 to m25, the segmentation pipeline, and the reference data set ALEXA_500 come from Aalto Interface Metrics (AIM), https://github.com/aalto-ui/aim, MIT License, Copyright (c) 2018-present, User Interfaces group, Aalto University. The imported snapshot is upstream commit `89cee07f5809a7fb26d11d16822ed0738318b377`. The metrics m26 and m27 build on the open AIM pull requests [#75](https://github.com/aalto-ui/aim/pull/75) and [#77](https://github.com/aalto-ui/aim/pull/77) by Amir Hossein Kargaran, contributed under the same license. UIM implements `m30/m30_mdeam.py` itself. `m30/multiduration_models.py` is a PyTorch port of the AIM file of the same name. The AIM file derives from `src/multiduration_models.py` of https://github.com/diviz-mit/multiduration-saliency. That repository has no license. Its authors hold all rights, so the MIT License of AIM does not cover their code. The m30 checkpoint also comes from AIM (see Model weights).
 
 ## Code adapted from other projects
 
@@ -43,11 +43,12 @@ The domain standards rules cite clauses of standards, regulations, and guideline
 
 ## Restrictions
 
-The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Three components of three metrics carry stronger restrictions:
+The MIT License of UIM covers code whose authors licensed it under MIT or compatible terms. Four components of three metrics carry stronger restrictions:
 
 - The UMSI weights (m9) are licensed for non-commercial research only.
 - The NIMA weights (m18) have no license. Their author holds all rights. AIM redistributes them, but the contributor who added them did not author them, so the MIT License of AIM does not cover them.
 - The authors of MD-EAM (m30) have not stated a license for its checkpoint. Yao Wang added the checkpoint to AIM in June 2023. The authors publish their code under GPLv3 without the checkpoint. The checkpoint was trained on data derived from MASSVIS, whose images and annotations are for research and educational use only.
+- The model code of MD-EAM (m30), `m30/multiduration_models.py`, derives from diviz-mit/multiduration-saliency. That repository has no license.
 
 Commercial use of these metrics requires permission from the respective authors. Their `metadata.json` files set `commercial_use` to false, and `--commercial-only` excludes them. All other metrics, the segmentation pipeline, the CLI, the server, and the frontend have permissive licenses.
 

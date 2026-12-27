@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- The license note of m30 and `THIRD_PARTY_NOTICES.md` name the origin of the m30 model code. `multiduration_models.py` is a PyTorch port of an AIM file that derives from diviz-mit/multiduration-saliency, which has no license. Version 3.3.0 states that UIM implements m30 itself. This holds for `m30_mdeam.py` only. The metric values and the `commercial_use` flag are unchanged.
+
 ## [3.3.0] - 2026-12-23
 
 ### Added
