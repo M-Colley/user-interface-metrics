@@ -54,6 +54,11 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - run: uv sync --locked --extra capture --extra segmentation --extra text --extra server --extra standards --group dev
+      - uses: actions/cache@v6
+        with:
+          path: ~/nltk_data
+          key: nltk-cmudict-${{ runner.os }}
+      - run: uv run --no-sync python scripts/download_cmudict.py
       - run: uv run playwright install --with-deps --only-shell chromium
       - run: uv run pytest --cov=uim --cov-report=term-missing:skip-covered
 
