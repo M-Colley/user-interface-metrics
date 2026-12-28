@@ -3,11 +3,12 @@ Consistency checks for metric metadata and the registry.
 """
 
 import json
+import sys
 
 import pytest
 
 from uim import registry
-from uim.exceptions import ValidationError
+from uim.exceptions import MissingDependencyError, ValidationError
 
 CATEGORIES = {c["name"] for c in registry.categories()}
 # Built-in metrics; installed add-ons have their own tests
@@ -90,3 +91,10 @@ def test_categories_cover_all_metrics():
 
 def test_metadata_is_json_serialisable():
     json.dumps({s.id: s.metadata for s in SPECS})
+
+
+def test_missing_dependency_at_run_time_names_the_extra(monkeypatch):
+    # m35 imports textstat when it runs, not when the registry loads it.
+    monkeypatch.setitem(sys.modules, "textstat", None)
+    with pytest.raises(MissingDependencyError, match=r"user-interface-metrics\[text\]"):
+        registry.get_metric("m35").execute("")
