@@ -12,6 +12,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - `multiduration_models.py`. It was a PyTorch port of an AIM file that derives from diviz-mit/multiduration-saliency, which has no license. Versions 3.0.0 to 3.3.0 contain it. The statement of version 3.3.0 that UIM implements m30 itself was wrong for this file.
 
+### Fixed
+
+- A metric that imports an optional dependency while it runs failed with a `ModuleNotFoundError` if the dependency was missing. It now raises a `MissingDependencyError` that names the extra to install. This affected m35 without the `text` extra.
+
 ## [3.3.0] - 2026-12-23
 
 ### Added
