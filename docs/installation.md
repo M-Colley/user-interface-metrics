@@ -62,6 +62,14 @@ PyTorch installs CUDA builds on Linux by default. CPU builds are smaller and rep
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
+## Dictionary for m35
+
+m35 counts syllables with the CMU Pronouncing Dictionary. textstat downloads it from the [NLTK data repository](https://github.com/nltk/nltk_data) when m35 first computes a score. To download it in advance, for example for offline use, run:
+
+```sh
+python -m nltk.downloader cmudict
+```
+
 ## Docker
 
 The Docker image contains the web application, Chromium, and the `server` and `text` extras:
