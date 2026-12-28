@@ -150,9 +150,9 @@ If you use UIM, cite the version you used ([CITATION.cff](https://github.com/M-C
 @software{colley2026uim,
   author  = {Colley, Mark},
   title   = {User Interface Metrics (UIM)},
-  version = {3.3.0},
+  version = {3.3.1},
   year    = {2026},
-  doi     = {10.5281/zenodo.25559672},
+  doi     = {10.5281/zenodo.25044837},
   url     = {https://github.com/M-Colley/user-interface-metrics},
   license = {MIT}
 }
