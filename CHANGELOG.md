@@ -4,9 +4,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- m30 has a new model in `mdeam_model.py`. It reuses the building blocks in `saliency_models.py`. The rest was written from the weight file and the outputs of the previous model, without reading the previous file. The outputs are bit-identical on the 41 test images.
+
+### Removed
+
+- `multiduration_models.py`. It was a PyTorch port of an AIM file that derives from diviz-mit/multiduration-saliency, which has no license. Versions 3.0.0 to 3.3.0 contain it. The statement of version 3.3.0 that UIM implements m30 itself was wrong for this file.
+
 ### Fixed
 
-- The license note of m30 and `THIRD_PARTY_NOTICES.md` name the origin of the m30 model code. `multiduration_models.py` is a PyTorch port of an AIM file that derives from diviz-mit/multiduration-saliency, which has no license. Version 3.3.0 states that UIM implements m30 itself. This holds for `m30_mdeam.py` only. The metric values and the `commercial_use` flag are unchanged.
 - A metric that imports an optional dependency while it runs failed with a `ModuleNotFoundError` if the dependency was missing. It now raises a `MissingDependencyError` that names the extra to install. This affected m35 without the `text` extra.
 
 ## [3.3.0] - 2026-12-23

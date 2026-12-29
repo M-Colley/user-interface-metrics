@@ -169,7 +169,7 @@ class Metric(UIMMetricInterface):
               - Overlay after 3 s (PNG image encoded in Base64)
               - Overlay after 5 s (PNG image encoded in Base64)
         """
-        from uim.metrics.m30.multiduration_models import predict_mdeam
+        from uim.metrics.m30.mdeam_model import predict_mdeam
 
         image = image_utils.rgb_image(gui_image)
         width, height = image.size
