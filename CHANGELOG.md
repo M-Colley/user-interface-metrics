@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-28
+
 ### Changed
 
 - m30 has a new model in `mdeam_model.py`. It reuses the building blocks in `saliency_models.py`. The rest was written from the weight file and the outputs of the previous model, without reading the previous file. The outputs are bit-identical on the 41 test images.
