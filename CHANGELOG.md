@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-## [3.3.1] - 2026-12-28
+## [3.3.1] - 2026-12-29
 
 ### Changed
 
